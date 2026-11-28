@@ -103,10 +103,39 @@ test("gallery metadata matches source scanner output, covers all 22 multi-stack 
       );
       assert.equal(pair[side].score, scan.score, `${id}/${side} score`);
       assert.deepEqual(
-        pair[side].findings.map((f) => [f.rule, f.severity, f.line]),
-        scan.findings.map((f) => [f.rule, f.severity, f.line]),
-        `${id}/${side} findings`,
+        pair[side].findings.map((f) => [f.rule, f.severity, f.line, f.fix]),
+        scan.findings.map((f) => [f.rule, f.severity, f.line, f.fix]),
+        `${id}/${side} findings (rule, severity, line, fix)`,
       );
+      const exhibitLines = (
+        await read(`public/gallery/${id}/${side}.html`)
+      ).split("\n");
+      for (let i = 0; i < pair[side].findings.length; i += 1) {
+        const stored = pair[side].findings[i];
+        const live = scan.findings[i];
+        assert.equal(
+          typeof stored.fix,
+          "string",
+          `${id}/${side} finding[${i}] missing fix string`,
+        );
+        assert.ok(
+          stored.fix.trim().length > 0,
+          `${id}/${side} finding[${i}] empty fix`,
+        );
+        const expectedSnippet = (
+          exhibitLines[live.line - 1] ??
+          live.evidence ??
+          ""
+        )
+          .trim()
+          .replace(/\s+/g, " ")
+          .slice(0, 96);
+        assert.equal(
+          stored.snippet,
+          expectedSnippet,
+          `${id}/${side} finding[${i}] snippet mismatch`,
+        );
+      }
       if (side === "after") {
         assert.equal(
           scan.score,
@@ -120,6 +149,19 @@ test("gallery metadata matches source scanner output, covers all 22 multi-stack 
       );
     }
   }
+  const totalPins = Object.values(meta.items).reduce(
+    (acc, pair) =>
+      acc +
+      pair.before.findings.filter(
+        (f) =>
+          f.pin && typeof f.pin.x === "number" && typeof f.pin.y === "number",
+      ).length,
+    0,
+  );
+  assert.ok(
+    totalPins >= 100,
+    `gallery.json lost before-exhibit pin coordinates (expected >= 100, got ${totalPins})`,
+  );
 });
 
 test("shipped website UI components, CSS, and entry shell score 0 under Pixelcraft slop-scan", async () => {
