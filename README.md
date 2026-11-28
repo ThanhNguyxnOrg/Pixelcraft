@@ -7,7 +7,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/skills-26-00b894.svg" alt="26 Skills" />
   <img src="https://img.shields.io/badge/references-247-0984e3.svg" alt="247 References" />
-  <img src="https://img.shields.io/badge/QA_%26_token_CLIs-10-6c5ce7.svg" alt="10 Zero-Dependency CLIs" />
+  <img src="https://img.shields.io/badge/QA_%26_token_CLIs-11-6c5ce7.svg" alt="11 Zero-Dependency CLIs" />
   <img src="https://img.shields.io/badge/node-%3E%3D18-339933.svg" alt="Node >= 18" />
   <a href="https://thanhnguyxnorg.github.io/Pixelcraft/"><img src="https://img.shields.io/badge/showcase-live_site-111827.svg" alt="Live Showcase" /></a>
 </p>
@@ -16,7 +16,7 @@
 
 Portable Agent Skills for distinctive, evidence-verified UI and rigorous UX across **21 programming languages** and **13 rendering surfaces**.
 
-Pixelcraft counters generic "AI-generated" interfaces at the process level: codebase-first Socratic discovery (**Grill-Me**), 3-tier creative brainstorming with a pre-code design approval gate, a Stack Craft Gate that blocks low-craft defaults, a cross-platform accessibility/UX floor, idiomatic framework translation, and 10 zero-dependency verification CLIs with strict evidence labeling.
+Pixelcraft counters generic "AI-generated" interfaces at the process level: codebase-first Socratic discovery (**Grill-Me**), 3-tier creative brainstorming with a pre-code design approval gate, a Stack Craft Gate that blocks low-craft defaults, a cross-platform accessibility/UX floor, idiomatic framework translation, and 11 zero-dependency verification CLIs with strict evidence labeling.
 
 > **[Explore the live multi-stack showcase & 22 before/after proof exhibits →](https://thanhnguyxnorg.github.io/Pixelcraft/)**
 
@@ -191,20 +191,24 @@ node bin/pixelcraft.mjs list                             # list all 26 skills
 node bin/pixelcraft.mjs add all --agent all --dry-run    # preview cross-agent install
 node bin/pixelcraft.mjs doctor                           # audit installed skills, adapters & Node runtime
 node bin/pixelcraft.mjs init-router                      # detect repo stack & print AGENTS.md router block
+node bin/pixelcraft.mjs init-hook --agent claude         # install bounded Claude Code Stop hook for .pixelcraft/ repos
+node bin/pixelcraft.mjs verify --target <path>           # run unified verify loop (Anti-Design-Theater, slop-scan, check-*, acceptance, monotonic ledger)
 node bin/pixelcraft.mjs check <target>                   # run slop-scan / QA checks on a target path
 node bin/pixelcraft.mjs remove <skill> --agent claude    # uninstall selected skills cleanly
 ```
 
-### 10 zero-dependency QA & token scripts
+### 11 zero-dependency QA & token scripts
 
 | Script | Purpose & example command |
 |---|---|
-| `slop-scan.mjs` | Multi-language static scanner (59 UI extensions; detects `outline-removed`, TODO stubs, dead handlers, AI clichés, Compose `.dp` fonts, Flutter zoom locks, missing reduced-motion).<br/>`node skills/pixelcraft-review/scripts/slop-scan.mjs <dir> --fail-on p0 [--waivers FILE] [--json]` |
+| `verify-loop.mjs` | Unified verification runner (`pixelcraft verify`): checks `.pixelcraft/direction.md` & token conformance (Anti-Design-Theater), runs `slop-scan --fail-on p2`, auto-dispatches platform `check-*` CLIs, evaluates `.pixelcraft/acceptance.json` & `finish-gate.mjs`, and tracks `.pixelcraft/.verify-history.json` monotonic regressions.<br/>`node skills/pixelcraft-visual-qa/scripts/verify-loop.mjs --target src [--platform web] [--json]` |
+| `slop-scan.mjs` | Multi-language static scanner (62 UI extensions; detects `outline-removed`, TODO stubs, dead handlers, AI clichés, box-soup nested cards, ghost cards, heading skips, native SwiftUI/RN/Android/Electron/Tauri floor defects, and missing reduced-motion).<br/>`node skills/pixelcraft-review/scripts/slop-scan.mjs <dir> --fail-on p2 [--waivers FILE] [--json]` |
+| `check-acceptance.mjs` | Studio Acceptance Checklist & Hybrid Weighted 100-Point Rubric gate across all 14 platforms enforcing Evidence Rule #0.3 (`rendered` required for visual/perf/interactive-a11y rows) and Hard-Floor lock.<br/>`node skills/pixelcraft-review/scripts/check-acceptance.mjs --init web --out .pixelcraft/acceptance.json` |
 | `export-tokens.mjs` | DTCG 2025.10 exporter (`$root`, `$deprecated`, modes) across **19 targets**: `css`, `tailwind`, `swift`, `kotlin`, `dart`, `python`, `qt`, `textual`, `ts`, `scss`, `xaml`, `android-xml`, `rust`, `go-lipgloss`, `godot`, `unity-uss`, `slint`, `gtk4`, `typst` (`--format all`).<br/>`node skills/pixelcraft-tokens/scripts/export-tokens.mjs skills/pixelcraft-tokens/assets/tokens.example.json --format all --out-dir generated/tokens` |
 | `check-contrast.mjs` | Exact WCAG 2.2 luminance contrast + APCA Lc (SAPC 0.0.98G-4g) directly on DTCG token JSON across modes.<br/>`node skills/pixelcraft-visual-qa/scripts/check-contrast.mjs tokens.json --mode dark [--pairs FILE] [--json]` |
-| `check-email.mjs` | HTML email QA: Gmail 102 KB clip threshold, Outlook Word-engine unsafe CSS, missing `alt` / `role="presentation"`, plaintext parity.<br/>`node skills/pixelcraft-visual-qa/scripts/check-email.mjs receipt.html --plaintext receipt.txt [--json]` |
-| `check-tui.mjs` | Terminal QA: inspects captured output or executes a CLI under `NO_COLOR=1` and non-TTY pipes for ANSI leaks and 80-col overflow.<br/>`node skills/pixelcraft-visual-qa/scripts/check-tui.mjs --cols 80 -- ./my-cli status` |
-| `check-pdf.mjs` | Static PDF binary inspector: `%PDF-` header, size, page count, PDF/UA markers (`/StructTreeRoot`, `/MarkInfo`, `/Lang`, `/Title`), embedded fonts.<br/>`node skills/pixelcraft-visual-qa/scripts/check-pdf.mjs invoice.pdf [--json]` |
+| `check-email.mjs` | HTML email QA: Gmail 102 KB clip threshold, Outlook Word-engine unsafe CSS, body-wrapper `lang`/`dir`, descriptive links, WebP/AVIF & inline-SVG traps, missing `alt` / `role="presentation"`, plaintext parity, and `--headers` RFC 8058 One-Click checks.<br/>`node skills/pixelcraft-visual-qa/scripts/check-email.mjs receipt.html --plaintext receipt.txt [--json]` |
+| `check-tui.mjs` | Terminal QA: inspects captured output or executes a CLI under `NO_COLOR=1` and non-TTY pipes for ANSI leaks, UAX #29 grapheme widths, `--expect-json` JSON/NDJSON stdout cleanliness, and 6-step teardown.<br/>`node skills/pixelcraft-visual-qa/scripts/check-tui.mjs --cols 80 -- ./my-cli status` |
+| `check-pdf.mjs` | Static PDF binary inspector: `%PDF-` header, size, page count, PDF/UA-1 & PDF/UA-2/WTPDF markers (`/StructTreeRoot`, `/MarkInfo`, `/Lang`, `/Title`, `/DisplayDocTitle`, `/Artifact`), embedded fonts, `/ToUnicode` CMap, and `--prepress` PDF/X gates.<br/>`node skills/pixelcraft-visual-qa/scripts/check-pdf.mjs invoice.pdf [--prepress] [--json]` |
 | `shoot.mjs` | Playwright browser capture across breakpoints, light/dark/reduced-motion modes, and `--keyboard` Tab focus probes.<br/>`node skills/pixelcraft-visual-qa/scripts/shoot.mjs dist/index.html --keyboard --out visual-qa` |
 | `style-inventory.mjs` | Browser measurement of rendered fonts, type ratios, quantized palette clusters, motion signals, and payload.<br/>`node skills/pixelcraft-visual-qa/scripts/style-inventory.mjs dist/index.html --breakpoints 390x844,768x1024,1440x900 --out inventory.json` |
 | `finish-gate.mjs` | Surface-typed evidence manifest gate (rejects reused breakpoint artifacts and lazy `n/a` excuses; exits `0` PASS, `1` FAIL/OPEN, `2` NOT CHECKED).<br/>`node skills/pixelcraft-visual-qa/scripts/finish-gate.mjs visual-qa/evidence.json` |
@@ -230,7 +234,7 @@ bin/                         zero-dependency Node CLI (add, list, doctor, remove
 install.sh                   curl/bash installer (no Node required; pin with --ref <tag|sha>)
 install.ps1                  PowerShell installer (no Node required; pin with -Ref <tag|sha>)
 scripts/                     validator, adapter & ZIP builders, offline eval runner, and contract tests
-skills/                      26 self-contained Agent Skills (247 reference docs, 10 zero-dep CLIs)
+skills/                      26 self-contained Agent Skills (247 reference docs, 11 zero-dep CLIs)
 evals/                       26 behavioral eval guides + 72 machine-readable JSON fixtures
 website/                     7-section React/Vite/Tailwind showcase + 22-exhibit multi-stack gallery
 assets/                      brand artwork, banner, and icons

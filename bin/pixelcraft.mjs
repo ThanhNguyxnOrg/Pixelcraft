@@ -109,6 +109,10 @@ Commands:
       Verify Node.js version and inspect installed Pixelcraft skill directories for missing core skills or stale/incomplete installs.
   init-router [--dir <path>] [--write <file>]
       Detect repository tech stack from manifests and print (or upsert via --write) a managed Pixelcraft routing block for AGENTS.md/CLAUDE.md/GEMINI.md.
+  init-hook [--agent claude] [--dir <path>] [--dry-run] [--force]
+      Configure a workspace Stop hook (currently Claude Code .claude/settings.json) that blocks premature completion on .pixelcraft/ UI projects until pixelcraft verify passes.
+  verify [options] [target]
+      Run the unified Pixelcraft verification loop (Anti-Design-Theater conformance, slop-scan --fail-on p2, platform check-*, check-acceptance, finish-gate, and monotonic regression ledger). Run 'pixelcraft verify --help' for full options.
   check <target> [--json] [--fail-on <p0|p1|p2|any>]
       Run bundled verification scripts against <target> (slop-scan for UI source, check-contrast for DTCG token JSON, check-pdf for PDFs, with check-email hint for email markup).
   list
@@ -120,15 +124,15 @@ Agents: ${validAgents.join(', ')}.
 Aliases: ${Object.keys(agentAliases).join(', ')}.
 
 Options:
-  --agent NAME        Target host. Required for non-interactive add and remove.
+  --agent NAME        Target host. Required for non-interactive add and remove (defaults to claude for init-hook).
   --global            Use the user-level skills directory instead of the current project.
   --dry-run           Print planned changes without modifying files.
   --docs-mcp          Print optional Context7 setup guidance without configuring any host.
-  --force             Replace existing explicitly requested skill directories. Auto-added core skills install only when missing.
-  --dir PATH          Repository directory to inspect for init-router (default: current directory).
+  --force             Replace existing explicitly requested skill directories or overwrite existing hook entries. Auto-added core skills install only when missing.
+  --dir PATH          Repository directory to inspect for init-router / init-hook (default: current directory).
   --write FILE        Upsert a managed Pixelcraft routing block into FILE for init-router.
-  --json              Emit machine-readable JSON output from check.
-  --fail-on LEVEL     Exit non-zero from check when findings meet p0|p1|p2|any.
+  --json              Emit machine-readable JSON output from check/verify.
+  --fail-on LEVEL     Exit non-zero from check/verify when findings meet p0|p1|p2|any.
 
 Symlink safety: installation and removal refuse a symlinked target skills directory or skill
 directory instead of modifying files outside the project.
@@ -639,15 +643,17 @@ function runInitRouter({ options }) {
   const content = [
     '## Pixelcraft UI routing',
     '',
-    'For any request to design, build, redesign, review, audit, or verify UI in this repository, follow the Pixelcraft loop:',
-    '1. Start with `pixelcraft-plan` (read repo conventions first) and `pixelcraft` for routing.',
+    'Mandatory gate: for any request to design, build, redesign, review, audit, or verify UI in this repository, follow the Pixelcraft loop and do NOT report completion until `pixelcraft verify` exits 0 (or honestly reports `PENDING_RENDERED_ENV` when browser/device runtime is unavailable):',
+    '1. Start with `pixelcraft-plan` (read repo conventions and `.pixelcraft/lessons.md` first) and `pixelcraft` for routing.',
     '2. Respect authority order: explicit user brief > existing project design system/conventions > platform conventions & accessibility floor > Pixelcraft guidance > model taste.',
-    '3. Verify changes with `pixelcraft-review` and `pixelcraft-visual-qa` using explicit evidence labels (`rendered`, `static`, `model-judgment`, `not-checked`, `waived`).',
+    '3. Verify changes with `pixelcraft-review`, `pixelcraft-visual-qa`, and `pixelcraft verify` using explicit evidence labels (`rendered`, `static`, `model-judgment`, `not-checked`, `waived`).',
     '',
     'Detected stack manifests:',
     stackSummary,
     '',
     `Recommended skills: ${skills.map((s) => `\`${s}\``).join(', ')}.`,
+    '',
+    'Mandatory exit gate: before finishing any UI task, run `pixelcraft verify --target <path>` (verifying `.pixelcraft/direction.md` conformance, `slop-scan --fail-on p2`, platform validators, `.pixelcraft/acceptance.json`, and monotonic progress), fix every blocking defect, and re-run until clean.',
   ].join('\n');
 
   if (options.write) {
@@ -661,6 +667,87 @@ function runInitRouter({ options }) {
   } else {
     console.log(`${managedStart}\n${content}\n${managedEnd}`);
   }
+}
+
+function runVerify(rawArgs) {
+  const verifyScript = path.join(skillsRoot, 'pixelcraft-visual-qa/scripts/verify-loop.mjs');
+  const res = spawnSync(process.execPath, [verifyScript, ...rawArgs], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 });
+  if (res.stdout) process.stdout.write(res.stdout);
+  if (res.stderr) process.stderr.write(res.stderr);
+  process.exitCode = res.status ?? 1;
+}
+
+function runInitHook({ options }) {
+  const agent = options.agents.length > 0 ? canonicalAgent(options.agents[0]) : 'claude';
+  if (agent !== 'claude') {
+    throw new Error(`init-hook currently supports --agent claude (got '${agent}'); other agents enforce pixelcraft verify via generated router instructions.`);
+  }
+  const targetDir = path.resolve(process.cwd(), options.dir || '.');
+  if (!fs.existsSync(targetDir) || !fs.statSync(targetDir).isDirectory()) {
+    throw new Error(`--dir must point to an existing directory: ${targetDir}`);
+  }
+  const settingsPath = path.join(targetDir, '.claude', 'settings.json');
+  assertInstallPathSafe(settingsPath, targetDir, 'Claude settings path');
+
+  const hookScriptPath = path.join(repoRoot, 'scripts', 'pixelcraft-stop-hook.mjs');
+  const hookCommand = `node ${JSON.stringify(hookScriptPath)}`;
+  const hookEntry = {
+    hooks: [
+      {
+        type: 'command',
+        command: hookCommand,
+        timeout: 60,
+      },
+    ],
+  };
+
+  let existing = {};
+  if (fs.existsSync(settingsPath)) {
+    const raw = fs.readFileSync(settingsPath, 'utf8').trim();
+    if (raw) {
+      existing = JSON.parse(raw);
+      if (!existing || typeof existing !== 'object' || Array.isArray(existing)) {
+        throw new Error(`existing ${settingsPath} is not a JSON object`);
+      }
+    }
+  }
+
+  const hooksObj = existing.hooks && typeof existing.hooks === 'object' && !Array.isArray(existing.hooks)
+    ? { ...existing.hooks }
+    : {};
+  const stopList = Array.isArray(hooksObj.Stop) ? [...hooksObj.Stop] : [];
+  const existingIdx = stopList.findIndex((entry) =>
+    Array.isArray(entry?.hooks) && entry.hooks.some((h) => typeof h?.command === 'string' && h.command.includes('pixelcraft-stop-hook.mjs')));
+
+  let action = 'added';
+  if (existingIdx >= 0) {
+    if (!options.force) {
+      action = 'unchanged';
+    } else {
+      stopList[existingIdx] = hookEntry;
+      action = 'replaced';
+    }
+  } else {
+    stopList.push(hookEntry);
+  }
+  hooksObj.Stop = stopList;
+  const updated = { ...existing, hooks: hooksObj };
+
+  if (options.dryRun) {
+    console.log(`dry-run: ${action} Pixelcraft Claude Code Stop hook -> ${settingsPath}`);
+    console.log(`  command: ${hookCommand}`);
+    return;
+  }
+
+  if (action === 'unchanged') {
+    console.log(`skipped existing Pixelcraft Stop hook in ${settingsPath} (use --force to replace)`);
+    return;
+  }
+
+  fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
+  fs.writeFileSync(settingsPath, `${JSON.stringify(updated, null, 2)}\n`, 'utf8');
+  console.log(`${action} Pixelcraft Claude Code Stop hook -> ${settingsPath}`);
+  console.log('note: the hook stays silent unless .pixelcraft/acceptance.json or .pixelcraft/verify-gate.json exists in the workspace.');
 }
 
 function runCheck({ positional, options }) {
@@ -799,6 +886,10 @@ async function wizard() {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (args[0] === 'verify') {
+    runVerify(args.slice(1));
+    return;
+  }
   if (args.includes('--help') || args.includes('-h') || args[0] === 'help') {
     console.log(help());
     return;
@@ -836,6 +927,11 @@ async function main() {
   if (command === 'init-router') {
     const { options } = parse(rest);
     runInitRouter({ options });
+    return;
+  }
+  if (command === 'init-hook') {
+    const { options } = parse(rest);
+    runInitHook({ options });
     return;
   }
   if (command === 'check') {

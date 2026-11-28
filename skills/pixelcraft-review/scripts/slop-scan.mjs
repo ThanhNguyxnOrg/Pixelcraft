@@ -5,10 +5,10 @@ import path from 'node:path';
 const exts = new Set([
   '.css', '.scss', '.pcss', '.less', '.html', '.jsx', '.tsx', '.vue', '.svelte', '.astro', '.mdx',
   '.razor', '.heex', '.php', '.erb', '.templ', '.mjml', '.qml', '.xaml', '.uss', '.uxml',
-  '.dart', '.swift', '.kt', '.py', '.rs', '.slint', '.go', '.qss', '.tcss', '.js', '.ts',
+  '.dart', '.swift', '.kt', '.py', '.rs', '.slint', '.go', '.qss', '.tcss', '.js', '.ts', '.mjs', '.cjs',
   '.gd', '.tscn', '.tres', '.typ', '.tex', '.cs', '.axaml', '.cpp', '.hpp', '.h', '.c',
   '.lua', '.java', '.fxml', '.rb', '.ex', '.exs', '.zig', '.ets', '.blp', '.r', '.jl',
-  '.elm', '.cljs', '.fs', '.scala', '.twig',
+  '.elm', '.cljs', '.fs', '.scala', '.twig', '.xml',
 ]);
 const cssExts = new Set(['.css', '.scss', '.pcss', '.less', '.qss', '.tcss', '.uss']);
 const markupExts = new Set(['.html', '.vue', '.svelte', '.astro']);
@@ -22,11 +22,16 @@ const skillHosts = new Set([
   '.opencode', '.windsurf', '.kiro', '.cline', '.roo', '.factory',
 ]);
 const disclaimer = 'A zero score means only that these known fingerprints were not detected; zero findings is not evidence of good design.';
-const brandRules = new Set(['default-font-only', 'purple-blue-gradient', 'rounded-2xl-repetition',
-  'uniform-shadow', 'centered-hero-two-ctas', 'gradient-text-treatment', 'rounded-accent-rail']);
+const brandRules = new Set([
+  'default-font-only', 'purple-blue-gradient', 'rounded-2xl-repetition',
+  'uniform-shadow', 'centered-hero-two-ctas', 'gradient-text-treatment', 'rounded-accent-rail',
+  'nested-card-box-soup', 'sparkle-ai-cliche', 'eyebrow-label-spam', 'glass-blur-overload',
+  'hairline-border-plus-wide-shadow', 'bounce-elastic-easing', 'decorative-pulsing-dot',
+  'justified-or-allcaps-prose', 'em-dash-overuse',
+]);
 
 function help() {
-  return `Usage: node slop-scan.mjs <file-or-directory> [--json] [--waivers FILE] [--fail-on p0|p1|p2|any]\n\nScan source files for recurring AI-slop fingerprints and floor defects.\nOutput includes file:line, severity, score contribution, and a suggested fix.\nWhen --fail-on is passed, exits 1 if any active finding meets or exceeds that severity.\n${disclaimer}`;
+  return `Usage: node slop-scan.mjs <file-or-directory> [--json] [--waivers FILE] [--fail-on p0|p1|p2|any]\n\nScan source files for recurring AI-slop fingerprints, native platform defects, and floor violations.\nOutput includes file:line, severity, score contribution, and a suggested fix.\nWhen --fail-on is passed, exits 1 if any active finding meets or exceeds that severity.\n${disclaimer}`;
 }
 function partsOf(file) { return file.split(/[\\/]/); }
 function isInstalledPixelcraftSkill(file) {
@@ -37,6 +42,12 @@ function isInsidePixelcraftSkill(file) {
   const parts = partsOf(file);
   return parts.some((part, i) => part === 'skills' && parts[i + 1]?.startsWith('pixelcraft'));
 }
+function isTauriConfigPath(file) {
+  if (path.extname(file).toLowerCase() !== '.json') return false;
+  const base = path.basename(file).toLowerCase();
+  if (/^tauri(?:\.[^.]+)?\.conf\.json$/.test(base)) return true;
+  return partsOf(file).some((part) => part.toLowerCase() === 'capabilities');
+}
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (skip.has(entry.name)) continue;
@@ -44,7 +55,7 @@ function walk(dir, out = []) {
     if (isInstalledPixelcraftSkill(file)) continue;
     if ((entry.name === 'fixtures' || entry.name === 'examples') && isInsidePixelcraftSkill(file)) continue;
     if (entry.isDirectory()) walk(file, out);
-    else if (exts.has(path.extname(entry.name))) out.push(file);
+    else if (exts.has(path.extname(entry.name)) || isTauriConfigPath(file)) out.push(file);
   }
   return out;
 }
@@ -523,7 +534,7 @@ function scanRules(segment, baseOffset, sourceText, visit) {
 const aiDefaultFonts = new Set(['inter', 'roboto', 'geist', 'arial']);
 const defaultOnlyFontStack = new Set(['inter', 'roboto', 'geist', 'arial', 'sans-serif', 'system-ui']);
 const slashCommentExts = new Set([
-  '.js', '.jsx', '.ts', '.tsx', '.scss', '.less', '.pcss', '.dart', '.swift', '.kt', '.rs', '.slint', '.go', '.qml', '.php',
+  '.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.scss', '.less', '.pcss', '.dart', '.swift', '.kt', '.rs', '.slint', '.go', '.qml', '.php',
   '.cs', '.cpp', '.hpp', '.h', '.c', '.java', '.zig', '.ets', '.blp', '.fs', '.scala', '.typ',
 ]);
 const hashCommentExts = new Set(['.py', '.rb', '.gd', '.r', '.jl', '.ex', '.exs']);
@@ -753,6 +764,9 @@ function jsxStyleDecls(body) {
     webkitbackgroundclip: '-webkit-background-clip',
     color: 'color',
     webkittextfillcolor: '-webkit-text-fill-color',
+    textalign: 'text-align',
+    texttransform: 'text-transform',
+    backdropfilter: 'backdrop-filter',
   };
   const re = /\b([a-zA-Z_$][a-zA-Z0-9_$]*)\s*:\s*(?:"([^"]*)"|'([^']*)'|(-?\d+(?:\.\d+)?))/g;
   let m;
@@ -1065,6 +1079,370 @@ function scanBfcacheUnload(masked, text, ext, add) {
   }
 }
 
+// --- Wave 4: Non-Web Native Platform Rules (+6) ---
+
+function scanSwiftUiFixedFont(masked, text, ext, add) {
+  if (ext !== '.swift') return;
+  const scaledVars = new Set(
+    [...masked.matchAll(/@ScaledMetric\b[^\n]*\bvar\s+([A-Za-z_][A-Za-z0-9_]*)/g)].map((m) => m[1]),
+  );
+  const customFixedRe = /(?:Font\s*)?\.custom\s*\([^)]*\bfixedSize\s*:[^)]*\)/g;
+  let m;
+  while ((m = customFixedRe.exec(masked))) {
+    add('swiftui-fixed-size-font', 'P1', 4, lineOf(text, m.index), m[0].replace(/\s+/g, ' '),
+      'Use Font.custom(..., size: N, relativeTo: .body) or semantic text styles (.font(.body)) instead of fixedSize: so iOS Dynamic Type scales text.');
+  }
+  const sysSizeRe = /\.font\s*\(\s*(?:Font\s*)?\.system\s*\(\s*size\s*:\s*([^,)]+)([^)]*)\)\s*\)/g;
+  while ((m = sysSizeRe.exec(masked))) {
+    const sizeExpr = m[1].trim();
+    const restArgs = m[2] || '';
+    if (/\brelativeTo\s*:/.test(restArgs)) continue;
+    if (scaledVars.has(sizeExpr)) continue;
+    const trailing = masked.slice(m.index + m[0].length, m.index + m[0].length + 120);
+    if (/^\s*\.scaledToFit\s*\(/.test(trailing)) continue;
+    add('swiftui-fixed-size-font', 'P1', 4, lineOf(text, m.index), m[0].replace(/\s+/g, ' '),
+      'Use semantic Dynamic Type styles (.font(.body), .font(.headline)), relativeTo:, or @ScaledMetric instead of fixed .font(.system(size:)) so iOS text scaling applies.');
+  }
+}
+
+function scanRnFontScaling(masked, text, ext, add) {
+  if (!['.js', '.jsx', '.ts', '.tsx'].includes(ext)) return;
+  const re = /\ballowFontScaling\s*(?:=\s*\{\s*false\s*\}|:\s*false\b)/g;
+  let m;
+  while ((m = re.exec(masked))) {
+    add('rn-allow-font-scaling-false', 'P1', 4, lineOf(text, m.index), m[0].replace(/\s+/g, ' '),
+      'Keep allowFontScaling enabled (and cap dense bars with maxFontSizeMultiplier if needed) instead of setting allowFontScaling={false} which breaks mobile text scaling.');
+  }
+}
+
+function scanElectronWebPreferences(masked, text, ext, add) {
+  if (!['.js', '.ts', '.mjs', '.cjs'].includes(ext)) return;
+  const prefRe = /\bwebPreferences\s*:\s*\{/g;
+  let m;
+  while ((m = prefRe.exec(masked))) {
+    const openIdx = m.index + m[0].length - 1;
+    const closeIdx = findBraceEnd(masked, openIdx);
+    if (closeIdx <= openIdx) continue;
+    const body = masked.slice(openIdx + 1, closeIdx);
+    const unsafeRe = /\b(?:nodeIntegration\s*:\s*true|contextIsolation\s*:\s*false|sandbox\s*:\s*false)\b/g;
+    let u;
+    while ((u = unsafeRe.exec(body))) {
+      add('electron-unsafe-webpreferences', 'P0', 5, lineOf(text, openIdx + 1 + u.index), u[0].replace(/\s+/g, ' '),
+        'Keep contextIsolation: true, sandbox: true, and nodeIntegration: false in Electron webPreferences, exposing minimal validated IPC via contextBridge instead.');
+    }
+  }
+}
+
+function scanTauriSecurityConfig(file, text, ext, add) {
+  if (ext !== '.json') return;
+  const looksLikeTauri = isTauriConfigPath(file)
+    || /"(?:withGlobalTauri|dangerousDisableAssetCspModification|dangerousInsecureTransportProtocol)"/.test(text)
+    || (/"permissions"\s*:/.test(text) && /"windows"\s*:/.test(text) && /"identifier"\s*:/.test(text));
+  if (!looksLikeTauri) return;
+  const rules = [
+    /"withGlobalTauri"\s*:\s*true\b/g,
+    /"dangerousDisableAssetCspModification"\s*:\s*true\b/g,
+    /"dangerousInsecureTransportProtocol"\s*:\s*true\b/g,
+    /"csp"\s*:\s*null\b/g,
+    /"windows"\s*:\s*\[\s*"\*"\s*\]/g,
+  ];
+  for (const re of rules) {
+    let m;
+    while ((m = re.exec(text))) {
+      add('tauri-unsafe-security-config', 'P0', 5, lineOf(text, m.index), m[0].replace(/\s+/g, ' '),
+        'Enforce a strict Tauri CSP (never null), set withGlobalTauri: false, disable dangerous* overrides, and scope capability windows to explicit window labels instead of ["*"].');
+    }
+  }
+}
+
+function scanAndroidGuards(masked, text, ext, add) {
+  if (['.xml', '.kt', '.java'].includes(ext)) {
+    const optOutRe = /\bwindowOptOutEdgeToEdgeEnforcement\b/g;
+    let m;
+    while ((m = optOutRe.exec(masked))) {
+      add('android-edge-to-edge-optout', 'P1', 4, lineOf(text, m.index), m[0],
+        'Adopt enableEdgeToEdge() with WindowInsets / safeDrawingPadding instead of windowOptOutEdgeToEdgeEnforcement (removed in Android 16 / API 36).');
+    }
+  }
+  if (['.kt', '.java'].includes(ext)) {
+    const backRe = /\b(?:override\s+fun|public\s+void|protected\s+void)\s+onBackPressed\s*\(/g;
+    let m;
+    while ((m = backRe.exec(masked))) {
+      add('android-deprecated-onbackpressed', 'P2', 2, lineOf(text, m.index), m[0].replace(/\s+/g, ' '),
+        'Use OnBackPressedDispatcher / OnBackPressedCallback (or Compose BackHandler / PredictiveBackHandler) instead of deprecated onBackPressed() so predictive back works.');
+    }
+  }
+}
+
+// --- Wave 4: Anti-Slop, Anti-Boxiness & Structural Quality Rules (+11) ---
+
+function enclosingTagInfo(masked, offset) {
+  let open = offset;
+  while (open > 0 && masked[open] !== '<') open -= 1;
+  if (masked[open] !== '<') return null;
+  const end = findTagEnd(masked, open + 1);
+  if (end < offset) return null;
+  const raw = masked.slice(open, end + 1);
+  const nameMatch = /^<([A-Za-z][A-Za-z0-9:_-]*)/.exec(raw);
+  if (!nameMatch) return null;
+  return { name: nameMatch[1], lower: nameMatch[1].toLowerCase(), raw, start: open, end };
+}
+
+function blankTagBlocks(input, tagNames) {
+  const chars = input.split('');
+  const re = new RegExp(`<(?:${tagNames.join('|')})(?=[\\s/>])[^>]*>[\\s\\S]*?<\\/(?:${tagNames.join('|')})\\s*>`, 'gi');
+  let m;
+  while ((m = re.exec(input))) {
+    blankRange(chars, m.index, m.index + m[0].length - 1);
+  }
+  return chars.join('');
+}
+
+const voidHtmlTags = new Set([
+  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
+]);
+const cardContainerHtmlTags = new Set(['div', 'section', 'article', 'aside', 'li']);
+const twRoundedRe = /^(?:[a-z0-9-[\]()]+:)*rounded(?:-(?!none$)[a-z0-9[\].]+)?$/;
+const twHairlineBorderRe = /^(?:[a-z0-9-[\]()]+:)*(?:border|border-1|border-\[1px\])$/;
+const twAnyCardBorderRe = /^(?:[a-z0-9-[\]()]+:)*(?:border|border-[1248]|border-\[\d+px\])$/;
+const twCardShadowRe = /^(?:[a-z0-9-[\]()]+:)*shadow(?:-(?!none$)(?:xs|sm|md|lg|xl|2xl|inner|\[[^\]]+\]))?$/;
+const twWideShadowRe = /^(?:[a-z0-9-[\]()]+:)*shadow-(?:lg|xl|2xl)$/;
+const cssWideShadowRe = /(?:^|[\s,])(?:-?\d+(?:\.\d+)?(?:px)?\s+){1,2}(?:1[6-9]|[2-9]\d|\d{3,})(?:\.\d+)?px\b/;
+const cssOverlaySelectorRe = /(?:dialog|modal|popover|tooltip|dropdown|menu|window|sheet|drawer|toast|banner|bar|tray|overlay|slip)\b/i;
+const cssEyebrowSelectorRe = /(?:eyebrow|kicker|overline|section-label|card-label|pretitle|sub-label|eyebrow-label)/i;
+
+function hasCardBoxTokens(tokens) {
+  let hasRounded = false;
+  let hasBorder = false;
+  let hasShadow = false;
+  const sigParts = [];
+  for (const tok of tokens) {
+    if (twRoundedRe.test(tok.value)) { hasRounded = true; sigParts.push(tok.value); }
+    else if (twAnyCardBorderRe.test(tok.value)) { hasBorder = true; sigParts.push(tok.value); }
+    else if (twCardShadowRe.test(tok.value)) { hasShadow = true; sigParts.push(tok.value); }
+  }
+  if (!hasRounded || !hasBorder || !hasShadow) return null;
+  return sigParts.sort().join(' ');
+}
+
+function isCardComponentName(name) {
+  return /^(?:[A-Z][A-Za-z0-9_]*)?(?:Card|Panel)$/.test(name);
+}
+
+function scanNestedCardBoxSoup(masked, text, ext, add) {
+  if (cssExts.has(ext) || ext === '.json' || ext === '.xml') return;
+  const stripped = blankTagBlocks(masked, ['script', 'style']);
+  const stack = [];
+  let cardDepth = 0;
+  const boxCardGroups = new Map();
+  const tagRe = /<(\/?)([A-Za-z][A-Za-z0-9:_-]*)(?=[\s/>])/g;
+  let m;
+  while ((m = tagRe.exec(stripped))) {
+    const isClose = m[1] === '/';
+    const name = m[2];
+    const lower = name.toLowerCase();
+    const end = findTagEnd(stripped, m.index + m[0].length);
+    if (end < 0) continue;
+    const raw = stripped.slice(m.index, end + 1);
+    tagRe.lastIndex = end + 1;
+
+    if (isClose) {
+      for (let i = stack.length - 1; i >= Math.max(0, stack.length - 8); i -= 1) {
+        if (stack[i].name === name) {
+          const popped = stack.splice(i);
+          for (const frame of popped) {
+            if (frame.isCard) cardDepth -= 1;
+          }
+          break;
+        }
+      }
+      continue;
+    }
+
+    const selfClosing = /\/\s*>$/.test(raw) || voidHtmlTags.has(lower);
+    const isCardComp = isCardComponentName(name);
+    let boxSig = null;
+    if (cardContainerHtmlTags.has(lower)) {
+      for (const block of extractClassBlocks(raw)) {
+        const sig = hasCardBoxTokens(block.tokens);
+        if (sig) { boxSig = sig; break; }
+      }
+    }
+    const isCard = isCardComp || Boolean(boxSig);
+    if (boxSig) {
+      if (!boxCardGroups.has(boxSig)) boxCardGroups.set(boxSig, []);
+      boxCardGroups.get(boxSig).push(lineOf(text, m.index));
+    }
+    if (isCard && cardDepth > 0) {
+      add('nested-card-box-soup', 'P2', 2, lineOf(text, m.index), `<${name}> nested inside card/panel container`,
+        'Use open spacing, typographic hierarchy, or hairline dividers instead of nesting card/panel boxes inside another card.');
+    }
+    if (!selfClosing) {
+      stack.push({ name, isCard });
+      if (isCard) cardDepth += 1;
+    }
+  }
+
+  for (const [sig, hitLines] of boxCardGroups.entries()) {
+    if (hitLines.length >= 4) {
+      add('nested-card-box-soup', 'P2', 2, hitLines[0], `${hitLines.length} repeated bordered/rounded/shadowed cards (${sig})`,
+        'Use open editorial lists, rows, or subtle surface shifts instead of repeating 4+ identical bordered, rounded, and shadowed card boxes in one view.');
+      break;
+    }
+  }
+}
+
+function scanSparkleCliche(masked, text, ext, add) {
+  if (cssExts.has(ext) || ext === '.json' || ext === '.xml') return;
+  const re = /\u2728|<Sparkles(?=[\s/>])|\bSparklesIcon\b|\b(?:i-)?lucide-sparkles\b/g;
+  let m;
+  while ((m = re.exec(masked))) {
+    add('sparkle-ai-cliche', 'P2', 2, lineOf(text, m.index), m[0],
+      'Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles AI cliché.');
+  }
+}
+
+const notThisThatPatterns = [
+  /\bStop\s+[a-z]+ing\b[^\n]{0,40}\bStart\s+[a-z]+ing\b/i,
+  /\bNot\s+just\s+a\b/i,
+  /\bIt(?:'|\u2019)s\s+not\s+[^.!?\n]{2,35}(?:\u2014|--|,)\s*it(?:'|\u2019)s\b/i,
+  /\bEverything\s+you\s+need\s+to\b/i,
+  /\bBuilt\s+for\s+modern\s+teams\b/i,
+];
+
+function scanNotThisThatCopy(maskedLines, ext, add) {
+  if (cssExts.has(ext) || ext === '.json' || ext === '.xml') return;
+  maskedLines.forEach((line, idx) => {
+    for (const re of notThisThatPatterns) {
+      const m = re.exec(line);
+      if (m) {
+        add('not-this-that-ai-copy', 'P2', 2, idx + 1, m[0],
+          'Write direct, domain-specific copy stating concrete product facts and outcomes instead of formulaic LLM marketing templates.');
+        break;
+      }
+    }
+  });
+}
+
+function scanGlassBlurOverload(masked, text, ext, add) {
+  if (ext === '.json' || ext === '.xml') return;
+  const re = /(?<![a-zA-Z0-9_-])backdrop-blur(?:-(?!none\b)[a-z0-9[\].]+)?(?![a-zA-Z0-9_-])|(?<!-webkit-)backdrop-filter\s*:\s*blur\s*\(\s*(?!0(?:\.0+)?(?:px|rem|em)?\s*\))/gi;
+  const hits = [];
+  let m;
+  while ((m = re.exec(masked))) {
+    hits.push(m.index);
+  }
+  if (hits.length >= 4) {
+    add('glass-blur-overload', 'P2', 2, lineOf(text, hits[0]), `${hits.length} backdrop-blur layers in one file`,
+      'Reserve backdrop-blur for 1-2 translucent chrome layers (e.g., sticky bar or modal scrim) instead of frosting every card and panel.');
+  }
+}
+
+function scanBounceElasticCurves(masked, text, ext, add) {
+  if (ext === '.json' || ext === '.xml') return;
+  const bezierRe = /\bcubic-bezier\(\s*(-?\d*\.?\d+)\s*,\s*(-?\d*\.?\d+)\s*,\s*(-?\d*\.?\d+)\s*,\s*(-?\d*\.?\d+)\s*\)/gi;
+  let m;
+  while ((m = bezierRe.exec(masked))) {
+    const y1 = Number.parseFloat(m[2]);
+    const y2 = Number.parseFloat(m[4]);
+    if ((Number.isFinite(y1) && (y1 < -0.05 || y1 > 1.05))
+        || (Number.isFinite(y2) && (y2 < -0.05 || y2 > 1.05))) {
+      add('bounce-elastic-easing', 'P2', 2, lineOf(text, m.index), m[0],
+        'Use crisp ease-out deceleration (e.g., cubic-bezier(0.2, 0, 0, 1)) instead of overshooting bounce or elastic easing curves.');
+    }
+  }
+}
+
+function scanHeadingLevelSkip(masked, text, ext, add) {
+  const headingExts = new Set([
+    '.html', '.jsx', '.tsx', '.vue', '.svelte', '.astro', '.mdx', '.razor', '.heex', '.php', '.erb', '.templ', '.twig',
+  ]);
+  if (!headingExts.has(ext)) return;
+  const isJsx = ext === '.jsx' || ext === '.tsx';
+  const stripped = blankTagBlocks(masked, ['script', 'style']);
+  const boundaryRe = /\n(?:export\s+(?:default\s+)?)?(?:function\s+[A-Z][A-Za-z0-9_]*|const\s+[A-Z][A-Za-z0-9_]*\s*(?::[^=]+)?=\s*(?:\(|function))/g;
+  const boundaries = [0];
+  if (isJsx) {
+    let bm;
+    while ((bm = boundaryRe.exec(stripped))) boundaries.push(bm.index);
+  }
+  boundaries.push(stripped.length);
+
+  const headingRe = isJsx ? /<h([1-6])(?=[\s/>])/g : /<h([1-6])(?=[\s/>])/gi;
+  for (let b = 0; b < boundaries.length - 1; b += 1) {
+    const start = boundaries[b];
+    const end = boundaries[b + 1];
+    const chunk = stripped.slice(start, end);
+    let prevLevel = null;
+    headingRe.lastIndex = 0;
+    let m;
+    while ((m = headingRe.exec(chunk))) {
+      const absIndex = start + m.index;
+      const beforeChar = absIndex > 0 ? stripped[absIndex - 1] : '';
+      if (beforeChar === '"' || beforeChar === "'" || beforeChar === '`') continue;
+      const level = Number(m[1]);
+      if (prevLevel !== null && level > prevLevel + 1) {
+        add('heading-level-skip', 'P1', 4, lineOf(text, absIndex), `<h${prevLevel}> followed directly by <h${level}>`,
+          `Use <h${prevLevel + 1}> (styled with CSS for visual size) instead of skipping from <h${prevLevel}> to <h${level}> so document outline stays sequential.`);
+      }
+      prevLevel = level;
+    }
+  }
+}
+
+function scanAllCapsParagraphs(masked, text, ext, add) {
+  if (cssExts.has(ext) || ext === '.json' || ext === '.xml') return;
+  const stripped = blankTagBlocks(masked, ['script', 'style']);
+  const pRe = /<p(?=[\s/>])/gi;
+  let m;
+  while ((m = pRe.exec(stripped))) {
+    const end = findTagEnd(stripped, m.index + m[0].length);
+    if (end < 0) continue;
+    const raw = stripped.slice(m.index, end + 1);
+    pRe.lastIndex = end + 1;
+    const blocks = extractClassBlocks(raw);
+    const hasUppercaseClass = blocks.some((b) => b.tokens.some((tok) => /^(?:[a-z0-9-[\]()]+:)*uppercase$/.test(tok.value)));
+    const hasUppercaseStyle = /\btext-transform\s*:\s*uppercase\b|\btextTransform\s*:\s*['"]uppercase['"]/i.test(raw);
+    if (!hasUppercaseClass && !hasUppercaseStyle) continue;
+
+    const hasTinyLabelClass = blocks.some((b) => b.tokens.some((tok) =>
+      /^(?:[a-z0-9-[\]()]+:)*(?:text-xs|text-\[0\.[567]\d*rem\]|text-\[1[0-2]px\]|font-pixel)$/.test(tok.value)));
+    const closeIdx = stripped.toLowerCase().indexOf('</p>', end + 1);
+    const inner = closeIdx > end ? stripped.slice(end + 1, closeIdx) : '';
+    const plainInner = inner.replace(/<[^>]+>/g, ' ').replace(/\{[^{}]*\}/g, ' ').replace(/\s+/g, ' ').trim();
+    const hasSentence = /[.!?]\s+\S/.test(plainInner);
+
+    if (!hasTinyLabelClass || plainInner.length >= 90 || hasSentence) {
+      add('justified-or-allcaps-prose', 'P2', 2, lineOf(text, m.index), '<p> with uppercase prose styling',
+        'Use sentence-case body typography instead of setting entire paragraphs in uppercase, which hurts scanning and reading speed.');
+    }
+  }
+}
+
+function scanEmDashOveruse(masked, text, ext, add) {
+  if (cssExts.has(ext) || ['.json', '.xml', '.md', '.mdx'].includes(ext)) return;
+  const stripped = blankTagBlocks(masked, ['head', 'script', 'style', 'pre', 'code']);
+  const re = /\S[ \t]*(?:\u2014|&mdash;|&#8212;|&#x2014;)[ \t]*\S/gi;
+  const hits = [];
+  let m;
+  while ((m = re.exec(stripped))) {
+    hits.push(m.index);
+  }
+  if (hits.length < 4) return;
+  const visibleWords = stripped
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\{[^{}]*\}/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter((w) => /[A-Za-z0-9\p{L}]/u.test(w)).length;
+  const perThousand = visibleWords > 0 ? (hits.length / visibleWords) * 1000 : 1000;
+  if (hits.length >= 8 || perThousand >= 8) {
+    add('em-dash-overuse', 'P3', 1, lineOf(text, hits[0]), `${hits.length} inline em dashes (—) in rendered UI copy`,
+      'Use periods, colons, parentheses, or tighter phrasing instead of repeating em dashes (—) across UI copy.');
+  }
+}
+
 function scanFile(file, root) {
   const text = fs.readFileSync(file, 'utf8');
   const ext = path.extname(file);
@@ -1080,12 +1458,34 @@ function scanFile(file, root) {
     findings.push({ rule, severity, weight, file: path.relative(root, file), line, match: match.trim().slice(0, 160), fix });
   };
 
+  if (ext === '.json') {
+    scanTauriSecurityConfig(file, text, ext, add);
+    return findings;
+  }
+
   // Pre-comment-mask anti-laziness check for unfinished TODO/FIXME/ellipsis stubs.
   scanTodoStubs(lines, ext, add);
+  scanAndroidGuards(masked, text, ext, add);
+  if (ext === '.xml') return findings;
+
+  scanSwiftUiFixedFont(masked, text, ext, add);
+  scanRnFontScaling(masked, text, ext, add);
+  scanElectronWebPreferences(masked, text, ext, add);
   scanImportantSprawl(file, text, add);
   scanImeEnterGuard(masked, text, ext, add);
   scanMv3RemoteCode(file, masked, text, ext, add);
   scanBfcacheUnload(masked, text, ext, add);
+  scanNestedCardBoxSoup(masked, text, ext, add);
+  scanSparkleCliche(masked, text, ext, add);
+  scanNotThisThatCopy(maskedLines, ext, add);
+  scanGlassBlurOverload(masked, text, ext, add);
+  scanBounceElasticCurves(masked, text, ext, add);
+  scanHeadingLevelSkip(masked, text, ext, add);
+  scanAllCapsParagraphs(masked, text, ext, add);
+  scanEmDashOveruse(masked, text, ext, add);
+
+  const hasHyphensAuto = /\bhyphens\s*:\s*auto\b|\bhyphens-auto\b/i.test(masked);
+  const eyebrowHits = [];
 
   // Focus scan is heuristic; live keyboard testing remains authoritative.
   let cssMotionMatch = null;
@@ -1124,6 +1524,48 @@ function scanFile(file, root) {
         add('rounded-accent-rail','P3',1,lineOf(text,location.bodyIndex + rail.offset),selectorText,
           'Check whether the thick edge communicates a status or is repeated decoration.');
       }
+      // CSS eyebrow-label-spam collector
+      const textTransform = declaration(/^text-transform$/);
+      const letterSpacing = declaration(/^letter-spacing$/);
+      if (textTransform && cleanValue(textTransform.value) === 'uppercase') {
+        const lsVal = letterSpacing ? cleanValue(letterSpacing.value) : '';
+        const lsNum = Number.parseFloat(lsVal);
+        const wideTracking = Number.isFinite(lsNum) && (
+          (/(?:em|rem)$/i.test(lsVal) && lsNum >= 0.08)
+          || (/px$/i.test(lsVal) && lsNum >= 1)
+        );
+        if (wideTracking && cssEyebrowSelectorRe.test(selectorText)) {
+          eyebrowHits.push(lineOf(text, location.bodyIndex + textTransform.offset));
+        }
+        const proseSelector = /(?:^|[\s>+~])(?:p|body|\.prose|\.body(?:-copy|-text)?|\.paragraph|\.description)\b/i.test(selectorText)
+          && !/(?:eyebrow|kicker|label|badge|tag|pill|meta|code|stamp|caption)/i.test(selectorText);
+        const fsDecl = declaration(/^font-size$/);
+        const tinyFs = fsDecl && /^(?:1[0-2](?:\.\d+)?px|0\.[567]\d*rem)$/.test(cleanValue(fsDecl.value));
+        if (proseSelector && !tinyFs) {
+          add('justified-or-allcaps-prose', 'P2', 2, lineOf(text, location.bodyIndex + textTransform.offset),
+            `${selectorText} { text-transform: uppercase }`,
+            'Use sentence-case typography for body prose instead of text-transform: uppercase on paragraphs.');
+        }
+      }
+      // CSS justified text without hyphens: auto
+      const textAlign = declaration(/^text-align$/);
+      if (!hasHyphensAuto && textAlign && cleanValue(textAlign.value) === 'justify') {
+        add('justified-or-allcaps-prose', 'P2', 2, lineOf(text, location.bodyIndex + textAlign.offset),
+          `${selectorText} { text-align: justify }`,
+          'Use left/start-aligned prose (or pair text-align: justify with hyphens: auto and lang) instead of unhyphenated justified text.');
+      }
+      // CSS hairline-border-plus-wide-shadow (skip floating overlays/windows/modals)
+      const borderDecl = declaration(/^border$/);
+      const borderWidthDecl = declaration(/^border-width$/);
+      const shadowDecl = declaration(/^box-shadow$/);
+      const has1pxBorder = (borderDecl && /\b1px\b/.test(cleanValue(borderDecl.value)) && visibleBorder(borderDecl.value))
+        || (borderWidthDecl && cleanValue(borderWidthDecl.value) === '1px');
+      if (has1pxBorder && shadowDecl && cssWideShadowRe.test(cleanValue(shadowDecl.value))
+          && !cssOverlaySelectorRe.test(selectorText)) {
+        add('hairline-border-plus-wide-shadow', 'P2', 2, lineOf(text, location.bodyIndex + shadowDecl.offset),
+          `${selectorText}: 1px border + wide box-shadow`,
+          'Choose one depth cue — either a crisp 1px border or a restrained elevation shadow — instead of stacking a 1px hairline border with a wide soft shadow.');
+      }
       const outline = analyzeOutline(decls);
       if (!outline.removal || visibleReplacement(decls, outline)) return;
       for (const context of contexts) {
@@ -1135,11 +1577,13 @@ function scanFile(file, root) {
 
   let twMotionMatch = null;
   if (!cssExts.has(ext)) {
+    const bounceTargets = new Set(['button', 'dialog', 'div', 'section', 'article', 'aside', 'a']);
     for (const block of extractClassBlocks(masked)) {
       const removal = block.tokens.find((tok) => twOutlineRemoveRe.test(tok.value));
       if (removal && !block.tokens.some((tok) => twFocusReplaceRe.test(tok.value))) {
         add('outline-removed', 'P0', 5, lineOf(text, removal.offset), removal.value, 'Restore a visible keyboard focus indicator.');
       }
+      const tagInfo = enclosingTagInfo(masked, block.offset);
       for (const tok of block.tokens) {
         if (twTransitionAllRe.test(tok.value)) {
           add('transition-all', 'P2', 2, lineOf(text, tok.offset), tok.value, 'Animate only intentional properties with semantic durations/easing.');
@@ -1147,6 +1591,45 @@ function scanFile(file, root) {
         if (!twMotionMatch && twAnimateUtilityRe.test(tok.value)) {
           twMotionMatch = { index: tok.offset, text: tok.value };
         }
+        if (!hasHyphensAuto && /^(?:[a-z0-9-[\]()]+:)*text-justify$/.test(tok.value)) {
+          add('justified-or-allcaps-prose', 'P2', 2, lineOf(text, tok.offset), tok.value,
+            'Use left/start-aligned text (or add hyphens-auto with a declared lang) instead of unhyphenated text-justify.');
+        }
+        if (/^(?:[a-z0-9-[\]()]+:)*animate-bounce$/.test(tok.value)) {
+          const isTarget = tagInfo && (bounceTargets.has(tagInfo.lower)
+            || /(?:Button|Dialog|Modal|Card|Drawer|Sheet|Popover)$/.test(tagInfo.name));
+          if (isTarget) {
+            add('bounce-elastic-easing', 'P2', 2, lineOf(text, tok.offset), `<${tagInfo.name}> ${tok.value}`,
+              'Use crisp ease-out deceleration (e.g., transition-transform duration-150 ease-out) instead of animate-bounce on buttons, cards, or dialogs.');
+          }
+        }
+        if (/^(?:[a-z0-9-[\]()]+:)*animate-ping$/.test(tok.value)) {
+          const ctxStart = Math.max(0, tok.offset - 220);
+          const ctxEnd = Math.min(text.length, tok.offset + 140);
+          const surrounding = `${tagInfo?.raw || ''}\n${text.slice(ctxStart, ctxEnd)}`;
+          const isExplicitLive = /\bdata-live\b|\baria-live\b|\brole\s*=\s*["']status["']|(?:\/\/|\/\*|<!--)[^\n*]*\b(?:live|recording|streaming|heartbeat|on[- ]air)\b/i.test(surrounding);
+          if (!isExplicitLive) {
+            add('decorative-pulsing-dot', 'P2', 2, lineOf(text, tok.offset), tok.value,
+              'Use a calm static status dot with clear text instead of decorative animate-ping pulsing dots (reserve animate-ping only for genuine live/recording indicators marked with data-live).');
+          }
+        }
+      }
+      // Tailwind eyebrow-label-spam collector
+      const hasUpper = block.tokens.some((tok) => /^(?:[a-z0-9-[\]()]+:)*uppercase$/.test(tok.value));
+      const hasWideTrack = block.tokens.some((tok) => /^(?:[a-z0-9-[\]()]+:)*tracking-(?:wide|wider|widest)$/.test(tok.value));
+      const hasTinySize = block.tokens.some((tok) => /^(?:[a-z0-9-[\]()]+:)*(?:text-xs|text-\[1[0-2]px\])$/.test(tok.value));
+      if (hasUpper && hasWideTrack && hasTinySize) {
+        eyebrowHits.push(lineOf(text, block.offset));
+      }
+      // Tailwind hairline-border-plus-wide-shadow
+      const hairlineTok = block.tokens.find((tok) => twHairlineBorderRe.test(tok.value));
+      const wideShadowTok = block.tokens.find((tok) => twWideShadowRe.test(tok.value));
+      const isOverlayTag = tagInfo && (tagInfo.lower === 'dialog'
+        || /\brole\s*=\s*["'](?:dialog|alertdialog|menu|listbox|tooltip)["']/i.test(tagInfo.raw));
+      if (hairlineTok && wideShadowTok && !isOverlayTag) {
+        add('hairline-border-plus-wide-shadow', 'P2', 2, lineOf(text, wideShadowTok.offset),
+          `${hairlineTok.value} ${wideShadowTok.value}`,
+          'Choose one depth cue — either a crisp 1px hairline border or a restrained elevation shadow — instead of stacking border with shadow-lg/xl/2xl.');
       }
       const clipTok = block.tokens.find((tok) => /^(?:[a-z0-9-[\]()]+:)*bg-clip-text$/i.test(tok.value));
       const transparentTok = block.tokens.find((tok) => /^(?:[a-z0-9-[\]()]+:)*text-transparent$/i.test(tok.value));
@@ -1174,6 +1657,18 @@ function scanFile(file, root) {
         add('transition-all', 'P2', 2, lineOf(text, baseOffset + trans.offset), `transition: ${trans.value}`,
           'Animate only intentional properties with semantic durations/easing.');
       }
+      const textAlign = declaration(/^text-align$/);
+      if (!hasHyphensAuto && textAlign && cleanValue(textAlign.value) === 'justify') {
+        add('justified-or-allcaps-prose', 'P2', 2, lineOf(text, baseOffset + textAlign.offset), `text-align: ${textAlign.value}`,
+          'Use left/start-aligned prose (or pair with hyphens: auto and lang) instead of unhyphenated justified text.');
+      }
+      const borderDecl = declaration(/^border$/);
+      const shadowDecl = declaration(/^box-shadow$/);
+      if (borderDecl && /\b1px\b/.test(cleanValue(borderDecl.value)) && visibleBorder(borderDecl.value)
+          && shadowDecl && cssWideShadowRe.test(cleanValue(shadowDecl.value))) {
+        add('hairline-border-plus-wide-shadow', 'P2', 2, lineOf(text, baseOffset + shadowDecl.offset), 'inline 1px border + wide box-shadow',
+          'Choose one depth cue — either a crisp 1px hairline border or a restrained elevation shadow — instead of combining both.');
+      }
       const outline = analyzeOutline(decls);
       if (outline.removal && !visibleReplacement(decls, outline) && !enclosingTagHasFocusClass(masked, attrStart)) {
         add('outline-removed', 'P0', 5, lineOf(text, baseOffset + outline.removal.offset),
@@ -1190,6 +1685,11 @@ function scanFile(file, root) {
     scanPlaceholderLabels(masked, add);
     scanEmptyHandlers(masked, text, add);
     scanInteractiveMarkupGuards(masked, text, add);
+  }
+
+  if (eyebrowHits.length >= 4) {
+    add('eyebrow-label-spam', 'P3', 1, Math.min(...eyebrowHits), `${eyebrowHits.length} tracked tiny uppercase eyebrow labels`,
+      'Use clear typographic scale, spacing, and hierarchy instead of repeating tracked tiny uppercase eyebrow labels across every section.');
   }
 
   const hasThrottledRepaint = ext === '.rs' && /\brequest_repaint_after\b/.test(masked);

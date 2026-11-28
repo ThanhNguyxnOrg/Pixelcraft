@@ -6,11 +6,11 @@ function help() {
   return `Usage: node check-pdf.mjs <file.pdf> [--prepress] [--json]
 
 Zero-dependency static binary PDF inspector. Verifies the %PDF- header, file size,
-page count heuristic (/Type /Page), PDF/UA structure markers (/StructTreeRoot,
-/MarkInfo, /Lang, /Title), font embedding (/FontFile, /FontFile2, /FontFile3),
-subset/CID text extraction maps (/ToUnicode CMap), and optional commercial prepress
-PDF/X markers (/TrimBox, /BleedBox, /OutputIntents).
-Always reports honest "static" evidence labeling.
+page count heuristic (/Type /Page), PDF/UA-1 & PDF/UA-2 / WTPDF structure markers
+(/StructTreeRoot, /MarkInfo, /Lang, /Title, /ViewerPreferences /DisplayDocTitle true, /Artifact),
+font embedding (/FontFile, /FontFile2, /FontFile3), subset/CID text extraction maps
+(/ToUnicode CMap), and optional commercial prepress PDF/X markers (/TrimBox, /BleedBox,
+/OutputIntents). Always reports honest "static" evidence labeling and Matterhorn manual-SR scope.
 
 Options:
   --prepress   Enforce commercial print prepress gates (/TrimBox, /BleedBox, /OutputIntents, /ToUnicode)
@@ -70,6 +70,10 @@ function inspectPdf(buffer, { prepress = false } = {}) {
   const markInfo = /\/MarkInfo\b/.test(raw);
   const lang = /\/Lang\s*(?:\([^)]+\)|<[0-9a-fA-F]+>)/.test(raw);
   const title = /\/Title\s*(?:\([^)]+\)|<[0-9a-fA-F]+>)|<dc:title\b/i.test(raw);
+  const displayDocTitle = /\/DisplayDocTitle\s+true\b/i.test(raw);
+  const pdfUa2 = /pdfuaid:part\s*>\s*2\s*<|\/PDFUA-2\b|ISO\s*14289-2/i.test(raw) || (pdfVersion === '2.0' && structTreeRoot);
+  const wtpdf = /wtpdf|pdfd:conformance|Well-Tagged\s+PDF/i.test(raw);
+  const artifactMarkers = (raw.match(/\/Artifact\b/g) || []).length;
   const fontFileCount = (raw.match(/\/FontFile(?:2|3)?\b/g) || []).length;
   const embeddedFonts = fontFileCount > 0;
   const toUnicodeCMap = /\/ToUnicode\b/.test(raw);
@@ -95,6 +99,10 @@ function inspectPdf(buffer, { prepress = false } = {}) {
     if (!title) {
       add('missing-pdf-title', 'P2', 'Missing document /Title metadata.',
         'Set document title metadata so PDF viewers and screen readers announce a clear title.');
+    }
+    if (!displayDocTitle && !compressedObjectStreams) {
+      add('missing-display-doc-title', 'P2', 'Missing /ViewerPreferences << /DisplayDocTitle true >> catalog flag required by PDF/UA so viewers display the document title rather than the raw filename.',
+        'Emit /ViewerPreferences << /DisplayDocTitle true >> in the PDF catalog alongside document /Title metadata.');
     }
     if (!embeddedFonts) {
       add('unembedded-fonts', 'P1', 'No embedded font stream markers (/FontFile, /FontFile2, /FontFile3) detected.',
@@ -132,6 +140,10 @@ function inspectPdf(buffer, { prepress = false } = {}) {
       markInfo,
       lang,
       title,
+      displayDocTitle,
+      pdfUa2,
+      wtpdf,
+      artifactMarkers,
       embeddedFonts,
       embeddedFontStreams: fontFileCount,
       toUnicodeCMap,
@@ -140,6 +152,7 @@ function inspectPdf(buffer, { prepress = false } = {}) {
       outputIntents,
       compressedObjectStreams,
     },
+    matterhornManualAuditNote: 'Matterhorn Protocol covers 136 checkpoints (~half require rendered/manual screen-reader verification of multi-column reading order, contextual alt text, /Artifact running chrome, and irregular Headers/ID tables).',
     findings,
   };
 }
@@ -157,8 +170,8 @@ function main() {
   const result = inspectPdf(buffer, { prepress: cli.prepress });
 
   const note = result.markers.compressedObjectStreams
-    ? 'Static binary PDF inspection only; /ObjStm compressed object streams are present and may hide uncompressed markers. Verify visual pagination and accessibility tags with a rendered PDF viewer/rasterizer.'
-    : 'Static binary PDF inspection only; verify visual pagination, margins, grayscale legibility, clipping, and reading order by rasterizing pages (e.g. pdftoppm) and inspecting rendered output.';
+    ? 'Static binary PDF inspection only; /ObjStm compressed object streams are present and may hide uncompressed markers. Verify visual pagination and Matterhorn reading order with a rendered PDF viewer/screen reader.'
+    : 'Static binary PDF inspection only; verify visual pagination, margins, grayscale legibility, clipping, and Matterhorn manual screen-reader checkpoints by rasterizing pages (e.g. pdftoppm) and testing with NVDA/VoiceOver/PAC.';
 
   const report = {
     file: cli.input,
@@ -172,7 +185,7 @@ function main() {
     console.log(JSON.stringify(report, null, 2));
   } else {
     console.log(`check-pdf [${report.label}]: ${report.pass ? 'PASS' : 'FAIL'} (PDF ${report.pdfVersion || 'invalid'}, ${report.fileSizeBytes} bytes, ~${report.pageCount} page(s)${cli.prepress ? ', prepress' : ''})`);
-    console.log(`  markers: StructTreeRoot=${report.markers.structTreeRoot} MarkInfo=${report.markers.markInfo} Lang=${report.markers.lang} Title=${report.markers.title} EmbeddedFonts=${report.markers.embeddedFonts} ToUnicode=${report.markers.toUnicodeCMap} TrimBox=${report.markers.trimBox} BleedBox=${report.markers.bleedBox} OutputIntents=${report.markers.outputIntents}`);
+    console.log(`  markers: StructTreeRoot=${report.markers.structTreeRoot} MarkInfo=${report.markers.markInfo} Lang=${report.markers.lang} Title=${report.markers.title} DisplayDocTitle=${report.markers.displayDocTitle} PDF/UA-2=${report.markers.pdfUa2} WTPDF=${report.markers.wtpdf} Artifacts=${report.markers.artifactMarkers} EmbeddedFonts=${report.markers.embeddedFonts} ToUnicode=${report.markers.toUnicodeCMap} TrimBox=${report.markers.trimBox} BleedBox=${report.markers.bleedBox} OutputIntents=${report.markers.outputIntents}`);
     for (const f of report.findings) {
       console.log(`  ${f.severity} ${f.rule} — ${f.message}\n    fix: ${f.fix}`);
     }

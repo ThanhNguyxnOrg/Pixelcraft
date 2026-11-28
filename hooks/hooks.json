@@ -1,0 +1,16 @@
+{
+  "description": "Pixelcraft verification gate Stop hook — blocks premature completion on UI projects with .pixelcraft/ manifests until pixelcraft verify passes.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/pixelcraft-stop-hook.mjs\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

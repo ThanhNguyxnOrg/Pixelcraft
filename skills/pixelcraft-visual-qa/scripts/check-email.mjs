@@ -9,9 +9,10 @@ function help() {
 
 Static cross-client HTML email verification script. Checks Gmail 102 KB clip limit,
 Outlook Word-engine unsafe CSS (flex, grid, position: fixed, CSS custom properties),
-<img> missing alt, image-only links/CTAs with empty alt="", under-padded preheader spacers,
-layout <table> missing role="presentation", missing <title> / lang, optional plaintext
-companion parity, and optional RFC 8058 One-Click List-Unsubscribe headers.
+<body>/wrapper lang & dir survival, descriptive link text (no bare "click here"/"read more"),
+WebP/AVIF and inline <svg> client hazards, <img> missing alt, image-only links/CTAs with empty
+alt="", under-padded preheader spacers, layout <table> missing role="presentation", missing
+<title> / lang, optional plaintext companion parity, and optional RFC 8058 One-Click headers.
 
 Options:
   --plaintext FILE   Verify companion plaintext email exists, is non-empty, and has parity
@@ -174,6 +175,26 @@ function inspectEmail(html, plaintextContent, plaintextProvided, headersContent 
     add('missing-lang', 'P1', 1, 'Missing lang attribute on <html> element.',
       'Add lang="en" (or the message language code) to the root <html> element for screen readers.');
   }
+  const bodyMatch = /<body\b([^>]*)>([\s\S]*?)<\/body\s*>/i.exec(cleaned);
+  if (bodyMatch) {
+    const bodyAttrs = bodyMatch[1] || '';
+    const bodyInner = bodyMatch[2] || '';
+    const bodyLine = lineOf(html, bodyMatch.index);
+    const hasWrapperLang = /\blang\s*=\s*["'][^"']+["']/i.test(bodyAttrs)
+      || /<(?:div|table|main|section|article)\b[^>]*\blang\s*=\s*["'][^"']+["']/i.test(bodyInner);
+    const hasWrapperDir = /\bdir\s*=\s*["']\s*(?:ltr|rtl|auto)\s*["']/i.test(bodyAttrs)
+      || /<(?:div|table|main|section|article)\b[^>]*\bdir\s*=\s*["']\s*(?:ltr|rtl|auto)\s*["']/i.test(bodyInner);
+    if (!hasWrapperLang) {
+      add('missing-body-lang', 'P1', bodyLine,
+        'Missing lang attribute on <body> or primary content wrapper inside <body> (many email clients strip <html> attributes).',
+        'Repeat lang="en" (or message locale) on the outer wrapper inside <body> (e.g. <div role="article" aria-roledescription="email" lang="en" dir="ltr">).');
+    }
+    if (!hasWrapperDir) {
+      add('missing-body-dir', 'P2', bodyLine,
+        'Missing dir="ltr"|"rtl"|"auto" attribute on <body> or primary content wrapper inside <body>.',
+        'Declare explicit dir="ltr" (or dir="rtl") on the primary wrapper inside <body> so reading direction survives client stripping.');
+    }
+  }
   if (!/<title\b[^>]*>[\s\S]*?\S[\s\S]*?<\/title\s*>/i.test(cleaned)) {
     add('missing-title', 'P2', 1, 'Missing non-empty <title> element.',
       'Include a concise <title> matching the email subject for accessibility and browser-view tabs.');
@@ -241,7 +262,15 @@ function inspectEmail(html, plaintextContent, plaintextProvided, headersContent 
       'Render merge tags with safe fallback defaults (e.g. "Hello there" when first_name is missing) before inspecting final output.');
   }
 
-  // <img> missing alt
+  // Inline <svg> fails in most email clients (Gmail, Outlook, Yahoo strip or break inline SVG)
+  const inlineSvgRe = /<svg\b[^>]*>/gi;
+  while ((m = inlineSvgRe.exec(cleaned))) {
+    add('email-inline-svg', 'P1', lineOf(html, m.index),
+      'Inline <svg> detected in HTML email; most email clients strip or fail to render inline SVG markup.',
+      'Export icons and logos as 2x raster PNG images hosted over HTTPS with explicit width, height, and alt attributes.');
+  }
+
+  // <img> missing alt & WebP/AVIF email compatibility hazards
   const imgRe = /<img\b[^>]*>/gi;
   while ((m = imgRe.exec(cleaned))) {
     if (!/\balt\s*=/i.test(m[0])) {
@@ -249,16 +278,30 @@ function inspectEmail(html, plaintextContent, plaintextProvided, headersContent 
         `<img> missing alt attribute: ${m[0].slice(0, 100)}`,
         'Add meaningful alt text or alt="" for purely decorative images so blocked-image clients degrade cleanly.');
     }
+    const srcMatch = /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(m[0]);
+    const srcVal = (srcMatch?.[1] ?? srcMatch?.[2] ?? '').trim();
+    if (/\.(?:webp|avif)(?:[?#]|$)/i.test(srcVal) || /^data:image\/(?:webp|avif)/i.test(srcVal)) {
+      add('email-webp-avif-image', 'P1', lineOf(html, m.index),
+        `Email image uses WebP/AVIF (${srcVal.slice(0, 90)}); Gmail Web turns transparent WebP solid black and Classic Outlook drops WebP/AVIF.`,
+        'Export transparent logos/marks as 2x PNG and photos as JPEG instead of WebP or AVIF for cross-client email delivery.');
+    }
   }
 
-  // Image-only <a> link/CTA with empty alt="" and no accessible label
+  // Image-only <a> link/CTA with empty alt="" and non-descriptive bare link labels
+  const bareLinkRe = /^(?:click\s+here|read\s+more|learn\s+more|view\s+more|see\s+more|here|more|link)[\s.!?:]*$/i;
   const anchorRe = /<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi;
   while ((m = anchorRe.exec(cleaned))) {
     const aAttrs = m[1] || '';
     const aInner = m[2] || '';
-    if (/\baria-label(?:ledby)?\s*=\s*["'][^"']+["']/i.test(aAttrs)) continue;
-    if (!/<img\b/i.test(aInner)) continue;
+    const hasAriaLabel = /\baria-label(?:ledby)?\s*=\s*["'][^"']+["']/i.test(aAttrs);
     const textOnly = visibleText(aInner);
+    if (textOnly.length > 0 && bareLinkRe.test(textOnly) && !hasAriaLabel) {
+      add('non-descriptive-link-text', 'P2', lineOf(html, m.index),
+        `Non-descriptive bare link text '${textOnly}' is ambiguous out of context for screen-reader link lists.`,
+        'Use descriptive visible link text naming the destination or action (e.g. "Download invoice #4821" instead of "click here" or "read more").');
+    }
+    if (hasAriaLabel) continue;
+    if (!/<img\b/i.test(aInner)) continue;
     if (textOnly.length > 0) continue;
     const imgs = [...aInner.matchAll(/<img\b[^>]*>/gi)].map((x) => x[0]);
     const hasNonEmptyAlt = imgs.some((tag) => {

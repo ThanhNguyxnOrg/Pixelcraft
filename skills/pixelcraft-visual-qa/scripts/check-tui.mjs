@@ -6,19 +6,21 @@ import { spawnSync } from 'node:child_process';
 const ansiRe = /\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])/g;
 
 function help() {
-  return `Usage: node check-tui.mjs [--cols N] [--json] (--input FILE | -- <cmd ...>)
+  return `Usage: node check-tui.mjs [--cols N] [--expect-json] [--json] (--input FILE | -- <cmd ...>)
 
 Inspect captured TUI output or execute a terminal command under NO_COLOR=1 and a non-TTY pipe.
 Verifies zero ANSI escape leakage under NO_COLOR=1, UAX #29 grapheme-cluster visible line widths
 within --cols, clean 6-step terminal mode teardown (alternate screen, cursor, bracketed paste,
-synchronized output, mouse tracking, Kitty keyboard), and zero exit status.
+synchronized output, mouse tracking, Kitty keyboard), optional --expect-json JSON/NDJSON stdout
+cleanliness (zero prose or ANSI leakage), and zero exit status.
 
 Options:
-  --cols N       Maximum visible column width (default: 80)
-  --input FILE   Inspect captured output file instead of executing a command
-  --json         Print machine-readable JSON output
-  -- <cmd ...>   Execute command with NO_COLOR=1, FORCE_COLOR=0, TERM=dumb, COLUMNS=<cols>
-  --help         Show this help`;
+  --cols N        Maximum visible column width (default: 80)
+  --input FILE    Inspect captured output file instead of executing a command
+  --expect-json   Require stdout (or input) to parse cleanly as a JSON value or NDJSON/JSONL lines
+  --json          Print machine-readable JSON output
+  -- <cmd ...>    Execute command with NO_COLOR=1, FORCE_COLOR=0, TERM=dumb, COLUMNS=<cols>
+  --help          Show this help`;
 }
 
 const graphemeSegmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
@@ -81,7 +83,7 @@ export function visibleWidth(line) {
 }
 
 function parseCli(args) {
-  const out = { help: false, json: false, cols: 80, input: '', cmd: [] };
+  const out = { help: false, json: false, expectJson: false, cols: 80, input: '', cmd: [] };
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
     if (arg === '--') {
@@ -90,6 +92,7 @@ function parseCli(args) {
     }
     if (arg === '--help' || arg === '-h') out.help = true;
     else if (arg === '--json') out.json = true;
+    else if (arg === '--expect-json') out.expectJson = true;
     else if (arg === '--cols') {
       if (!args[i + 1]) throw new Error('--cols requires a positive integer');
       out.cols = Number(args[++i]);
@@ -108,7 +111,40 @@ function parseCli(args) {
   return out;
 }
 
-function analyzeOutput(text, cols, exitCode, execError, signal) {
+function validateJsonStdout(stdoutText) {
+  const trimmed = (stdoutText || '').trim();
+  if (!trimmed) {
+    return { valid: false, format: 'empty', error: 'stdout is empty when valid JSON/NDJSON was expected' };
+  }
+  if (ansiRe.test(trimmed)) {
+    ansiRe.lastIndex = 0;
+    return { valid: false, format: 'ansi-polluted', error: 'stdout contains ANSI escape codes inside expected JSON output' };
+  }
+  try {
+    JSON.parse(trimmed);
+    return { valid: true, format: 'json', error: null };
+  } catch (singleErr) {
+    const nonEmptyLines = trimmed.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (nonEmptyLines.length > 1) {
+      for (let i = 0; i < nonEmptyLines.length; i += 1) {
+        try {
+          JSON.parse(nonEmptyLines[i]);
+        } catch (lineErr) {
+          return {
+            valid: false,
+            format: 'invalid-ndjson',
+            error: `line ${i + 1} is not valid JSON (${lineErr.message})`,
+            line: i + 1,
+          };
+        }
+      }
+      return { valid: true, format: 'ndjson', error: null };
+    }
+    return { valid: false, format: 'invalid-json', error: singleErr.message, line: 1 };
+  }
+}
+
+function analyzeOutput(text, cols, exitCode, execError, signal, { expectJson = false, stdoutText = text } = {}) {
   const findings = [];
   if (execError) {
     findings.push({
@@ -208,7 +244,7 @@ function analyzeOutput(text, cols, exitCode, execError, signal) {
     }
     const width = visibleWidth(line);
     if (width > maxWidth) maxWidth = width;
-    if (width > cols) overflowLines.push({ line: lineNum, width });
+    if (!expectJson && width > cols) overflowLines.push({ line: lineNum, width });
   });
 
   if (ansiCount > 0) {
@@ -232,11 +268,27 @@ function analyzeOutput(text, cols, exitCode, execError, signal) {
     });
   }
 
+  let jsonFormat = 'not-checked';
+  if (expectJson) {
+    const jsonRes = validateJsonStdout(stdoutText);
+    jsonFormat = jsonRes.format;
+    if (!jsonRes.valid) {
+      findings.push({
+        rule: 'invalid-json-stdout',
+        severity: 'P1',
+        line: jsonRes.line || 1,
+        message: `Expected clean JSON or NDJSON/JSONL on stdout, but parsing failed: ${jsonRes.error}.`,
+        fix: 'Emit strictly machine-readable JSON/NDJSON on stdout under --json/--jsonl and route progress, spinners, warnings, and hints to stderr.',
+      });
+    }
+  }
+
   return {
     lineCount: lines.length,
     maxWidth,
     ansiMatches: ansiCount,
     overflowCount: overflowLines.length,
+    jsonFormat,
     findings,
   };
 }
@@ -257,6 +309,7 @@ function main() {
   let mode = 'input';
   let label = 'static';
   let text = '';
+  let stdoutText = '';
   let exitCode = 0;
   let execError = null;
   let signal = null;
@@ -276,7 +329,8 @@ function main() {
         COLUMNS: String(cli.cols),
       },
     });
-    text = `${result.stdout || ''}${result.stderr || ''}`;
+    stdoutText = result.stdout || '';
+    text = `${stdoutText}${result.stderr || ''}`;
     exitCode = result.status;
     execError = result.error ? result.error.message : null;
     signal = result.signal || null;
@@ -284,9 +338,13 @@ function main() {
     const file = path.resolve(cli.input);
     if (!fs.existsSync(file)) throw new Error(`input file not found: ${cli.input}`);
     text = fs.readFileSync(file, 'utf8');
+    stdoutText = text;
   }
 
-  const analysis = analyzeOutput(text, cli.cols, exitCode, execError, signal);
+  const analysis = analyzeOutput(text, cli.cols, exitCode, execError, signal, {
+    expectJson: cli.expectJson,
+    stdoutText,
+  });
   const report = {
     mode,
     target: mode === 'command' ? cli.cmd.join(' ') : cli.input,
@@ -300,7 +358,7 @@ function main() {
   if (cli.json) {
     console.log(JSON.stringify(report, null, 2));
   } else {
-    console.log(`check-tui [${report.label}] (${report.mode}, cols=${report.cols}): ${report.pass ? 'PASS' : 'FAIL'} (maxWidth=${report.maxWidth}, ansi=${report.ansiMatches}, exit=${report.exitCode})`);
+    console.log(`check-tui [${report.label}] (${report.mode}, cols=${report.cols}): ${report.pass ? 'PASS' : 'FAIL'} (maxWidth=${report.maxWidth}, ansi=${report.ansiMatches}, json=${report.jsonFormat}, exit=${report.exitCode})`);
     for (const f of report.findings) {
       console.log(`  ${f.severity} line ${f.line} ${f.rule} — ${f.message}\n    fix: ${f.fix}`);
     }

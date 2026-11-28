@@ -43,7 +43,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "npm run validate && npm run sync:docs:check && npm run test:sync-docs && npm run test:distribution && npm run test:installers && npm run test:adapters && npm run test:tokens && npm run test:validator && npm run test:finish-gate && npm run test:slop-scan && npm run test:cross-platform-qa && npm run eval:offline",
+    "test": "npm run validate && npm run sync:docs:check && npm run test:sync-docs && npm run test:distribution && npm run test:installers && npm run test:adapters && npm run test:tokens && npm run test:validator && npm run test:finish-gate && npm run test:slop-scan && npm run test:cross-platform-qa && npm run test:verify-loop && npm run eval:offline",
     "test:browser": "npm run test:shoot && npm run test:style-inventory",
     "validate": "node scripts/validate-skills.mjs",
     "sync:docs": "node scripts/sync-docs.mjs --write",
@@ -61,6 +61,7 @@
     "test:finish-gate": "node scripts/test-finish-gate.mjs",
     "test:slop-scan": "node scripts/test-slop-scan.mjs",
     "test:cross-platform-qa": "node scripts/test-cross-platform-qa.mjs",
+    "test:verify-loop": "node scripts/test-verify-loop.mjs",
     "test:shoot": "node scripts/test-shoot.mjs",
     "test:release-archives": "node scripts/test-release-archives.mjs"
   },
@@ -75,6 +76,7 @@
     "GEMINI.md",
     "plugin.json",
     "gemini-extension.json",
+    "hooks/",
     "assets/pixelcraft-logo-128.png",
     "assets/pixelcraft-logo-256.png",
     "assets/pixelcraft-logo-512.png",
