@@ -1,12 +1,12 @@
 {
-  "description": "Pixelcraft verification gate Stop hook — blocks premature completion on UI projects with .pixelcraft/ manifests until pixelcraft verify passes.",
+  "description": "Pixelcraft verification gate plugin hook (auto-discovered by plugin-hook hosts such as Claude Code and GitHub Copilot CLI; use `pixelcraft init-hook --agent <host|all|git>` for workspace hooks across all 14 agents).",
   "hooks": {
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/pixelcraft-stop-hook.mjs\"",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/pixelcraft-stop-hook.mjs\" --host auto",
             "timeout": 60
           }
         ]
