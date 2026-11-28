@@ -157,3 +157,30 @@ All notable changes to Pixelcraft are documented in this file.
 - docs(install): update live npm CLI install status and native multi-platform plugin commands ([dfadaa3](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/dfadaa3a178aa17b70e4ac810e24b54fc808ed4e))
 - ci(validate): enforce doc sync, cross-platform QA, evals, and repo-meta version check ([6e54939](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/6e54939a33d0878a309939bd0dbd47cae4bdee77))
 
+## [0.3.0] - 2026-11-28
+
+### Features
+
+- add weighted 100-pt Studio rubric to check-acceptance and 5 static defect guards to slop-scan ([2eece12](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/2eece1269abaa7d6940b62d7ac63f1fb6a4cfc8e))
+- integrate Wave 3 micro-craft, Baymard/SR/bfcache, anti-dark-pattern, and client-autonomy upgrades ([dcde3cf](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/dcde3cf3ded09c6dead4a1f91ad05b55c74e4286))
+- add anti-boxiness containment, Brand DNA, and verify-loop workflow ([3ad27ae](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/3ad27ae6079d745cc614bdc53ea9d282203ef42a))
+- upgrade all 14 non-web surface skills to 2026 studio parity ([e3b218f](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/e3b218ff74bfec259935defb1fba9add3f17bab6))
+- add +24 checks, unified verify-loop, and bounded Claude Stop hook ([b1064c5](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/b1064c5a06f5fff6bfca1c9ce4752b7feb3a92b0))
+- support all 14 coding agents + git fallback and 21-language stack detection ([32b7e2a](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/32b7e2acefd6f79d3438fed486721c3330429ad7))
+- generalize verify-loop and anti-slop/floor guards across all tech stacks ([1b6ed1f](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/1b6ed1f3f51e2a42c7ac3701371bbbdb016c4cb8))
+- add cross-stack Dual Workflow (Code-First vs Mockup-First) and 7-stage Image-to-Code engine ([499e399](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/499e39910efc153aee3556ec9239b205d0167a62))
+- add --preset mockup-to-code, visual-state verification, and image-to-code slop guards ([bf3f7f4](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/bf3f7f48d7b5cd1adf1f13bb92fa11207b98ccfe))
+
+### Bug Fixes and Performance
+
+- sync gallery scan scores and fix 16px mobile input font-size on after exhibits ([2d7e97a](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/2d7e97a6ad93c689da85b8c9be17dd3a6e0eb86b))
+- restore gallery remediation metadata, tighten slop-scan guards, and compare unrounded rubric score ([c9173de](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/c9173de92cff84b7cb23bb0ad165771c08486810))
+- address PR #43 Codex and CodeRabbit review findings across a11y, forms, web, QA, handoff, and review ([abb0b86](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/abb0b86b7c1237a3022676fdf8989f4fa61dfe94))
+
+### Other changes
+
+- test(qa): cover Wave 4 rules, Anti-Design-Theater, ReLook ledger, and Stop hook ([f2b9b2c](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/f2b9b2cce9d29f162703fce08ca4f05b52f377ad))
+- chore(website): fix compose/proposal after.html floor hits and sync metadata ([788be0f](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/788be0fbb390d5fab3b123380dec324fa6c6a34f))
+- merge: bring PR #43 Codex and CodeRabbit review fixes into Wave 4 branch ([0a9e816](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/0a9e8164d45b45e325f88b507ab6e3d0047e9fa8))
+- test,docs(evals,website): add 5 cross-stack Mockup-First & Image-to-Code evals, update rationale, and sync docs/metadata ([662fe9b](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/662fe9b761572b97da8f397da1d4e2b2deeb18df))
+
