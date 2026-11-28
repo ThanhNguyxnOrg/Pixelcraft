@@ -676,7 +676,7 @@
     },
     "compose": {
       "before": {
-        "score": 196,
+        "score": 200,
         "findings": [
           {
             "rule": "outline-removed",
@@ -699,6 +699,13 @@
               "x": 25,
               "y": 21.4
             }
+          },
+          {
+            "rule": "mobile-input-zoom-risk",
+            "severity": "P1",
+            "line": 209,
+            "snippet": "font-size: 13px;",
+            "fix": "Use font-size >= 16px (or max(16px, 1em)) on mobile inputs to prevent iOS Safari auto-zoom without setting maximum-scale=1."
           },
           {
             "rule": "rounded-accent-rail",
@@ -2846,7 +2853,7 @@
     },
     "tui": {
       "before": {
-        "score": 22,
+        "score": 26,
         "findings": [
           {
             "rule": "gradient-text-treatment",
@@ -2858,6 +2865,13 @@
               "x": 11.2,
               "y": 15.4
             }
+          },
+          {
+            "rule": "mobile-input-zoom-risk",
+            "severity": "P1",
+            "line": 20,
+            "snippet": "input { flex: 1; background: #18181b; color: #f4f4f5; border: 1px solid #3f3f46; border-radius: ",
+            "fix": "Use font-size >= 16px (or max(16px, 1em)) on mobile inputs to prevent iOS Safari auto-zoom without setting maximum-scale=1."
           },
           {
             "rule": "outline-removed",
@@ -5966,7 +5980,7 @@
     },
     "booking": {
       "before": {
-        "score": 89,
+        "score": 93,
         "findings": [
           {
             "rule": "outline-removed",
@@ -5978,6 +5992,13 @@
               "x": 44.6,
               "y": 29.1
             }
+          },
+          {
+            "rule": "mobile-input-zoom-risk",
+            "severity": "P1",
+            "line": 137,
+            "snippet": "font-size: 13px;",
+            "fix": "Use font-size >= 16px (or max(16px, 1em)) on mobile inputs to prevent iOS Safari auto-zoom without setting maximum-scale=1."
           },
           {
             "rule": "placeholder-as-label",
@@ -6955,8 +6976,15 @@
     },
     "clinic": {
       "before": {
-        "score": 58,
+        "score": 62,
         "findings": [
+          {
+            "rule": "mobile-input-zoom-risk",
+            "severity": "P1",
+            "line": 13,
+            "snippet": "input, select { width: 100%; box-sizing: border-box; padding: 14px 16px; margin-bottom: 14px; bo",
+            "fix": "Use font-size >= 16px (or max(16px, 1em)) on mobile inputs to prevent iOS Safari auto-zoom without setting maximum-scale=1."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",

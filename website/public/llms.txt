@@ -1,4 +1,4 @@
-# Pixelcraft (v0.1.0)
+# Pixelcraft (v0.2.0)
 
 > Portable, open-source Agent Skills pack (MIT) for distinctive, evidence-verified UI and rigorous UX across web, native mobile, desktop, TUI, data apps, email, documents, spatial, and game interfaces.
 

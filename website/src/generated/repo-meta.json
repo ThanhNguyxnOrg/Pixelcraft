@@ -47,9 +47,13 @@
   ],
   "totalTokenFormats": 19,
   "scanRules": [
+    "alert-with-aria-live",
+    "bfcache-unload-listener",
     "centered-hero-two-ctas",
     "compose-dp-font-size",
     "default-font-only",
+    "disabled-button-tooltip",
+    "div-as-link-or-button",
     "egui-unconditional-repaint",
     "emoji-as-icon",
     "empty-event-handler",
@@ -61,6 +65,7 @@
     "important-override-sprawl",
     "lazy-diy-antipattern",
     "missing-reduced-motion",
+    "mobile-input-zoom-risk",
     "mv3-remote-script",
     "outline-removed",
     "paste-blocked",
@@ -74,7 +79,7 @@
     "uniform-shadow",
     "zoom-disabled"
   ],
-  "totalScanRules": 26,
+  "totalScanRules": 31,
   "scanExtensionCount": 59,
   "totalEvalGuides": 26,
   "totalEvalCases": 72,
@@ -110,7 +115,7 @@
       "after": 0
     },
     "compose": {
-      "before": 196,
+      "before": 200,
       "after": 0
     },
     "flutter": {
@@ -126,7 +131,7 @@
       "after": 0
     },
     "tui": {
-      "before": 22,
+      "before": 26,
       "after": 0
     },
     "desktop": {
@@ -158,7 +163,7 @@
       "after": 0
     },
     "booking": {
-      "before": 89,
+      "before": 93,
       "after": 0
     },
     "learning": {
@@ -174,7 +179,7 @@
       "after": 0
     },
     "clinic": {
-      "before": 58,
+      "before": 62,
       "after": 0
     },
     "email": {
