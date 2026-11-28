@@ -17,7 +17,7 @@ A visual that looks like WebGL does not prove a specific engine. A library strin
 ## Inspection procedure
 
 1. Translate the task into dimensions: product/domain, surface, interaction, visual movement, content type, device/input, and performance constraints.
-2. Select a small, diverse sample. Include calm/product-oriented work as well as expressive/experimental work.
+2. Select a small, diverse sample (at least 3 structurally different references or non-UI domain artifacts)—**never fixate on a single reference screenshot**. Include calm/product-oriented work as well as expressive/experimental work.
 3. Inspect detail metadata, then the live project when public access permits. Visit representative interactions and responsive states, not only thumbnails.
 4. Record layout, hierarchy, interaction sequence, responsive changes, rendering surface, resource clues, and unknowns independently.
 5. Convert useful observations into original recipes: purpose, trigger, states, layout, technology choices, accessibility fallback, performance budget, and test.
@@ -26,7 +26,7 @@ A visual that looks like WebGL does not prove a specific engine. A library strin
 
 ## Transfer rules
 
-- Borrow general mechanisms, not distinctive artwork, code, compositions, text, logos, or proprietary assets.
+- Borrow general mechanisms, not distinctive artwork, code, compositions, text, logos, or proprietary assets. Never anchor an entire design on a single reference screenshot.
 - Treat examples as evidence, not authority: project constraints, user brief, accessibility, and existing architecture still win.
 - A high score or visual polish does not prove usability, performance, accessibility, or mobile behavior.
 - Do not scrape or redistribute protected databases/screenshots/assets, bypass sign-in, or treat inaccessible content as inspected.

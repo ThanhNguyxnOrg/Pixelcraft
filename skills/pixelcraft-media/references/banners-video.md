@@ -17,7 +17,7 @@ Rules:
 
 For repository banners/docs, export PNG/WebP fallbacks where inline SVG is blocked, preserving the source SVG and exact export command.
 
-## Aspect-ratio variants
+## Aspect-ratio variants & `9:16` vertical video safe zones
 
 Design a system rather than center-cropping one master:
 
@@ -25,10 +25,15 @@ Design a system rather than center-cropping one master:
 |---|---:|---|
 | 16:9 | 1920×1080 or 1280×720 | presentation, YouTube, landscape video, docs (`5–10%` edge inset; YouTube bottom-right duration badge clear) |
 | 1:1 | 1080×1080 | square feed/embed (`>= 80 px` edge inset) |
-| 9:16 | 1080×1920 | Reels / TikTok / Shorts: keep titles, faces, and burned-in captions clear of **`top >= 150–220 px`**, **`bottom >= 320–420 px`**, and **`right >= 120–160 px`** (`>= 60 px` left) |
-| 1.91:1 / 2:1 | 1200×630 / 1280×640 | universal OG (`1000×500` center safe zone) / GitHub social preview |
+| 9:16 | 1080×1920 | **TikTok / Shorts**: upper-middle & center-left (`top >= 150–220 px`, `bottom >= 320–420 px` organic, `right >= 120–160 px`, `left >= 60 px`); **Reels**: central framing + `1:1`/`4:5` profile-grid cover crop; **Paid ads**: stricter **`bottom >= 480–540 px`** for Sponsored/CTA overlays |
+| 1.91:1 / 2:1 | 1200×630 / 1280×640 | universal OG (**`1080×455` readable canvas** = `60px` outer + empty **`115px` bottom band**, plus **center `630×630` identifying square `cols 285..915`**) / GitHub social preview |
 
-Recompose hierarchy per ratio: never center-crop a `16:9` master into `9:16`—vertical feeds require stacking subject + open captions inside the `top 220 px .. bottom 1500 px`, `left 60 px .. right 920 px` clear corridor so TikTok/Reels/Shorts chrome never occludes copy.
+`9:16` (`1080×1920`) composition & guide-strip rules:
+- **TikTok & YouTube Shorts**: anchor speaker faces, hooks, and burned-in captions in the **upper-middle & center-left** (`x: 60..920`, `y: 220..1500` organic) so the right-side engagement rail and bottom caption/audio drawer never occlude copy.
+- **Instagram Reels**: keep key visual framing and cover headlines **centered** inside the **`1:1` (`1080×1080`) / `4:5` (`1080×1350`) cover crop** so profile-grid thumbnails never clip faces or titles.
+- **Paid-ad placements**: when exporting Spark Ads, Reels Ads, or Shorts Ads, enforce a **stricter bottom margin (`>= 480–540 px` clear at bottom)** to leave room for `"Sponsored"` labels and full-width CTA banners.
+- **Strip guide overlays before export**: render a toggleable `--guides` safe-zone layer in Remotion/Motion Canvas/Revideo during QA previews, and **strip/disable the guide overlay before final master export** (verify zero guide boxes appear in `0.0s`, middle, or final exported frames).
+- Recompose hierarchy per ratio: never center-crop a `16:9` master into `9:16`.
 
 ## Remotion (v4+)
 

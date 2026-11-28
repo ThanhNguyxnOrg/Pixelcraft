@@ -117,12 +117,20 @@ try {
     assert.equal(doctorMissingCore.status, 1, 'doctor must flag missing core skill pixelcraft-plan');
     assert.match(doctorMissingCore.stdout, /missing required core skill 'pixelcraft-plan'/);
 
-    // init-router detects multi-language manifests and upserts managed block idempotently
+    // init-router detects multi-language manifests across all surfaces and upserts managed block idempotently
     fs.writeFileSync(path.join(nodeProject, 'Cargo.toml'), '[dependencies]\nratatui = "0.29"\n');
     fs.writeFileSync(path.join(nodeProject, 'go.mod'), 'module example\nrequire github.com/charmbracelet/bubbletea v1.0.0\n');
+    fs.writeFileSync(path.join(nodeProject, 'tauri.conf.json'), '{"productName":"Desk"}\n');
+    fs.writeFileSync(path.join(nodeProject, 'manifest.json'), '{"manifest_version":3,"name":"Ext"}\n');
+    fs.writeFileSync(path.join(nodeProject, 'pyproject.toml'), 'dependencies = ["streamlit>=1.40"]\n');
+    fs.writeFileSync(path.join(nodeProject, 'report.tex'), '\\documentclass{article}\n');
     fs.writeFileSync(path.join(nodeProject, 'AGENTS.md'), '# Repo rules\n\nKeep commits focused.\n');
     const routerStdout = run(process.execPath, [cli, 'init-router', '--dir', nodeProject], nodeProject);
     assert.match(routerStdout, /pixelcraft-tui/);
+    assert.match(routerStdout, /pixelcraft-desktop/);
+    assert.match(routerStdout, /pixelcraft-extensions/);
+    assert.match(routerStdout, /pixelcraft-data-apps/);
+    assert.match(routerStdout, /pixelcraft-document/);
     assert.match(routerStdout, /Cargo\.toml/);
     run(process.execPath, [cli, 'init-router', '--dir', nodeProject, '--write', 'AGENTS.md'], nodeProject);
     run(process.execPath, [cli, 'init-router', '--dir', nodeProject, '--write', 'AGENTS.md'], nodeProject);
@@ -147,10 +155,30 @@ try {
     assert.match(checkMjml.stderr, /check-email\.mjs/);
 
     const samplePdf = path.join(nodeProject, 'doc.pdf');
-    fs.writeFileSync(samplePdf, Buffer.from('%PDF-1.7\n1 0 obj << /Type /Page /StructTreeRoot 2 0 R /MarkInfo << /Marked true >> /Lang (en) /Title (Test) /FontFile2 3 0 R >> endobj\n%%EOF\n', 'latin1'));
+    fs.writeFileSync(samplePdf, Buffer.from('%PDF-1.7\n1 0 obj << /Type /Page /StructTreeRoot 2 0 R /MarkInfo << /Marked true >> /ViewerPreferences << /DisplayDocTitle true >> /Lang (en) /Title (Test) /FontFile2 3 0 R >> endobj\n%%EOF\n', 'latin1'));
     const checkPdf = run(process.execPath, [cli, 'check', samplePdf, '--json'], nodeProject);
     assert.equal(JSON.parse(checkPdf).pass, true);
-    console.log('ok - CLI doctor, remove, init-router, and check subcommands work cleanly');
+
+    // Test --preset mockup-to-code (dry-run, real install with extra platform skill, and unknown preset rejection)
+    const presetDry = run(process.execPath, [cli, 'add', '--preset', 'mockup-to-code', '--agent', 'claude', '--dry-run'], nodeProject);
+    for (const s of ['pixelcraft', 'pixelcraft-plan', 'pixelcraft-direction', 'pixelcraft-handoff', 'pixelcraft-tokens', 'pixelcraft-visual-qa', 'pixelcraft-review']) {
+      assert.match(presetDry, new RegExp(`dry-run:.*${s}`), `preset dry-run missing ${s}`);
+    }
+    const presetProj = fs.mkdtempSync(path.join(os.tmpdir(), 'pixelcraft-preset-project-'));
+    try {
+      run(process.execPath, [cli, 'add', '--preset', 'mockup-to-code', 'pixelcraft-mobile', '--agent', 'cursor'], presetProj);
+      for (const s of ['pixelcraft', 'pixelcraft-plan', 'pixelcraft-direction', 'pixelcraft-handoff', 'pixelcraft-tokens', 'pixelcraft-visual-qa', 'pixelcraft-review', 'pixelcraft-mobile']) {
+        assert.equal(fs.existsSync(path.join(presetProj, '.cursor/skills', s, 'SKILL.md')), true, `missing preset skill ${s}`);
+      }
+      assert.equal(fs.existsSync(path.join(presetProj, '.cursor/skills/pixelcraft-handoff/references/image-to-code.md')), true);
+      assert.equal(fs.existsSync(path.join(presetProj, '.cursor/skills/pixelcraft-direction/references/mockup-first-generation.md')), true);
+      const badPreset = spawnSync(process.execPath, [cli, 'add', '--preset', 'nonexistent', '--agent', 'claude'], { cwd: presetProj, encoding: 'utf8' });
+      assert.notEqual(badPreset.status, 0);
+      assert.match(badPreset.stderr, /unknown preset 'nonexistent'/);
+    } finally {
+      fs.rmSync(presetProj, { recursive: true, force: true });
+    }
+    console.log('ok - CLI --preset, doctor, remove, init-router, and check subcommands work cleanly');
   } finally {
     fs.rmSync(nodeProject, { recursive: true, force: true });
   }

@@ -31,6 +31,7 @@ Define one system before drawing or selecting icons:
 Rules:
 
 - Do not use emoji as structural icons or sole critical meaning. Emoji rendering varies culturally and across platforms.
+- **Concrete capability icons over sparkle clichés ("Do X instead of Y"):** pair AI or assisted actions with explicit verb labels (`Summarize diff`, `Generate SQL`, `Extract table`) and a task-specific icon from the active unified icon family—instead of `✨` / sparkle icons on buttons, tabs, or section headings (`sparkle-ai-cliche`).
 - Do not mix outline, filled, 3D, emoji, and illustration styles without a deliberate editorial reason.
 - Never iconify every label because the layout feels empty. Text is often clearer.
 - Use directionally neutral icons or mirror only semantically directional symbols in RTL.

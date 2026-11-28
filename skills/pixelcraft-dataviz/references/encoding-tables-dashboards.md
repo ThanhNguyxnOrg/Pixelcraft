@@ -27,16 +27,18 @@ Reserve channels deliberately:
 | size/area | true third quantitative variable | emphasis without scale legend |
 | motion | object constancy during meaningful transitions | looping decoration |
 
-## Axes, scales, and baselines
+## Axes, scales, mark separation, and baselines
 
 - Bar/column/area charts require a zero baseline because length/area encodes magnitude. If a nonzero baseline is semantically required, transform the value explicitly (for example “change since baseline”) and label it.
 - Line charts need not start at zero when the question is local variation, but the axis range must not exaggerate noise. State units and relevant baseline/reference lines.
+- **Adjacent mark separation (`>= 1px`)**: add at least **`1px` of white-space gap or background-colored stroke** between adjacent **stacked bar segments**, **pie/donut slices**, and **heatmap cells** so neighboring fills never merge optically under color-vision deficiency, low vision, or monochrome printing.
+- **Minimum label floor (`>= 12px` / `>= 9pt`)**: keep axis ticks, direct data labels, annotations, and legend text at **`>= 12px` on screen** and **`>= 9pt` in print**.
 - Use logarithmic scales only when ratios/orders of magnitude are the question. Label the log scale and never silently mix log/linear panels.
 - Use consistent scale domains in small multiples when comparing magnitude. Independent scales are for shape comparison only and must say so.
 - Show uncertainty intervals with the same visual priority as estimates when decisions depend on them.
 - Do not drop outliers silently. Clamp only with visible broken-axis/overflow notation or provide a scale toggle.
 
-## Direct labels before legends
+## Direct labels, "Purpose & How to Read", and annotations
 
 Prefer in order:
 
@@ -46,9 +48,9 @@ Prefer in order:
 4. interactive tooltip as supplemental detail;
 5. separate legend.
 
-Legends force eye travel and color-memory lookup. When one is unavoidable, make it keyboard/touch operable, use the same ordering as visual end positions where practical, and pair color with line style/shape/text. Do not let legend toggling be the only way to understand series identity.
-
-Annotation should answer “what should I notice?” Use sparse domain-specific callouts: threshold crossed, abnormal event, missing feed, target/benchmark, confidence boundary. Remove annotations that merely restate axis values.
+- Pair every non-trivial visualization with a title, takeaway summary/caption, and a brief **"Purpose & How to Read"** orientation written at **reading grade level `<= 9`** (e.g., `"Each horizontal bar shows median response time in ms; shorter bars are faster; dashed line marks the 200 ms SLA."`).
+- Legends force eye travel and color-memory lookup. When one is unavoidable, make it keyboard/touch operable, use the same ordering as visual end positions where practical, and pair color with line style/shape/text. Do not let legend toggling be the only way to understand series identity.
+- Annotation should answer “what should I notice?” Use sparse domain-specific callouts: threshold crossed, abnormal event, missing feed, target/benchmark, confidence boundary—and expose every annotation to screen readers. Remove annotations that merely restate axis values.
 
 When two percentage series answer related but different questions, repeat their denominators in local labels rather than writing only “share” or distinguishing them by hue. If a comparison becomes a stack on phones, keep the order, date range, denominator and common domain close to each value. Verify that a reader can explain which group each percentage describes without hover or looking back to the desktop legend.
 
@@ -85,7 +87,7 @@ Tables are often the sharpest visual representation. Design them as high-precisi
 | comparison | use inline bars/sparklines only when scale + zero/baseline are consistent and labeled across rows |
 | state | pair text + icon/shape + color for status; never rely on red/green fill alone |
 | overflow | never truncate the distinguishing suffix of IDs/hashes (`…9f4a` or middle-ellipsis + one-click copy) |
-| CSV/XLSX export safety | neutralize **OWASP Formula Injection**: prefix string cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r` with `'` before CSV/XLSX export (while exporting true numeric negatives as native numbers in XLSX) so opening exports in Excel/Sheets cannot trigger `DDE` or formula execution |
+| CSV/XLSX export safety | neutralize **OWASP Formula Injection**: prefix string cells starting with ASCII `=`, `+`, `-`, `@`, `0x09` (`\t`), `0x0D`/`0x0A` (`\r`/`\n`) **AND full-width locale variants (`＝`, `＋`, `－`, `＠`)** with `'` before CSV/XLSX export (while exporting true numeric negatives as native numbers in XLSX) so opening exports in Excel/Sheets cannot trigger `DDE` or formula execution |
 
 > **Cross-skill boundary:** `pixelcraft-dataviz` governs analytical tables, numeric alignment, visual encodings, inline sparklines, and dashboard information density. Operational table CRUD (row selection, bulk actions, inline editing, keyset pagination, saved URL filters) coordinates with `pixelcraft-data-apps` and `pixelcraft-patterns`.
 
@@ -104,4 +106,4 @@ Required dashboard states: no data yet, partial ingestion, **SLA stale/offline**
 
 ## Anti-slop dashboard pattern
 
-Reject the generic grid of four KPI cards, purple gradient area chart, donut, leaderboard table, and “AI insights” box unless each element answers a real question. Replace decorative KPI deltas with explicit comparison periods, True Minus `−` formatting, and SLA freshness provenance.
+Reject the generic grid of four identical rounded KPI cards, purple gradient area chart, rainbow donut with unseparated slices, leaderboard table, and “AI insights” box unless each element answers a real question. Prefer an editorial inline KPI strip with sparklines, an annotated focal chart, and a dense sortable detail table—backed by explicit comparison periods, True Minus `−` formatting, and SLA freshness provenance.

@@ -42,17 +42,20 @@ Document concise rules with examples where possible:
 
 Also document what is allowed: approved monochrome/reverse modes, partner lockup clearspace, localized/tagline lockups, motion behavior, and adaptation ownership.
 
-## Dual Screen (`OKLCH` / `sRGB` / `Display-P3`) <-> Print (`CMYK` / `Pantone`) color master
+## Wide-Gamut Color Governance (`OKLCH` / `sRGB` / `Display P3` / `CMYK`)
 
-High-chroma screen primaries (`Display-P3` / `sRGB` electric blues, emerald greens, and violet neons) collapse into dull muddy slate when auto-converted to CMYK by a browser or PDF export! Every production brand kit must publish a **hand-calibrated Dual Screen <-> Print Color Master Table**:
+High-chroma screen primaries (`Display P3` / `OKLCH` electric blues, emerald greens, and crimson/violet neons) distort hue when blindly clipped to `sRGB` and collapse into dull muddy slate when auto-converted to `CMYK` by a browser or PDF export. Every production brand kit must govern a **hand-calibrated Wide-Gamut Master Table** spanning all four spaces:
 
-| Semantic role | Perceptual `OKLCH` | `sRGB HEX` fallback | Wide-gamut `Display-P3` | Hand-tuned `CMYK` (`FOGRA39` / `GRACoL`, `TAC <= 300%`) | Spot `Pantone` (Coated / Uncoated) |
+| Semantic role | Perceptual `OKLCH` | `Display P3` wide-gamut | Explicit `sRGB` gamut-mapped fallback (`HEX`) | Hand-tuned `CMYK` (**Coated `TAC <= 300%`** / **Uncoated `TAC <= 240%`**) | Spot `Pantone` (Coated / Uncoated) |
 |---|---|---|---|---|---|
-| `brand.primary` | `oklch(0.58 0.21 258)` | `#1D63ED` | `color(display-p3 0.16 0.39 0.94)` | `C88 M58 Y0 K0` *(hand-tuned clean cobalt; zero black mud)* | `PMS 2728 C` / `2728 U` |
-| `ink.body` | `oklch(0.18 0.01 255)` | `#111827` | `color(display-p3 0.07 0.09 0.15)` | **`C0 M0 Y0 K100`** *(100% K overprint for `< 18pt` body text; `C60 M40 Y40 K100` rich black strictly for large solid fills)* | `PMS Black 6 C` |
-| `surface.paper` | `oklch(0.985 0.004 95)` | `#FAF9F5` | `color(display-p3 0.98 0.98 0.96)` | `C0 M1 Y4 K0` *(or unprinted stock white)* | Paper stock |
+| `brand.primary` | `oklch(0.58 0.21 258)` | `color(display-p3 0.16 0.39 0.94)` | `#1D63ED` *(chroma-reduced in OKLCH to preserve hue, never raw RGB channel clipping)* | Coated: `C88 M58 Y0 K0` (`146%`); Uncoated: `C82 M52 Y0 K0` (`134%`) | `PMS 2728 C` / `2728 U` |
+| `ink.body` | `oklch(0.18 0.01 255)` | `color(display-p3 0.07 0.09 0.15)` | `#111827` | **`C0 M0 Y0 K100`** *(100% K overprint for `< 18pt` body black; coated rich-black fill `C60 M40 Y40 K100` `240%`; uncoated rich-black fill `C40 M30 Y30 K100` `200%`)* | `PMS Black 6 C` |
+| `surface.paper` | `oklch(0.985 0.004 95)` | `color(display-p3 0.98 0.98 0.96)` | `#FAF9F5` | `C0 M1 Y4 K0` *(or unprinted stock white)* | Paper stock |
 
-Never ship auto-generated RGB-to-CMYK values on packaging, stationery, signage, or `PDF/X-4` collateral without soft-proofing under the target ICC profile (`FOGRA39` / `GRACoL 2013`).
+Wide-gamut governance rules:
+- **OKLCH source + Display P3 with explicit sRGB gamut-mapped fallback**: author brand color ramps in perceptual `OKLCH`, publish `Display P3` tokens for wide-gamut displays (`@media (color-gamut: p3)` / native Apple/Android wide color), and pair every P3 color with a deliberately gamut-mapped `sRGB` fallback (reducing OKLCH chroma `C` while preserving lightness `L` and hue `H`, verified for `>= 4.5:1` / `>= 3:1` contrast in **both** P3 and sRGB).
+- **CMYK ink budgets (`100% K` body black, `TAC <= 300%` coated / `<= 240%` uncoated)**: enforce single-plate **`100% K` (`C0 M0 Y0 K100`)** on all body copy so press registration never blurs type; enforce **Total Area Coverage `TAC <= 300%` on coated stock** (`FOGRA39` / `GRACoL 2013`) and **`TAC <= 240%` on uncoated/newsprint stock** (`FOGRA52` / `PSO Uncoated`) so absorbent paper never smudges or blocks drying.
+- Never ship auto-generated RGB-to-CMYK conversions on packaging, stationery, signage, or `PDF/X-4` collateral without soft-proofing under the exact coated or uncoated ICC profile.
 
 ## Commercial Font & Asset License Manifest + Preliminary Trademark Screening
 
@@ -69,14 +72,14 @@ Font EULAs restrict usage by **deployment surface**, not merely "commercial vs p
 
 Before delivery:
 
-- verify approved foreground/background pairs (`WCAG 2.2 AA` + `APCA Lc`) across both `sRGB` and `Display-P3` light/dark tokens (`pixelcraft-tokens`);
-- inspect dedicated **`16–32 px` (`16 px`, `24 px`, `32 px`) favicon & social avatar optical proofs**, monochrome/reversed marks, and localized tagline expansion (`rendered`);
+- verify approved foreground/background pairs (`WCAG 2.2 AA` + `APCA Lc`) across both `sRGB` gamut-mapped fallbacks and `Display P3` light/dark tokens (`pixelcraft-tokens`);
+- inspect dedicated **`16–32 px` (`16 px`, `24 px`, `32 px`) favicon & social avatar optical proofs**, Android `108dp`/`66dp` circular safe zone (`>= 48dp` mark) + `512×512` Play Store icon, `BIMI` `SVG Tiny PS` circular crop, monochrome/reversed marks, and localized tagline expansion (`rendered`);
 - validate system coherence across **real-world application mockups** (**business cards, letterhead, slide deck templates, social profiles/cards, and packaging or signage**);
-- confirm standalone logo SVGs convert wordmark type to paths while UI/document pipelines ship only EULA-verified fonts.
+- confirm standalone logo SVGs (and BIMI `SVG Tiny PS`) convert wordmark type to paths while UI/document pipelines ship only EULA-verified fonts.
 
 ## Governance workflow
 
-1. Freeze the approved master vectors (hero lockup + **`16/24/32 px` favicon/avatar optical reductions**) and record owner/date/version.
-2. Publish the **Dual Screen <-> Print Color Master**, real-world application mockups, and multi-target **DTCG `tokens.json`** (`CSS`/Swift/Kotlin/Desktop).
+1. Freeze the approved master vectors (hero lockup, **`16/24/32 px` favicon/avatar optical reductions**, **Android `108dp`/`66dp` adaptive + `512×512` Play Store**, and **`BIMI` `SVG Tiny PS`**) and record owner/date/version.
+2. Publish the **Wide-Gamut Color Master** (`OKLCH` / `sRGB`, `Display P3` + sRGB gamut-mapped fallback, `CMYK` `100% K` body black + `TAC <= 300%` coated / `<= 240%` uncoated), real-world application mockups, and multi-target **DTCG `tokens.json`** (`CSS`/Swift/Kotlin/Desktop).
 3. Complete the **Commercial Font & Asset License Manifest** and **preliminary trademark-similarity screening note** (with explicit formal-counsel disclaimer).
 4. Validate contrast pairs, dark/light/monochrome modes, and prohibited-use rules before broad rollout.

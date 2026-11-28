@@ -45,6 +45,7 @@ Record rejected candidates only when their signatures are strong enough that see
 Use stable lowercase hyphenated labels rather than prose paragraphs:
 
 - composition family (`centered-hero-cards`, `editorial-grid`, `instrument-panel`, `split-narrative`);
+- containment mode (`mode-1-open-canvas`, `mode-2-hairline-index`, `mode-3-tonal-field`, `mode-4-asymmetric-specimen`, `mode-5-selective-bounded`);
 - type voice (`neo-grotesk-sans`, `editorial-serif-display`, `terminal-mono`, `script-accent`);
 - color posture (`paper-ink-signal`, `dark-neon`, `muted-earth`, `system-monochrome`);
 - material (`flat-print`, `glass-depth`, `paper-texture`, `industrial-metal`, `pixel-grid`);
@@ -60,7 +61,7 @@ The fingerprint may be a stable short hash of normalized axes. Never use screens
 Before scoring directions:
 
 1. read entries for this project and nearby unrelated projects when the user permits;
-2. group repeated composition families, type voices, color postures, motion behavior, signature shapes, and copy formulas;
+2. group repeated containment modes, composition families, type voices, color postures, motion behavior, signature shapes, and copy formulas;
 3. distinguish intentional product-system continuity from accidental repetition;
 4. penalize candidates repeating a recent fingerprint unless the brief explicitly asks for continuity;
 5. force at least one axis family to change materially when a repeat is selected for a valid reason;
@@ -73,3 +74,25 @@ During review, compare the implementation rather than only the proposal. Agents 
 ## Limits
 
 History detects recurrence, not quality. A repeated system may be correct within one product suite; a never-used composition may still be wrong. Use history as a divergence constraint alongside task fit, accessibility, platform conventions, and content truth.
+
+## Reflexion persistent failure memory (`.pixelcraft/lessons.md`)
+
+Keep a concise, project-local failure log at **`.pixelcraft/lessons.md`** when the workspace is writable (do not commit unless the user asks). While `.pixelcraft/history.json` prevents visual homogenization, `.pixelcraft/lessons.md` prevents repeating solved engineering, layout, accessibility, and craft regressions across tasks.
+
+### Format (`Failure -> Positive Rule`)
+
+Write one concrete, checkable entry per resolved recurring defect, tagged with date, surface, and verification evidence label (`rendered` or `static`):
+
+```markdown
+# Pixelcraft lessons
+
+- [2026-04-12][web][rendered] Wrapped KPI strips in nested rounded cards (`border` + `shadow-xl`) despite committing to Mode 2 hairlines -> Separate KPI rows with a single 1px top/bottom rule and tabular numerals; zero wrapper boxes around static metrics.
+- [2026-04-14][mobile/ios][rendered] Hardcoded `.font(.system(size: 14))` clipped labels at Dynamic Type AX3 -> Use semantic `.font(.subheadline)` or `@ScaledMetric` and allow vertical wrapping on narrow widths.
+- [2026-04-18][web][rendered] `Enter` during Vietnamese Telex IME composition submitted the search form prematurely -> Guard submit handlers with `if (e.isComposing || e.keyCode === 229) return;`.
+```
+
+### Lifecycle rules
+
+1. **Read at Stage 1 (Frame / Plan):** load `.pixelcraft/lessons.md` during the Productive Friction Pause before ideation or coding so active rules act as upfront constraints.
+2. **Append at Phase 6 (Report):** add a new `"Failure -> Positive Rule"` line **only** when a recurring or non-obvious UI defect actually occurred during build/verification and was verified fixed.
+3. **Keep entries positive-paired and lean:** every lesson must state *what to do instead* (`-> Positive Rule`), never a vague complaint ("watch spacing"). Prune superseded lessons when architecture changes so the file stays scannable (target `<= 30` active lines).

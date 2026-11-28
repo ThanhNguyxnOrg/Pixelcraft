@@ -76,13 +76,13 @@ Default output is one brand-kit overview image in a `3 × 3` grid, with `4:3` or
 
 Use `references/layouts.md` for `3×3`, `2×3`, `2×2`, `1×3`, `4×2`, custom layouts, panel rhythm, canvas adaptation, text/tagline/image/mockup/color rules, and finishing detail rules.
 
-### 5. Visual mode, Dual Screen <-> Print color master, and multi-target token export
+### 5. Visual mode, Wide-Gamut Screen <-> Print color master, and production exports
 
 Select the mode in `references/visual-modes.md` based on strategy rather than fashion. Keep one dominant palette: base color, primary accent, optional secondary accent, and neutrals. Accents repeat across panels; no random rainbow; no default purple-blue AI glow unless genuinely justified.
 
 For production handoff:
-- Define a **Dual Screen (`OKLCH` + `sRGB HEX` + `Display-P3`) <-> Print (`CMYK` + `Pantone`) color master table**—**never auto-convert vibrant RGB/P3 neons into muddy 4-plate CMYK** without hand-tuned ink formulas (`TAC <= 300%`, `C0 M0 Y0 K100` body black).
-- Author **dedicated small-size optical reductions (`16 px`, `24 px`, `32 px` favicon & social avatar proofs)** with simplified stroke/counter geometry rather than mechanically shrinking a complex hero lockup, plus **real-world application mockups** spanning **business cards, letterhead, slide deck templates, social profiles/cards, and packaging or signage** relevant to the brand.
+- Define a **Wide-Gamut Color Master Table** across **OKLCH / sRGB**, **Display P3 (with explicit sRGB gamut-mapped fallback)**, and **CMYK (`100% K` `C0 M0 Y0 K100` body black, `TAC <= 300%` coated / `<= 240%` uncoated)** + Spot `Pantone`—**never auto-convert vibrant RGB/P3 neons into muddy 4-plate CMYK** or blindly clip P3 values into sRGB.
+- Author **dedicated small-size optical reductions (`16 px`, `24 px`, `32 px` favicon & social avatar proofs)**, **Android Adaptive Icons** (**`108dp`** layered foreground/background with **`66dp` diameter circular safe zone**, core mark **`>= 48dp`** inside `66dp`, separate from **`512×512` Play Store** icon), and a **`BIMI` `SVG Tiny PS` logo** (`baseProfile="tiny-ps"`, `1:1` square, solid background, `<title>` company name, `< 32 KB`, zero scripts/external refs/rasters/animations/`<text>`—outline text to paths), plus **real-world application mockups** spanning **business cards, letterhead, slide deck templates, social profiles/cards, and packaging or signage** relevant to the brand.
 - Run a **preliminary trademark & visual-similarity screening** across category competitors and public registries—**explicitly stating in the handoff that preliminary screening is a design-risk check only and does NOT replace formal trademark counsel or legal clearance**.
 - Use the `pixelcraft-tokens` skill to emit **multi-target DTCG `tokens.json` exports** (`CSS` / `Swift` / `Kotlin` / `Desktop`) and attach a **Commercial Font & Asset License Manifest** verifying Webfont pageviews, Mobile App embedding, Server PDF generation, and Desktop redistribution rights.
 
@@ -94,14 +94,14 @@ Use supplied references for rhythm, spacing, density, logo placement, image trea
 
 ### 7. QA before delivery
 
-Before presenting the result, perform the self-critique in `references/qa-checklist.md`. Check logo consistency across panels, dedicated **`16–32 px` favicon/avatar proofs**, **real-world application mockups** (business cards, letterhead, slides, social, packaging/signage), Dual Screen <-> Print color specs, preliminary trademark-similarity screening note, sparse legible text, panel rhythm, correct use of supplied assets, and commercial license manifest completeness.
+Before presenting the result, perform the self-critique in `references/qa-checklist.md`. Check logo consistency across panels, dedicated **`16–32 px` favicon/avatar proofs**, Android `108dp`/`66dp` safe zone + separate `512×512` Play Store icon, **`BIMI` `SVG Tiny PS`** conformance, **real-world application mockups** (business cards, letterhead, slides, social, packaging/signage), Wide-Gamut OKLCH/sRGB/Display-P3/CMYK (`<= 300%` coated / `<= 240%` uncoated) color specs, preliminary trademark-similarity screening note, sparse legible text, panel rhythm, correct use of supplied assets, and commercial license manifest completeness.
 
 ## Hard rules
 
 - Never invent replacements for supplied logos, names, colors, typography, or assets.
 - Never generate long paragraphs, lorem ipsum, dense explanations, unreadable labels, fake tiny UI, or generic corporate slogans.
 - Never copy exact reference logos, names, compositions, slogans, or unique visual assets, and never imply legal trademark clearance (always pair preliminary similarity screening with an explicit formal-counsel disclaimer).
-- Never auto-convert `sRGB`/`Display-P3` screen neons into muddy auto-profile `CMYK`, and never shrink a complex multi-line hero lockup directly into a `16–32 px` favicon/avatar without an optical reduction proof.
+- Never auto-convert `sRGB`/`Display-P3` screen neons into muddy auto-profile `CMYK` (always govern `TAC <= 300%` coated / `<= 240%` uncoated, `100% K` body black, and explicit sRGB gamut-mapped P3 fallbacks), and never shrink a complex multi-line hero lockup directly into a `16–32 px` favicon/avatar, Android `66dp` safe circle, or BIMI `SVG Tiny PS` square without optical reduction.
 - Enforce measurable grid geometry, single-mark consistency, real-world application mockups, contrast-verified palettes, multi-target DTCG `tokens.json` export (`CSS`/Swift/Kotlin/Desktop), and a complete **Commercial Font & Asset License Manifest** (Webfont, Mobile App, Server PDF, Desktop redistribution).
 - Report the actual output size/aspect ratio; never promise unsupported dimensions.
 
@@ -109,8 +109,8 @@ Before presenting the result, perform the self-critique in `references/qa-checkl
 
 - [ ] Missing intake items resolved one focused question at a time (with concrete options + recommendation); supplied brand assets preserved verbatim.
 - [ ] 2–3 genuinely different brand worlds diverged and scored before generation; losing worlds documented.
-- [ ] Identical mark proportions across panels + **dedicated `16–32 px` (`16 px` / `24 px` / `32 px`) favicon & avatar optical proof** + **real-world application mockups** (business cards, letterhead, slides, social, packaging/signage) verified or flagged `not-checked`.
-- [ ] **Dual Screen (`OKLCH` + `sRGB HEX` + `Display-P3`) <-> Print (`CMYK` + `Pantone`) color master table** + **multi-target DTCG `tokens.json` export** (`CSS`/Swift/Kotlin/Desktop via `pixelcraft-tokens`) prepared.
+- [ ] Identical mark proportions across panels + **dedicated `16–32 px` (`16 px` / `24 px` / `32 px`) favicon & avatar optical proof** + **Android Adaptive Icon (`108dp` canvas, `66dp` circular safe zone, mark `>= 48dp`, separate `512×512` Play Store icon)** + **`BIMI` `SVG Tiny PS`** (`baseProfile="tiny-ps"`, `1:1`, solid bg, `<title>`, `< 32 KB`, outlined paths, zero scripts/rasters/refs) + **real-world application mockups** verified or flagged `not-checked`.
+- [ ] **Wide-Gamut Color Master Table** (**OKLCH / sRGB**, **Display P3 + sRGB gamut-mapped fallback**, **CMYK `100% K` body black, `TAC <= 300%` coated / `<= 240%` uncoated**, `Pantone`) + **multi-target DTCG `tokens.json` export** (`CSS`/Swift/Kotlin/Desktop via `pixelcraft-tokens`) prepared.
 - [ ] **Commercial Font & Asset License Manifest** (Webfont, Mobile App, Server PDF, Desktop redistribution + C2PA/AI provenance) and **preliminary trademark-similarity screening note** (explicitly noting it does not replace formal trademark counsel) included.
 - [ ] **Checklist-Until-Passing Stop-Gate (`<HARD-GATE>`):** walk every checklist item above (`references/qa-checklist.md`) + run `slop-scan.mjs --fail-on p2`, `check-contrast.mjs`, `export-tokens.mjs`, rendered `16–32 px` & board inspection, and `check-acceptance.mjs .pixelcraft/acceptance.json` (`pixelcraft-review`) in a `Fix → Re-verify` loop until passing (`0` `fail`/`pending` rows, `rendered` evidence on visual/contrast/small-size legibility per `Rule #0.3`).
 
@@ -123,5 +123,5 @@ Before presenting the result, perform the self-critique in `references/qa-checkl
 - Read [references/visual-modes.md](references/visual-modes.md) when selecting the visual world.
 - Read [references/prompt-template.md](references/prompt-template.md) before prompting any image model.
 - Read [references/qa-checklist.md](references/qa-checklist.md) before delivering or selecting a generated result.
-- Read [references/asset-pipeline.md](references/asset-pipeline.md) when turning the identity into optical `16/24/32 px` favicons, app icons, optimized SVG, multi-target DTCG tokens, or font subsets.
-- Read [references/brand-governance.md](references/brand-governance.md) before finalizing Dual Screen/Print color masters, the Commercial Font & Asset License Manifest, clearspace, minimum sizes, or incorrect-use guidance.
+- Read [references/asset-pipeline.md](references/asset-pipeline.md) when turning the identity into optical `16/24/32 px` favicons, Android `108dp`/`66dp` adaptive + `512×512` Play Store icons, BIMI `SVG Tiny PS` marks, optimized SVG, multi-target DTCG tokens, or font subsets.
+- Read [references/brand-governance.md](references/brand-governance.md) before finalizing Wide-Gamut OKLCH/sRGB/Display-P3/CMYK (`<= 300%` coated / `<= 240%` uncoated) color masters, the Commercial Font & Asset License Manifest, clearspace, minimum sizes, or incorrect-use guidance.

@@ -127,6 +127,14 @@ Valid decisions include fix, preserve intentionally, test behavior, escalate ove
 - redesigning approved visual scope without explicit authority;
 - ending with no priority, owner, or preservation rule.
 
+## Self-Preference Mitigation, Monotonic Repair & Scrap-and-Restart
+
+- **Counter self-preference bias:** agents systematically favor layouts and prose they just authored. Ground critique in deterministic external scanners (`pixelcraft verify`), rendered screenshots, and computed styles first; on final release polish, run a fresh-context or cross-model review pass whenever available instead of asking the same thread to praise its own draft.
+- **Anti-Design-Theater audit:** cross-check `.pixelcraft/direction.md` (containment strategy, fonts, palette roles, signature element, positive-paired taboos) directly against built code and rendered frames. Any rationale written in planning that is missing or contradicted in code is a `P2` defect.
+- **Monotonic Accept Rule:** retain a repair revision only when it reduces total blocking `P0–P2` violations without introducing new failures. If a patch improves one symptom while creating regressions elsewhere, revert it immediately.
+- **Scrap-and-Restart Escape Hatch:** if structural layout fixation or box-soup persists after two rendered critique rounds, discard the fixated container tree and re-compose cleanly from the committed containment strategy instead of layering padding, border, or shadow tweaks.
+- **Cross-session memory:** append every recurring user-corrected or verified UI failure to `.pixelcraft/lessons.md` as a one-line `"Failure → Positive Rule"` entry so future sessions do not repeat it.
+
 ## Termination
 
-Stop when material issues have decisions, additional comments repeat existing risks, evidence required is unavailable and recorded, or further changes would exceed scope. One focused revision round is normal; endless critique by taste is not verification.
+Stop when deterministic gates (`pixelcraft verify`) pass with zero monotonic regressions, material issues have decisions, additional comments repeat existing risks, evidence required is unavailable and recorded, or further changes would exceed scope. One focused rendered revision round is normal; endless critique by taste is not verification.

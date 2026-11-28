@@ -21,11 +21,23 @@ Use this reference alongside the target mobile framework guide (`swiftui.md`, `u
 | **React Native / Expo** | `@gorhom/bottom-sheet` + `keyboardDismissMode="interactive"` + `react-native-keyboard-controller` | Reanimated 4 `withSpring(target, { velocity: event.velocityY, damping: 22, stiffness: 240 })` on UI thread |
 | **LynxJS** | Custom sheet `<view>` driven by MTS | Handle `main-thread:bindtouchmove` / `touchend` spring physics with release velocity on main thread; sync state via `runOnBackground` |
 
-## Performance physics: cold start, `120fps` ProMotion, memory leaks & energy
+## Performance physics: cold start, `120fps` ProMotion, frame pacing, memory leaks & energy
 
 - **Cold start & install-size ceiling**: target **`< 800 ms–1.2 s`** (hard ceiling `< 2.0 s` TTID) on mid-tier hardware via Android **Baseline Profiles** (`androidx.profileinstaller`), lazy TurboModules, and deferred analytics/attribution SDK boot; enforce an agreed **install-size ceiling** (e.g., **`<= 50–80 MB`** store download via App Thinning, Android App Bundles `.aab`, and asset stripping).
-- **`120fps` ProMotion & high-refresh parity**: unlock `120 Hz` animations on iOS by setting `<key>CADisableMinimumFrameDurationOnPhone</key><true/>` in `Info.plist`, and keep all scroll, sheet, shared-element, and keyboard-tracking animations strictly on the native UI/Render/Impeller thread (`< 8.33 ms` frame budget)—never couple scroll or pan frames to JS-bridge round-trips or main-thread JSON parsing.
+- **`120fps` ProMotion & vsync frame pacing (`CADisplayLink` / `Choreographer`)**: unlock `120 Hz` animations on iOS by setting `<key>CADisableMinimumFrameDurationOnPhone</key><true/>` in `Info.plist`, and pace custom physics, canvas, or scroll-coupled motion strictly to display vsync—**`CADisplayLink`** (with `preferredFrameRateRange`) on iOS, **`Choreographer`** (`postFrameCallback`) / Compose `withFrameNanos` on Android, `Ticker` on Flutter, and `useFrameCallback` on Reanimated 4 (`< 8.33 ms` frame budget). **Never** drive visual frames with drifting `Timer`, `Handler.postDelayed`, or `setInterval`, and never couple scroll/pan frames to JS-bridge round-trips or main-thread JSON parsing.
+- **Reduce Motion hard rule (OFF, not merely slowed)**: when iOS `accessibilityReduceMotion` or Android `Settings.Global.ANIMATOR_DURATION_SCALE == 0f` (Remove animations) is active, turn **parallax, camera/zoom pushes, and auto-playing transitions OFF** (replace with instant state updates or short opacity cross-fades). Merely multiplying duration by `0.5` or slowing parallax fails vestibular safety.
 - **20–30× flow repetition memory-leak & energy checks**: repeat the primary navigation/creation/sheet/camera flow **20–30× consecutively** under **`LeakCanary`** (Android) and **Xcode `Instruments` Allocations/Leaks** (iOS) verifying flat steady-state heap with zero retained `Activity`/`Fragment`/`UIViewController` leaks; verify **Xcode Energy Impact** and **Android Battery Historian / Studio Energy Profiler** show zero runaway wake locks, GPS polling, or background timer drain.
+
+## Mobile anti-boxiness (kill "card-soup")
+
+Mobile screens are narrow (`360–430 pt/dp`); wrapping every list item, setting, or metric inside a floating rounded bordered card with drop shadows wastes horizontal margin, multiplies contour clutter, and reads immediately as generic web-ported slop:
+
+| Instead of "card-soup" | Prefer native mobile structure |
+|---|---|
+| Floating shadowed cards around every settings/feed/transaction row | **Native inset grouped lists** (`List` `.insetGrouped`, Material grouped list sections) separated by subtle hairline dividers and background surface shifts |
+| Boxed 16px-padded photo frames stacked vertically | **Edge-to-edge media** (full-bleed photography, maps, video) with overlaid scrims or sheet metadata |
+| Tiny inline accordion boxes inside cramped viewports | **Tactile modal sheets** with explicit detents (`medium`/`large`) and visible `Close` buttons |
+| Pill-wrapped headers and nested bordered sub-cards | **Typographic sections** (strong scale/weight contrast, uppercase eyebrow or large section title, and generous vertical spacing) |
 
 ## Thumb-zone ergonomics, gesture safety & cross-platform split
 

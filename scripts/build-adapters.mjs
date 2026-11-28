@@ -61,7 +61,9 @@ function skillList(skills, basePath) {
   return skills.map((skill) => `- \`${skill.name}\` — read \`${basePath}/${skill.name}/SKILL.md\` when its trigger matches.`).join('\n');
 }
 
-const routingText = `Use Pixelcraft for any request to design, build, redesign, review, audit, polish, or visually verify a user interface. Start with \`pixelcraft-plan\` before implementation, use the \`pixelcraft\` orchestrator for routing, choose the matching platform/pattern skills, and finish with \`pixelcraft-review\` plus \`pixelcraft-visual-qa\` when rendered verification is possible. Preserve the user's explicit brief, existing project design system, platform conventions, accessibility floor, and evidence labels.`;
+const routingText = `Mandatory gate: for any request to design, build, redesign, review, audit, polish, or visually verify a user interface, run the Pixelcraft loop end-to-end and do NOT report completion until \`pixelcraft verify\` (or \`verify-loop.mjs\`) exits 0 (or honestly reports \`PENDING_RENDERED_ENV\` when physical/browser runtime is unavailable). Start with \`pixelcraft-plan\` before implementation, use the \`pixelcraft\` orchestrator for routing, choose the matching platform/pattern skills, and finish with \`pixelcraft-review\` plus \`pixelcraft-visual-qa\`. Preserve the user's explicit brief, existing project design system, platform conventions, accessibility floor, and evidence labels.`;
+
+const verifyFooter = `Mandatory exit gate: before finishing any UI change, run \`pixelcraft verify --target <path>\` (verifying \`.pixelcraft/direction.md\` conformance, \`slop-scan --fail-on p2\`, platform \`check-*\`, \`.pixelcraft/acceptance.json\`, and monotonic progress), fix every blocking defect, and re-run until clean.`;
 
 function cursorRule(skills) {
   return `---
@@ -76,6 +78,8 @@ ${routingText}
 Do not inline or copy the skill bodies into prompts. Open the relevant self-contained skill under \`.cursor/skills/\`:
 
 ${skillList(skills, '.cursor/skills')}
+
+${verifyFooter}
 `;
 }
 
@@ -87,6 +91,8 @@ ${routingText}
 The complete skills are installed under \`.github/skills/\`. Read the relevant \`SKILL.md\` instead of assuming framework defaults or inlining this catalog:
 
 ${skillList(skills, '.github/skills')}
+
+${verifyFooter}
 `;
 }
 
@@ -95,7 +101,7 @@ function copilotPathInstructions() {
 applyTo: "**/*.{html,css,scss,less,pcss,js,jsx,ts,tsx,vue,svelte,astro,mdx,razor,heex,erb,templ,twig,mjml,typ,tex,qmd,py,rb,php,cs,java,kt,swift,dart,rs,go,zig,lua,ex,exs,clj,cljs,elm,fs,scala,cpp,h,glsl,wgsl,qml,xaml,axaml,fxml,blp,slint,ets,uxml,uss,gd,tscn,tcss,qss,r,jl}"
 ---
 
-When editing interface, styling, navigation, interaction, or user-facing copy in these files, follow the Pixelcraft routing instructions in \`.github/copilot-instructions.md\` and read the matching skill under \`.github/skills/\` before implementation or review.
+When editing interface, styling, navigation, interaction, or user-facing copy in these files, follow the Pixelcraft routing instructions in \`.github/copilot-instructions.md\`, read the matching skill under \`.github/skills/\` before implementation or review, and run \`pixelcraft verify\` before reporting completion.
 `;
 }
 
@@ -107,6 +113,8 @@ ${routingText}
 Rules stay deliberately small. Read the authoritative self-contained skill under \`.windsurf/skills/\` before detailed work; do not inline large generated content here:
 
 ${skillList(skills, '.windsurf/skills')}
+
+${verifyFooter}
 `;
 }
 
@@ -118,6 +126,8 @@ ${routingText}
 Treat this file as a router only. Read the matching self-contained \`SKILL.md\` under \`.kiro/skills/\` before detailed implementation:
 
 ${skillList(skills, '.kiro/skills')}
+
+${verifyFooter}
 `;
 }
 
@@ -130,7 +140,7 @@ const actions = [
 ];
 
 function commandBody(skill, task) {
-  return `${task}. Read and follow the self-contained \`${skill}\` skill available in this workspace or user installation. Do not substitute generic framework defaults; preserve the user's brief, existing design system, platform conventions, accessibility requirements, and evidence labels.`;
+  return `${task}. Read and follow the self-contained \`${skill}\` skill available in this workspace or user installation. Do not substitute generic framework defaults; preserve the user's brief, existing design system, platform conventions, accessibility requirements, and evidence labels. Before reporting completion on UI edits, run \`pixelcraft verify\` and resolve all blocking findings.`;
 }
 
 function claudeCommand(skill, task) {
@@ -161,7 +171,7 @@ ${task}.
 1. Read the self-contained \`${skill}\` skill from the installed Pixelcraft distribution or source checkout.
 2. Follow its workflow exactly, including referenced files when they match the task.
 3. Keep user requirements, existing project conventions, accessibility, and verification evidence ahead of generic model taste.
-4. Report what was rendered, statically checked, not checked, or waived using the skill's evidence labels.
+4. Run \`pixelcraft verify\` before finishing, fix blocking defects without introducing regressions, and report what was rendered, statically checked, not checked, or waived using canonical evidence labels.
 `;
 }
 

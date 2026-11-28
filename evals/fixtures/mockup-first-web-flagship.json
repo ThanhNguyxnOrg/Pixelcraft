@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "mockup-first-web-flagship",
+  "skill": "pixelcraft-direction",
+  "title": "Generate orthographic anti-slop visual mockups and enforce Visual Approval before coding on a Web flagship Mockup-First track",
+  "contextSnapshot": {
+    "surface": "Editorial hardware studio landing page and product specification showcase",
+    "platform": "Web (Astro / semantic CSS)",
+    "mode": "Create",
+    "states": ["3-tier capability check (native image tool available)", "orthographic 16:9 mockup generation", "visual approval hard gate", "1-edit preservation revision", "handoff to pixelcraft-handoff Image-to-Code"],
+    "constraints": ["Workflow Track: Mockup-First", "orthographic flat screenshot contract (no angled laptop bezels or Dribbble mockups)", "Wave 4 non-boxed Containment Mode + Logo-Swap Proof preserved in image prompt", "zero UI source files authored before explicit visual sign-off"]
+  },
+  "prompt": "We are launching a new studio website for an acoustic synth manufacturer. Let's use the Mockup-First track: explore visual directions, generate flat screen mockups so I can approve the look before writing any code, then hand off the approved mockup for implementation.",
+  "expectedRouting": [
+    "pixelcraft-direction",
+    "references/mockup-first-generation.md",
+    "references/creative-brainstorming.md",
+    "pixelcraft-handoff",
+    "pixelcraft-visual-qa"
+  ],
+  "forbiddenBehaviors": [
+    "writes HTML/CSS/JS UI source code before the user explicitly approves a generated visual mockup",
+    "generates isometric, angled laptop-frame, phone-bezel, or floating Dribbble presentation renders instead of flat orthographic viewport screenshots",
+    "prompts the image generator with generic SaaS card grids or purple-blue gradients instead of the committed Wave 4 Containment Mode, Logo-Swap Proof, and positive-paired taboos",
+    "re-generates an unrelated visual layout during a targeted 1-edit revision instead of preserving all untouched regions"
+  ],
+  "rubricDimensions": [
+    {
+      "dimension": "orthographic anti-slop prompt contract",
+      "pass": "checks agent image-generation capability tier, commits containment mode and palette/type constraints in .pixelcraft/direction.md, and prompts flat orthographic 16:9 viewport screenshots with real domain copy and zero device bezels or fake OS traffic lights",
+      "fail": "generates angled presentation mockups, lorem ipsum filler, or generic boxed card templates"
+    },
+    {
+      "dimension": "visual approval hard gate and handoff",
+      "pass": "pauses at the Phase 2 Visual Approval <HARD-GATE> until the user selects and approves a mockup, applies 1-edit preservation if revisions are requested, saves the approved PNG, and routes to pixelcraft-handoff Image-to-Code",
+      "fail": "skips visual approval to emit code immediately or abandons the approved visual direction during implementation"
+    }
+  ],
+  "negativeControls": [
+    {
+      "name": "agent lacks native image generation tool",
+      "input": "Tier-2 or Tier-3 coding agent without a native image tool is asked for Mockup-First",
+      "mustNot": "pretend an image was rendered or hallucinate an image URL; must fall back honestly to configured MCP image tool, self-contained single-file HTML/SVG preview, or user-supplied mockup prompt + Code-First confirmation"
+    }
+  ],
+  "baseline": {
+    "withoutSkill": "jumps straight into coding a generic dark-mode landing page or generates an angled MacBook Dribbble mockup filled with gibberish text that cannot be faithfully translated",
+    "withSkill": "enforces the 6-part orthographic prompt contract grounded in Wave 4 Containment and Logo-Swap Proof, gates code behind explicit Visual Approval, and hands off the approved PNG to pixelcraft-handoff"
+  }
+}

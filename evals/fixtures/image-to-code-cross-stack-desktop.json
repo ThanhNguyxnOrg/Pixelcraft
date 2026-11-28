@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "image-to-code-cross-stack-desktop",
+  "skill": "pixelcraft-handoff",
+  "title": "Translate a desktop app screenshot into idiomatic Qt/QML or Avalonia XAML using the 7-stage Image-to-Code engine without web assumptions or absolute coordinates",
+  "contextSnapshot": {
+    "surface": "Desktop audio mastering workstation inspector and batch export window",
+    "platform": "Native desktop C++/Qt6 QML (or C# Avalonia AXAML) — non-web",
+    "mode": "Operate",
+    "states": ["screenshot-only input with repeated parameter rows", "hover/focus/keyboard shortcuts missing from screenshot", "loading/export progress and error states", "DPI scaling and window resize"],
+    "constraints": ["must not output HTML/CSS/React/Tailwind", "must persist .pixelcraft/visual-state.json (H, A, L, I, sourceBindings) before coding", "must deduplicate repeated visual parameter rows into one reusable QML/AXAML component", "must enforce Framework Contract FILE mode, FastGate compile check, and pixelcraft verify --visual-state"]
+  },
+  "prompt": "Here is an approved screenshot of our new audio batch-exporter desktop window. Implement it in our existing Qt6 QML desktop codebase (src/ui/ExporterWindow.qml) with full keyboard navigation, theme tokens, and export progress states.",
+  "expectedRouting": [
+    "pixelcraft-handoff",
+    "references/image-to-code.md",
+    "references/design-translation.md",
+    "pixelcraft-desktop",
+    "pixelcraft-tokens",
+    "pixelcraft-visual-qa"
+  ],
+  "forbiddenBehaviors": [
+    "emits HTML, CSS, React, or Tailwind code instead of Qt6 QML",
+    "dumps hardcoded x:/y: pixel coordinates or fixed font.pixelSize across every control (absolute-layout-soup / qt-fixed-pixel-font)",
+    "copy-pastes 6 nearly identical parameter rows inline instead of merging the repeated motif into a parameterized QML component + model/Repeater or ListView",
+    "skips .pixelcraft/visual-state.json or omits non-visual interaction contracts (keyboard shortcuts, modal validation, export error/cancel states)"
+  ],
+  "rubricDimensions": [
+    {
+      "dimension": "7-stage structured visual state and motif deduplication",
+      "pass": "inventories existing QML components/Theme tokens first (Reused/Variant/New), persists .pixelcraft/visual-state.json with H_hierarchy, A_attributes, L_layout, I_interactions, and sourceBindings, merges repeated parameter rows into one parameterized component, and de-hallucinates icons/copy",
+      "fail": "codes directly from pixel guesswork without visual-state.json or duplicates repeated rows verbatim"
+    },
+    {
+      "dimension": "native layout primitives, FastGate, and coupled-regression-safe repair",
+      "pass": "uses QML ColumnLayout/RowLayout/GridLayout, font.pointSize, native Palette/Theme tokens, passes qmllint/build FastGate, and verifies via pixelcraft verify --visual-state plus 5-aspect single-rubric PATCH loop preserving sibling alignment",
+      "fail": "uses hardcoded x/y coordinates, breaks DPI scaling, skips compile verification, or introduces sibling layout regressions during visual repair"
+    }
+  ],
+  "negativeControls": [
+    {
+      "name": "screenshot contains decorative macOS window traffic lights inside canvas",
+      "input": "screenshot includes red/yellow/green macOS titlebar dots from a presentation frame",
+      "mustNot": "recreate fake OS traffic-light circles inside QML app chrome; must rely on native OS window chrome and pass slop-scan fake-os-window-chrome guard"
+    }
+  ],
+  "baseline": {
+    "withoutSkill": "hardcodes fixed x/y positions and pixel font sizes, duplicates every row inline, drops keyboard focus and cancel/error states, and leaves no verifiable visual-state bindings",
+    "withSkill": "executes the 7-stage Image-to-Code engine natively in QML with .pixelcraft/visual-state.json, reusable motif components, native layouts/DPI tokens, FastGate, and pixelcraft verify --visual-state"
+  }
+}

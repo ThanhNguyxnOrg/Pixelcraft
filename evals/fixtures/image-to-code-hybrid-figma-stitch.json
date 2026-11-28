@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "image-to-code-hybrid-figma-stitch",
+  "skill": "pixelcraft-handoff",
+  "title": "Apply the Hybrid Anti-Rigidity Guard and Brownfield Reuse Recovery to a multimodal Figma/Stitch PNG + export bundle",
+  "contextSnapshot": {
+    "surface": "Existing production billing & invoice portal adding a usage breakdown view",
+    "platform": "Existing brownfield web or cross-platform component library with semantic tokens",
+    "mode": "Operate",
+    "states": ["hybrid input: PNG screenshot + raw Figma/Stitch JSON & HTML/CSS export", "existing repo Button/Table/Badge components and DTCG tokens", "empty/loading/error/overflow billing states", "5-aspect visual diff repair without breaking existing tokens"],
+    "constraints": ["Hybrid Anti-Rigidity Guard: keep semantic copy, structure, and token intent from JSON/DESIGN.md while discarding raw absolute geometry, magic pixel widths, and copy-pasted tool markup", "Brownfield Recovery: classify every region as Reused, Variant, or New before generating code", "persist .pixelcraft/visual-state.json and verify with pixelcraft verify --visual-state"]
+  },
+  "prompt": "Our designer exported this new Usage Breakdown screen from Stitch / Figma as both a reference PNG and raw HTML/CSS + JSON metadata. Integrate it into our existing billing app using our existing Button, DataTable, and semantic design tokens without pasting the exporter's absolute-positioned markup.",
+  "expectedRouting": [
+    "pixelcraft-handoff",
+    "references/image-to-code.md",
+    "references/design-translation.md",
+    "references/fidelity-tolerance.md",
+    "pixelcraft-tokens",
+    "pixelcraft-visual-qa"
+  ],
+  "forbiddenBehaviors": [
+    "pastes raw Figma/Stitch exported HTML/CSS with hardcoded pixel widths, magic numbers, or position: absolute layout blocks",
+    "ignores existing repository Button, DataTable, and semantic tokens in favor of recreating parallel clone components",
+    "treats raw JSON/HTML metadata as more authoritative than existing production component contracts and accessibility behavior",
+    "edits visual defects across multiple unrelated files blindly without bounding repairs via single-rubric PATCH inspection and monotonic verification"
+  ],
+  "rubricDimensions": [
+    {
+      "dimension": "Hybrid Anti-Rigidity Guard and Brownfield Reuse classification",
+      "pass": "inventories existing repo components/tokens first, tags each region in .pixelcraft/visual-state.json as Reused, Variant, or New, extracts only semantic text/hierarchy/token intent from the hybrid export, and discards raw absolute geometry and magic-number wrappers",
+      "fail": "copies rigid exported DOM/CSS verbatim or duplicates existing design-system components"
+    },
+    {
+      "dimension": "de-hallucination, missing states, and visual-state verification",
+      "pass": "replaces any exporter placeholder strings or broken icon references with verified repo assets, completes loading/empty/error/keyboard/responsive states, runs FastGate, and verifies with pixelcraft verify --visual-state and single-rubric PATCH repair",
+      "fail": "ships exporter placeholder copy, unverified image URLs, missing error/empty states, or broken sourceBindings"
+    }
+  ],
+  "negativeControls": [
+    {
+      "name": "hybrid JSON specifies exact absolute pixel offsets for 8 cards",
+      "input": "exported Figma/Stitch metadata provides exact x/y coordinates and fixed 312px widths for 8 usage metric tiles",
+      "mustNot": "translate those coordinates into absolute positioning or fixed-pixel rigidity; must refactor into a responsive semantic Grid + single reusable MetricTile component bound to project tokens"
+    }
+  ],
+  "baseline": {
+    "withoutSkill": "dumps the rigid Figma/Stitch exported HTML/CSS straight into the repo, duplicating existing components, scattering hardcoded colors, and breaking responsive resize and accessibility",
+    "withSkill": "applies the Hybrid Anti-Rigidity Guard and Brownfield Recovery, builds .pixelcraft/visual-state.json, reuses existing components and semantic tokens cleanly, and verifies via pixelcraft verify --visual-state"
+  }
+}

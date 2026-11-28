@@ -33,11 +33,17 @@ Evidence base: recurring generated-UI patterns and output-homogenization evidenc
 | fake SVG sparklines & arbitrary KPI deltas (`+24.5%`, `+12.8%`) | fabricated dashboard decoration | bind charts to real data via a vetted dataviz library, show honest empty/loading states, or omit metrics entirely when no data exists |
 | pulsing `animate-ping` green-dot “Live” / “v2.0” pill badge | template launch-page cliché | reserve live status indicators for real telemetry/WebSocket state paired with accessible status text, never decorative hero chrome |
 | indigo-purple-pink mesh gradients & glowing border-beam cards | 2025–2026 AI wrapper cliché | derive lighting, surface contrast, and borders from the domain material and semantic elevation hierarchy |
+| hairline `1px` border + wide soft shadow ("ghost card" double-framing) | hedging between flat and elevated styling | pick either a crisp `1px` hairline border OR directional elevation on flat content cards—never both |
+| `backdrop-blur` overload (`>= 4` glass panels per view) | decorative glass sprawl | cap translucency at 1–2 functional foreground chrome layers over rich media with solid `prefers-reduced-transparency` fallback |
+| bounce / elastic overshoot easing (`animate-bounce`, overshoot `cubic-bezier`) on utilitarian controls | cartoonish default physics | use critically-damped easing (`ζ >= 0.85`) or brisk `ease-out` on buttons, menus, forms, and dialogs |
+| justified prose without `hyphens: auto` or all-caps body paragraphs | unreadable whitespace rivers & shouty walls | use ragged-end alignment (or enable `hyphens: auto` + `lang`) and natural sentence case for prose; cap uppercase to short metadata `<= 4` words |
 | unstyled or half-wired forms (floating inputs, missing focus/validation/submit feedback) | rushing past operational states | author real labels, tolerant parsing, accessible error summaries, disabled/pending submit states, and input preservation |
 
 ## Copy fingerprints
 
 - generic AI marketing clichés without concrete evidence: `supercharge`, `elevate`, `revolutionize`, `unlock`, `seamless`, `cutting-edge`, `next-gen`, `effortless`, `empower`, `streamline`, `all-in-one`, `reimagine`, `unleash`, `AI-powered`, `built for modern teams`, `delve`, `transform your`;
+- repetitive antithesis copy formulas (`"Stop X. Start Y."`, `"Not X. Y."`, `"It's not X, it's Y"`) — state concrete domain facts and outcomes directly instead;
+- heavy em-dash overuse (`>= 4` em-dashes in short UI copy) — break sentences cleanly with periods, commas, colons, or structured lists instead;
 - fake statistics, logos, testimonials, customer counts, awards, or case studies;
 - headings that say “Features/Benefits/Why choose us” instead of subject-specific claims;
 - error copy that apologizes but gives no recovery path;
@@ -67,17 +73,18 @@ Treat these as hard delivery defects (`P0`/`P1`), never acceptable shortcuts:
 
 ## Evaluation rule
 
-A page can have zero fingerprints and still be bad; absence of slop is not presence of design. Judge subject fit, hierarchy, craft, usability, and evidence separately.
+A page can have zero fingerprints and still be bad; absence of slop is not presence of design. Judge subject fit, hierarchy, craft, usability, and evidence separately. Always phrase project taboos as positive pairs (`"Do X instead of Y"`) so rejecting one cliché never rebounds into neo-slop.
 
 ## Scanner traceability (`slop-scan.mjs` vs judgment)
 
-`pixelcraft-review` runs `slop-scan.mjs` to catch the mechanically detectable subset statically (`static`); visual/taste fingerprints remain human/rendered review (`rendered` / `model-judgment`). In `slop-scan.mjs`, `--waivers` accepts ONLY the 7 advisory brand rules (`default-font-only`, `purple-blue-gradient`, plus the 5 P3 rules); P0/P1 floor rules and non-brand P2 rules cannot be suppressed via brand waivers:
+`pixelcraft-review` runs `slop-scan.mjs` to catch the mechanically detectable subset statically (`static`); visual/taste fingerprints remain human/rendered review (`rendered` / `model-judgment`). In `slop-scan.mjs`, `--waivers` accepts ONLY approved advisory brand rules; P0/P1 floor rules and non-brand P2 rules cannot be suppressed via brand waivers:
 
 | Fingerprint family | Automated `slop-scan.mjs` rule ID(s) | Check mode |
 |---|---|---|
 | Focus removal, zoom lock, paste blocking | `outline-removed`, `zoom-disabled`, `paste-blocked` | `static` (P0, non-waivable) |
-| Placeholder-as-label, missing reduced-motion | `placeholder-as-label`, `missing-reduced-motion` | `static` (P1, non-waivable) |
-| `transition: all`, emoji icons, cliché copy, hardcoded hexes | `transition-all`, `emoji-as-icon`, `generic-copy`, `hardcoded-color-literals` | `static` (P2, non-waivable) |
+| Desktop security isolation & mobile scaling/nav floors | `electron-unsafe-webpreferences`, `tauri-unsafe-security-config`, `swiftui-fixed-size-font`, `rn-allow-font-scaling-false`, `android-edge-to-edge-optout`, `android-deprecated-onbackpressed` | `static` (P0–P1, non-waivable) |
+| Placeholder-as-label, missing reduced-motion, heading outline skips, web/DOM floor traps | `placeholder-as-label`, `missing-reduced-motion`, `heading-level-skip`, `mobile-input-zoom-risk`, `div-as-link-or-button`, `disabled-button-tooltip`, `alert-with-aria-live`, `bfcache-unload-listener` | `static` (P1–P2, non-waivable) |
+| Box-soup, ghost cards, glass overload, motion/copy/prose neo-slop, hardcoded hexes | `nested-card-box-soup`, `hairline-border-plus-wide-shadow`, `glass-blur-overload`, `bounce-elastic-easing`, `decorative-pulsing-dot`, `sparkle-ai-cliche`, `eyebrow-label-spam`, `not-this-that-ai-copy`, `justified-or-allcaps-prose`, `em-dash-overuse`, `transition-all`, `emoji-as-icon`, `generic-copy`, `hardcoded-color-literals` | `static` (P2, non-waivable) |
 | Default fonts, purple-blue gradients | `default-font-only`, `purple-blue-gradient` | `static` (P2 advisory, waivable for approved brand) |
 | Repeated `rounded-2xl`, uniform shadows, centered hero + 2 CTAs, gradient text, rounded accent rails | `rounded-2xl-repetition`, `uniform-shadow`, `centered-hero-two-ctas`, `gradient-text-treatment`, `rounded-accent-rail` | `static` (P3, waivable for approved brand) |
-| Cream+serif+terracotta defaults, spotlight Bento grids, tinted `40×40` icon card badges, fake sparklines/KPI deltas, pulsing `animate-ping` pill badges, mesh/border-beam glow cards, fake terminal chrome, logo marquees, fake avatar proof stacks, `✨` sparkle spam, default shadcn zinc hero, cargo-cult Liquid Glass blur, implementation laziness stubs & DIY widgets | — (plus static stub/handler inspection during review) | `rendered` / `static` / `model-judgment` |
+| Cream+serif+terracotta defaults, spotlight Bento grids, tinted `40×40` icon card badges, fake sparklines/KPI deltas, mesh/border-beam glow cards, fake terminal chrome, logo marquees, fake avatar proof stacks, default shadcn zinc hero, implementation laziness stubs & DIY widgets | — (plus static stub/handler inspection and `verify-loop.mjs` Anti-Design-Theater conformance check) | `rendered` / `static` / `model-judgment` |

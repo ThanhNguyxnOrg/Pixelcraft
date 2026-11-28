@@ -7,8 +7,50 @@
   "items": {
     "swiftui": {
       "before": {
-        "score": 209,
+        "score": 225,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 392,
+            "snippet": "<span>🔥 LIMITED TIME VIP DROP: Supercharge your FX transfers with 0%* fee hype — Invite 3 frien",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 405,
+            "snippet": "<button type=\"button\" class=\"nav-pill-btn\" tabindex=\"3\">Connect Wallet ✨</button>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 410,
+            "snippet": "<div class=\"hero-kicker\">✨ Cutting-Edge Mobile Super-App v4.0</div>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 411,
+            "snippet": "<h1 class=\"hero-title\" data-slop=\"gradient-text-treatment\">Revolutionize Your Seamless Global We",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 453,
+            "snippet": "<span class=\"card-tag\">✨ Up to 12x Points</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "heading-level-skip",
+            "severity": "P1",
+            "line": 451,
+            "snippet": "<h3>Diamond Wealth Vaults</h3>",
+            "fix": "Use <h2> (styled with CSS for visual size) instead of skipping from <h1> to <h3> so document outline stays sequential."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -26,6 +68,13 @@
             "line": 103,
             "snippet": "outline: none;",
             "fix": "Restore a visible keyboard focus indicator."
+          },
+          {
+            "rule": "hairline-border-plus-wide-shadow",
+            "severity": "P2",
+            "line": 113,
+            "snippet": "box-shadow: 0 24px 50px rgba(15, 23, 42, 0.42);",
+            "fix": "Choose one depth cue — either a crisp 1px border or a restrained elevation shadow — instead of stacking a 1px hairline border with a wide soft shadow."
           },
           {
             "rule": "gradient-text-treatment",
@@ -676,8 +725,29 @@
     },
     "compose": {
       "before": {
-        "score": 200,
+        "score": 208,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 364,
+            "snippet": "✨ Upgrade VIP",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 374,
+            "snippet": "Elevate Your Seamless Daily Commute 🚆✨🚀",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "heading-level-skip",
+            "severity": "P1",
+            "line": 422,
+            "snippet": "<h3>Smart Rail Radar</h3>",
+            "fix": "Use <h2> (styled with CSS for visual size) instead of skipping from <h1> to <h3> so document outline stays sequential."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -1270,8 +1340,15 @@
     },
     "flutter": {
       "before": {
-        "score": 216,
+        "score": 218,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 395,
+            "snippet": "<span class=\"hero-badge\">✨ AI-Powered Flutter Smart Grid 2.0</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -2119,8 +2196,106 @@
     },
     "kubetrace": {
       "before": {
-        "score": 222,
+        "score": 250,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 456,
+            "snippet": "<a href=\"#copilot\" tabindex=\"4\"><span>✨ AI Auto-Heal</span></a>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 461,
+            "snippet": "<button type=\"button\" class=\"upgrade-pill\" style=\"outline: none;\"><span>✨ Upgrade Pro</span></bu",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 466,
+            "snippet": "<span class=\"ai-badge\">✨ Cutting-Edge Cloud-Native AI Multiplexer</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 484,
+            "snippet": "<div class=\"metric-foot\">✨ Supercharge uptime score</div>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 502,
+            "snippet": "<div class=\"metric-foot\">✨ Prod-EU auto-scaled</div>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 522,
+            "snippet": "<span class=\"term-window-label\">💻 kubetrace-web-tty — prod-eu-central ✨</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 533,
+            "snippet": "<span>🔥 ⚡ <strong>ledger-worker-2c4d</strong> latency spike 238ms — DB vibes look slow ✨</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 537,
+            "snippet": "<span>🚀 ✨ <strong>otel-ingestor-9a1e</strong> streaming cutting-edge telemetry seamlessly!</spa",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 538,
+            "snippet": "<span class=\"fake-tag tag-green\">✨ HEALTHY</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 545,
+            "snippet": "<span>✨ ⚡ <strong>inventory-rpc-6b2f</strong> gRPC mesh elevated to turbo throughput!</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 551,
+            "snippet": "<input class=\"magic-cmd-input\" type=\"text\" placeholder=\"Ask AI Copilot to magically fix checkout",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 558,
+            "snippet": "<h2>✨ KubeTrace AI Copilot</h2>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 565,
+            "snippet": "<div style=\"font-size: 12px; color: #e0e7ff;\">✨ Neural Anomaly Engine</div>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "hairline-border-plus-wide-shadow",
+            "severity": "P2",
+            "line": 29,
+            "snippet": "box-shadow: 0 24px 50px rgba(15, 23, 42, 0.55);",
+            "fix": "Choose one depth cue — either a crisp 1px border or a restrained elevation shadow — instead of stacking a 1px hairline border with a wide soft shadow."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -2853,8 +3028,15 @@
     },
     "tui": {
       "before": {
-        "score": 26,
+        "score": 28,
         "findings": [
+          {
+            "rule": "hairline-border-plus-wide-shadow",
+            "severity": "P2",
+            "line": 9,
+            "snippet": ".term { background: #111115; border: 1px solid #27272a; border-radius: 24px; padding: 28px 32px;",
+            "fix": "Choose one depth cue — either a crisp 1px border or a restrained elevation shadow — instead of stacking a 1px hairline border with a wide soft shadow."
+          },
           {
             "rule": "gradient-text-treatment",
             "severity": "P3",
@@ -2947,8 +3129,57 @@
     },
     "desktop": {
       "before": {
-        "score": 190,
+        "score": 214,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 446,
+            "snippet": "<button class=\"upgrade-pill\" tabindex=\"1\">✨ Upgrade Pro $29/mo</button>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 490,
+            "snippet": "<span class=\"hero-pill\">✨ Cutting-Edge AI Workspace 2.0</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 491,
+            "snippet": "<h1 class=\"hero-title\" data-slop=\"gradient-text-treatment\">Elevate Your Seamless AI Second Brain",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 514,
+            "snippet": "<span class=\"ai-chip\">✨ Auto-Summarize</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "heading-level-skip",
+            "severity": "P1",
+            "line": 503,
+            "snippet": "<h3>📝 Untitled AI Note — Draft #42</h3>",
+            "fix": "Use <h2> (styled with CSS for visual size) instead of skipping from <h1> to <h3> so document outline stays sequential."
+          },
+          {
+            "rule": "placeholder-lorem-gibberish",
+            "severity": "P1",
+            "line": 493,
+            "snippet": "Revolutionize and supercharge every note with cutting-edge cloud magic. Unlock effortless auto-s",
+            "fix": "Replace Lorem ipsum / Latin placeholder copy with real domain copy or an explicit labeled placeholder state."
+          },
+          {
+            "rule": "placeholder-lorem-gibberish",
+            "severity": "P1",
+            "line": 504,
+            "snippet": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Elevate your seamless workflow by le",
+            "fix": "Replace Lorem ipsum / Latin placeholder copy with real domain copy or an explicit labeled placeholder state."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -2982,6 +3213,13 @@
             "fix": "Restore a visible keyboard focus indicator."
           },
           {
+            "rule": "hairline-border-plus-wide-shadow",
+            "severity": "P2",
+            "line": 43,
+            "snippet": "box-shadow: 0 28px 60px rgba(15, 23, 42, 0.38);",
+            "fix": "Choose one depth cue — either a crisp 1px border or a restrained elevation shadow — instead of stacking a 1px hairline border with a wide soft shadow."
+          },
+          {
             "rule": "rounded-accent-rail",
             "severity": "P3",
             "line": 181,
@@ -2991,6 +3229,13 @@
               "x": 27.3,
               "y": 43.7
             }
+          },
+          {
+            "rule": "hairline-border-plus-wide-shadow",
+            "severity": "P2",
+            "line": 247,
+            "snippet": "box-shadow: 0 14px 32px rgba(99, 102, 241, 0.12);",
+            "fix": "Choose one depth cue — either a crisp 1px border or a restrained elevation shadow — instead of stacking a 1px hairline border with a wide soft shadow."
           },
           {
             "rule": "gradient-text-treatment",
@@ -3572,8 +3817,36 @@
     },
     "python": {
       "before": {
-        "score": 176,
+        "score": 184,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 507,
+            "snippet": "<span>✨ Magic Auto-RAG</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 531,
+            "snippet": "<span>✨ VeritasAI Neural Shield · 99.99% Zero Hallucinations!</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 534,
+            "snippet": "Unlock the Power of Seamless AI Intelligence ✨🤖",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 598,
+            "snippet": "<span>✨ Deep Neural Verification Complete · 99.99% Truth Score!</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -4176,8 +4449,15 @@
     },
     "dashboard": {
       "before": {
-        "score": 91,
+        "score": 93,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 453,
+            "snippet": "<span class=\"emoji-icon\" data-slop=\"emoji-as-icon\">✨</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -4579,8 +4859,15 @@
     },
     "grid": {
       "before": {
-        "score": 6,
+        "score": 10,
         "findings": [
+          {
+            "rule": "heading-level-skip",
+            "severity": "P1",
+            "line": 34,
+            "snippet": "<div class=\"chart\"><h3>Source mix</h3><div class=\"pie\"></div></div>",
+            "fix": "Use <h2> (styled with CSS for visual size) instead of skipping from <h1> to <h3> so document outline stays sequential."
+          },
           {
             "rule": "default-font-only",
             "severity": "P2",
@@ -4615,8 +4902,36 @@
     },
     "liveview": {
       "before": {
-        "score": 200,
+        "score": 208,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 360,
+            "snippet": "<a href=\"#\" tabindex=\"4\">✨ Experience</a>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 371,
+            "snippet": "<h1 class=\"hero-title\" data-slop=\"gradient-text-treatment\">Elevate Your Seamless Culinary Journe",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 391,
+            "snippet": "<button class=\"book-submit\" type=\"submit\">✨ Reserve Now</button>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 405,
+            "snippet": "<span class=\"card-tag\">✨ Chef's AI Pick</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -5260,8 +5575,36 @@
     },
     "saas": {
       "before": {
-        "score": 57,
+        "score": 67,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 260,
+            "snippet": "<span class=\"pill-badge\" data-slop=\"purple-blue-gradient\">✨ Introducing Keel AI Edge Cloud for N",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 287,
+            "snippet": "<span class=\"card-icon\">✨</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "not-this-that-ai-copy",
+            "severity": "P2",
+            "line": 262,
+            "snippet": "<p class=\"hero-sub\" data-slop=\"generic-copy\">Unlock next-generation performance and elevate your",
+            "fix": "Write direct, domain-specific copy stating concrete product facts and outcomes instead of formulaic LLM marketing templates."
+          },
+          {
+            "rule": "heading-level-skip",
+            "severity": "P1",
+            "line": 283,
+            "snippet": "<h3>Blazing Fast Edge</h3>",
+            "fix": "Use <h2> (styled with CSS for visual size) instead of skipping from <h1> to <h3> so document outline stays sequential."
+          },
           {
             "rule": "gradient-text-treatment",
             "severity": "P3",
@@ -5519,8 +5862,50 @@
     },
     "store": {
       "before": {
-        "score": 126,
+        "score": 138,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 319,
+            "snippet": "<a class=\"nav-link\" href=\"#\">✨ Best Sellers</a>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 326,
+            "snippet": "<span class=\"hero-badge\" data-slop=\"emoji-as-icon\">✨ LIMITED-TIME AUDIO MEGA DROP</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 341,
+            "snippet": "<span class=\"cat-pill\">✨ Best Seller</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 353,
+            "snippet": "<span class=\"tag\">✨ Best Seller</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 373,
+            "snippet": "<span class=\"tag\">✨ Best Seller</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 415,
+            "snippet": "<span class=\"tag\">✨ Best Seller</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
           {
             "rule": "gradient-text-treatment",
             "severity": "P3",
@@ -5980,8 +6365,22 @@
     },
     "booking": {
       "before": {
-        "score": 93,
+        "score": 98,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 423,
+            "snippet": "<span class=\"icon\">✨</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "em-dash-overuse",
+            "severity": "P3",
+            "line": 323,
+            "snippet": "<span class=\"icon\" data-slop=\"emoji-as-icon\">🔥</span> FLASH DEAL: Prices dropping fast for Aomo",
+            "fix": "Use periods, colons, parentheses, or tighter phrasing instead of repeating em dashes (—) across UI copy."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -5999,6 +6398,13 @@
             "line": 137,
             "snippet": "font-size: 13px;",
             "fix": "Use font-size >= 16px (or max(16px, 1em)) on mobile inputs to prevent iOS Safari auto-zoom without setting maximum-scale=1."
+          },
+          {
+            "rule": "hairline-border-plus-wide-shadow",
+            "severity": "P2",
+            "line": 202,
+            "snippet": "box-shadow: 0 10px 24px rgba(15, 23, 42, .08);",
+            "fix": "Choose one depth cue — either a crisp 1px border or a restrained elevation shadow — instead of stacking a 1px hairline border with a wide soft shadow."
           },
           {
             "rule": "placeholder-as-label",
@@ -6281,8 +6687,22 @@
     },
     "learning": {
       "before": {
-        "score": 82,
+        "score": 85,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 276,
+            "snippet": "<div class=\"hero-badge\"><span data-slop=\"emoji-as-icon\">✨</span> AI-Powered Rhythm &amp; Harmony",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "em-dash-overuse",
+            "severity": "P3",
+            "line": 290,
+            "snippet": "<div class=\"quest-title\">Daily XP Chest: 2x Multiplier Active — #4 on Global Rhythm League</div>",
+            "fix": "Use periods, colons, parentheses, or tighter phrasing instead of repeating em dashes (—) across UI copy."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -6625,8 +7045,22 @@
     },
     "magazine": {
       "before": {
-        "score": 55,
+        "score": 61,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 302,
+            "snippet": "<span class=\"hero-pill\" data-slop=\"emoji-as-icon\">✨ Solaris Digital Journal · Issue 09</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 339,
+            "snippet": "<span class=\"pill\" data-slop=\"emoji-as-icon\">✨ Trending</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -6637,6 +7071,13 @@
               "x": 44.4,
               "y": 39.5
             }
+          },
+          {
+            "rule": "hairline-border-plus-wide-shadow",
+            "severity": "P2",
+            "line": 146,
+            "snippet": "box-shadow: 0 10px 24px rgba(30, 27, 75, 0.1);",
+            "fix": "Choose one depth cue — either a crisp 1px border or a restrained elevation shadow — instead of stacking a 1px hairline border with a wide soft shadow."
           },
           {
             "rule": "outline-removed",
@@ -6857,8 +7298,15 @@
     },
     "coffee": {
       "before": {
-        "score": 28,
+        "score": 32,
         "findings": [
+          {
+            "rule": "heading-level-skip",
+            "severity": "P1",
+            "line": 36,
+            "snippet": "<div class=\"card\"><h3 data-slop=\"emoji-as-icon\">☕ Fresh</h3><p>Roasted with care for the perfect",
+            "fix": "Use <h2> (styled with CSS for visual size) instead of skipping from <h1> to <h3> so document outline stays sequential."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -7129,8 +7577,50 @@
     },
     "email": {
       "before": {
-        "score": 159,
+        "score": 171,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 292,
+            "snippet": "<span class=\"webmail-subject\">✈️✨ Unlock VIP Travel Perks + Important Trip Update Inside! 🌟</sp",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 300,
+            "snippet": "<span>🔥 FLASH VIP UPGRADE: Supercharge Your Tokyo Trip &amp; Unlock 40% Off Partner Deals Befor",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 317,
+            "snippet": "<div class=\"hero-pill\"><span>✨ AI-Curated Concierge Perks for Booking K8M4QF</span></div>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 318,
+            "snippet": "<h1 class=\"hero-title\" data-slop=\"gradient-text-treatment\">Elevate Your Seamless Travel Adventur",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 339,
+            "snippet": "<button type=\"button\" class=\"card-cta\">Get Started — Save 35% ✨</button>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 370,
+            "snippet": "<button type=\"button\" class=\"promo-apply\" style=\"outline: none;\" data-slop=\"outline-removed\">App",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -7669,8 +8159,36 @@
     },
     "proposal": {
       "before": {
-        "score": 153,
+        "score": 163,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 387,
+            "snippet": "<a href=\"#overview\" tabindex=\"1\" data-slop=\"emoji-as-icon\"><span>✨ Overview</span></a>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 405,
+            "snippet": "<h1 class=\"hero-title\" data-slop=\"gradient-text-treatment\">Unlock Seamless Architectural Solutio",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 518,
+            "snippet": "<button type=\"button\" class=\"btn-indigo\" style=\"width: 100%; padding: 12px;\">Approve &amp; Get S",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "heading-level-skip",
+            "severity": "P1",
+            "line": 422,
+            "snippet": "<h3>Concept Sketching</h3>",
+            "fix": "Use <h2> (styled with CSS for visual size) instead of skipping from <h1> to <h3> so document outline stays sequential."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",
@@ -8209,8 +8727,15 @@
     },
     "document": {
       "before": {
-        "score": 20,
+        "score": 24,
         "findings": [
+          {
+            "rule": "heading-level-skip",
+            "severity": "P1",
+            "line": 38,
+            "snippet": "<h3 style=\"margin:260px 0 0\">Payment & Bank Remittance</h3>",
+            "fix": "Use <h2> (styled with CSS for visual size) instead of skipping from <h1> to <h3> so document outline stays sequential."
+          },
           {
             "rule": "empty-event-handler",
             "severity": "P1",
@@ -8288,8 +8813,22 @@
     },
     "gamehud": {
       "before": {
-        "score": 215,
+        "score": 221,
         "findings": [
+          {
+            "rule": "sparkle-ai-cliche",
+            "severity": "P2",
+            "line": 360,
+            "snippet": "<span class=\"vip-banner-tag\">✨ Season 04 Mythic Gacha Drop Live · 800% Bonus Value ✨</span>",
+            "fix": "Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché."
+          },
+          {
+            "rule": "heading-level-skip",
+            "severity": "P1",
+            "line": 383,
+            "snippet": "<h3>Hyper Rail-Blade Mk.IX</h3>",
+            "fix": "Use <h2> (styled with CSS for visual size) instead of skipping from <h1> to <h3> so document outline stays sequential."
+          },
           {
             "rule": "outline-removed",
             "severity": "P0",

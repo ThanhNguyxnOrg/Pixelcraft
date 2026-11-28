@@ -6,6 +6,7 @@
 ## Mode and scope
 - Request mode: Shape | Implement | Review | Copy | Harden (narrowest verb-resolved scope & hard edit boundaries):
 - Planning mode: brownfield / greenfield / hybrid
+- Workflow track: Code-First | Mockup-First (surface suitability verified; image-gen tier: Tier 1 Native/MCP | Tier 2 Prompt Export + Re-import | Tier 3 Code-First; approved mockups route via `pixelcraft-handoff` `image-to-code` + `.pixelcraft/visual-state.json`):
 - Task route: new project / extend existing product / edit or fix / redesign or rebuild / behavior-preserving refactor
 - Task:
 - Date/agent:

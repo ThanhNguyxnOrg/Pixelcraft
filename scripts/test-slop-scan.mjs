@@ -499,6 +499,351 @@ input::placeholder { font-size: 13px; }
 `);
   assert.deepEqual(runPath(wave3GoodTsx).findings, [], `clean Wave 3 component should have zero findings: ${JSON.stringify(runPath(wave3GoodTsx).findings)}`);
   console.log('ok 12 - mobile-input-zoom-risk, div-as-link-or-button, disabled-button-tooltip, alert-with-aria-live, and bfcache-unload-listener catch real defects with zero false positives');
+
+  // 13. Wave 4 +6 Non-Web Native guards: SwiftUI fixed font, RN allowFontScaling=false, Electron unsafe webPreferences, Tauri unsafe config, Android edge-to-edge optout & deprecated onBackPressed
+  const swiftFixedBad = path.join(tmp, 'FixedFontView.swift');
+  fs.writeFileSync(swiftFixedBad, `import SwiftUI
+struct FixedFontView: View {
+  var body: some View {
+    Text("Invoice").font(.system(size: 16))
+    Text("Code").font(Font.custom("IBM Plex", fixedSize: 14))
+  }
+}
+`);
+  assert.deepEqual(runPath(swiftFixedBad).findings.map((f) => f.rule), ['swiftui-fixed-size-font', 'swiftui-fixed-size-font']);
+
+  const swiftDynamicGood = path.join(tmp, 'DynamicFontView.swift');
+  fs.writeFileSync(swiftDynamicGood, `import SwiftUI
+struct DynamicFontView: View {
+  @ScaledMetric var titleSize: CGFloat = 18
+  var body: some View {
+    Text("Invoice").font(.body)
+    Text("Code").font(.custom("IBM Plex", size: 14, relativeTo: .body))
+  }
+}
+`);
+  assert.deepEqual(runPath(swiftDynamicGood).findings, [], 'SwiftUI Dynamic Type fonts must pass');
+
+  const rnBad = path.join(tmp, 'Badge.tsx');
+  fs.writeFileSync(rnBad, `export const Badge = () => <Text allowFontScaling={false}>Status</Text>;\n`);
+  assert.deepEqual(runPath(rnBad).findings.map((f) => f.rule), ['rn-allow-font-scaling-false']);
+
+  const electronBad = path.join(tmp, 'main.mjs');
+  fs.writeFileSync(electronBad, `const win = new BrowserWindow({
+  webPreferences: {
+    nodeIntegration: true,
+    contextIsolation: false,
+    sandbox: false,
+  },
+});
+`);
+  assert.deepEqual(
+    runPath(electronBad).findings.map((f) => f.rule),
+    ['electron-unsafe-webpreferences', 'electron-unsafe-webpreferences', 'electron-unsafe-webpreferences'],
+  );
+
+  const electronGood = path.join(tmp, 'main-safe.mjs');
+  fs.writeFileSync(electronGood, `const win = new BrowserWindow({
+  webPreferences: {
+    nodeIntegration: false,
+    contextIsolation: true,
+    sandbox: true,
+  },
+});
+`);
+  assert.deepEqual(runPath(electronGood).findings, [], 'hardened Electron webPreferences must pass');
+
+  const tauriDir = path.join(tmp, 'tauri-app');
+  fs.mkdirSync(path.join(tauriDir, 'capabilities'), { recursive: true });
+  const tauriConf = path.join(tauriDir, 'tauri.conf.json');
+  fs.writeFileSync(tauriConf, JSON.stringify({
+    app: {
+      withGlobalTauri: true,
+      security: {
+        csp: null,
+        dangerousDisableAssetCspModification: true,
+      },
+    },
+  }, null, 2));
+  const tauriCap = path.join(tauriDir, 'capabilities/default.json');
+  fs.writeFileSync(tauriCap, JSON.stringify({
+    identifier: 'default',
+    windows: ['*'],
+    permissions: ['core:default'],
+  }, null, 2));
+  const tauriFindings = runPath(tauriDir).findings.map((f) => f.rule);
+  assert.ok(tauriFindings.filter((r) => r === 'tauri-unsafe-security-config').length >= 4,
+    `expected >=4 tauri-unsafe-security-config hits, got ${JSON.stringify(tauriFindings)}`);
+
+  const androidXmlBad = path.join(tmp, 'themes.xml');
+  fs.writeFileSync(androidXmlBad, `<resources><style name="Theme.App"><item name="android:windowOptOutEdgeToEdgeEnforcement">true</item></style></resources>\n`);
+  assert.deepEqual(runPath(androidXmlBad).findings.map((f) => f.rule), ['android-edge-to-edge-optout']);
+
+  const androidKtBad = path.join(tmp, 'MainActivity.kt');
+  fs.writeFileSync(androidKtBad, `class MainActivity : ComponentActivity() {
+  override fun onBackPressed() {
+    super.onBackPressed()
+  }
+}
+`);
+  assert.deepEqual(runPath(androidKtBad).findings.map((f) => f.rule), ['android-deprecated-onbackpressed']);
+  console.log('ok 13 - Wave 4 non-web native guards (SwiftUI, RN, Electron, Tauri, Android 16 edge-to-edge & onBackPressed) work with zero false positives');
+
+  // 14. Wave 4 +11 Anti-Slop, Anti-Boxiness & Structural Quality guards + positive-paired fixes
+  const wave4BadTsx = path.join(tmp, 'Wave4Slop.tsx');
+  fs.writeFileSync(wave4BadTsx, `export function Wave4Slop() {
+  return (
+    <main>
+      <h1>Workspace</h1>
+      <h3>Skipped h2</h3>
+      <Card>
+        <Card>Nested box soup</Card>
+      </Card>
+      <div className="border shadow-xl p-4">Ghost card</div>
+      <div className="backdrop-blur-md">1</div>
+      <div className="backdrop-blur-md">2</div>
+      <div className="backdrop-blur-md">3</div>
+      <div className="backdrop-blur-md">4</div>
+      <span className="uppercase tracking-wider text-xs">Section 1</span>
+      <span className="uppercase tracking-wider text-xs">Section 2</span>
+      <span className="uppercase tracking-wider text-xs">Section 3</span>
+      <span className="uppercase tracking-wider text-xs">Section 4</span>
+      <button className="animate-bounce">✨ Generate</button>
+      <span className="animate-ping">Idle</span>
+      <p className="uppercase">Stop guessing. Start shipping fast — built with clarity — tuned for focus — designed for speed — ready today.</p>
+      <p className="text-justify">Justified paragraph without hyphenation creates awkward rivers.</p>
+    </main>
+  );
+}
+`);
+  const wave4Rules = new Set(runPath(wave4BadTsx).findings.map((f) => f.rule));
+  for (const expected of [
+    'heading-level-skip',
+    'nested-card-box-soup',
+    'hairline-border-plus-wide-shadow',
+    'glass-blur-overload',
+    'eyebrow-label-spam',
+    'bounce-elastic-easing',
+    'sparkle-ai-cliche',
+    'decorative-pulsing-dot',
+    'not-this-that-ai-copy',
+    'justified-or-allcaps-prose',
+    'em-dash-overuse',
+  ]) {
+    assert.ok(wave4Rules.has(expected), `missing Wave 4 rule '${expected}' in ${JSON.stringify([...wave4Rules])}`);
+  }
+
+  const wave4BadCss = path.join(tmp, 'bounce.css');
+  fs.writeFileSync(wave4BadCss, `.btn { transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+`);
+  assert.deepEqual(runPath(wave4BadCss).findings.map((f) => f.rule), ['bounce-elastic-easing']);
+
+  const wave4GoodTsx = path.join(tmp, 'Wave4Clean.tsx');
+  fs.writeFileSync(wave4GoodTsx, `export function Wave4Clean() {
+  return (
+    <main>
+      <h1>Ledger</h1>
+      <h2>Monthly Reconciliation</h2>
+      <p className="text-xs tracking-[0.06em] uppercase">Ledger · Q4 · 14 accounts</p>
+      <span data-live className="animate-ping motion-reduce:animate-none" aria-label="Live telemetry" />
+      <dialog className="border shadow-xl">Overlay dialog</dialog>
+      <p className="text-justify hyphens-auto">Clean hyphenated editorial copy without excessive punctuation.</p>
+    </main>
+  );
+}
+`);
+  assert.deepEqual(runPath(wave4GoodTsx).findings, [], `clean Wave 4 component should have zero findings: ${JSON.stringify(runPath(wave4GoodTsx).findings)}`);
+  console.log('ok 14 - all 11 Wave 4 anti-slop, anti-boxiness, and heading-hierarchy guards catch real defects with clean negative controls');
+
+  // 15. Wave 4.5 Cross-Stack Anti-Boxiness, Anti-Slop & Native Floor Guards (Compose, Flutter, SwiftUI, XAML, Streamlit, Ratatui, Godot, Qt, CLI/TUI)
+  const ktSlop = path.join(tmp, 'ComposeSlop.kt');
+  fs.writeFileSync(ktSlop, `import androidx.compose.material3.*
+@Composable fun Slop() {
+  Card(modifier = Modifier.blur(12.dp)) {
+    ElevatedCard(modifier = Modifier.blur(10.dp)) {
+      Icon(Icons.Default.AutoAwesome, contentDescription = null)
+    }
+  }
+  Box(modifier = Modifier.blur(8.dp)) {}
+  Box(modifier = Modifier.blur(6.dp)) {}
+  val spec = spring<Float>(dampingRatio = Spring.DampingRatioHighBouncy)
+}
+`);
+  const ktSlopRules = new Set(runPath(ktSlop).findings.map((f) => f.rule));
+  for (const r of ['nested-card-box-soup', 'sparkle-ai-cliche', 'glass-blur-overload', 'bounce-elastic-easing']) {
+    assert.ok(ktSlopRules.has(r), `Compose missing '${r}' in ${JSON.stringify([...ktSlopRules])}`);
+  }
+
+  const dartSlop = path.join(tmp, 'flutter_slop.dart');
+  fs.writeFileSync(dartSlop, `Widget build(BuildContext context) {
+  return Column(children: [
+    Card(child: Card(child: Icon(Icons.auto_awesome))),
+    BackdropFilter(filter: f, child: a),
+    BackdropFilter(filter: f, child: b),
+    BackdropFilter(filter: f, child: c),
+    BackdropFilter(filter: f, child: d),
+    AnimatedOpacity(curve: Curves.bounceOut, opacity: 1, duration: d),
+  ]);
+}
+`);
+  const dartSlopRules = new Set(runPath(dartSlop).findings.map((f) => f.rule));
+  for (const r of ['nested-card-box-soup', 'sparkle-ai-cliche', 'glass-blur-overload', 'bounce-elastic-easing']) {
+    assert.ok(dartSlopRules.has(r), `Flutter missing '${r}' in ${JSON.stringify([...dartSlopRules])}`);
+  }
+
+  const swiftSlop = path.join(tmp, 'SwiftSlop.swift');
+  fs.writeFileSync(swiftSlop, `import SwiftUI
+struct SwiftSlop: View {
+  @Environment(\\.accessibilityReduceMotion) var reduceMotion
+  var body: some View {
+    GroupBox {
+      GroupBox {
+        Image(systemName: "sparkles")
+      }
+    }
+    .background(.ultraThinMaterial)
+    .background(.ultraThinMaterial)
+    .background(.thinMaterial)
+    .background(.thinMaterial)
+    .animation(reduceMotion ? nil : .spring(bounce: 0.7), value: flag)
+  }
+}
+`);
+  const swiftSlopRules = new Set(runPath(swiftSlop).findings.map((f) => f.rule));
+  for (const r of ['nested-card-box-soup', 'sparkle-ai-cliche', 'glass-blur-overload', 'bounce-elastic-easing']) {
+    assert.ok(swiftSlopRules.has(r), `SwiftUI missing '${r}' in ${JSON.stringify([...swiftSlopRules])}`);
+  }
+
+  const xamlSlop = path.join(tmp, 'MainView.axaml');
+  fs.writeFileSync(xamlSlop, `<Grid>
+  <Border CornerRadius="12">
+    <Border CornerRadius="8">
+      <TextBlock Text="Nested" Foreground="{StaticResource BrandInk}" />
+    </Border>
+  </Border>
+  <AcrylicBrush /><AcrylicBrush /><AcrylicBrush /><AcrylicBrush />
+</Grid>
+`);
+  const xamlRules = new Set(runPath(xamlSlop).findings.map((f) => f.rule));
+  assert.ok(xamlRules.has('nested-card-box-soup'), `XAML missing nested-card-box-soup: ${[...xamlRules]}`);
+  assert.ok(xamlRules.has('glass-blur-overload'), `XAML missing glass-blur-overload: ${[...xamlRules]}`);
+
+  const pySlop = path.join(tmp, 'dashboard_slop.py');
+  fs.writeFileSync(pySlop, `import customtkinter as ctk
+import streamlit as st
+with st.container(border=True):
+    with st.container(border=True):
+        st.markdown(f"<b>{user_name}</b>", unsafe_allow_html=True)
+print("\\x1b[31mError\\x1b[0m")
+font.setPixelSize(14)
+`);
+  const pySlopRules = new Set(runPath(pySlop).findings.map((f) => f.rule));
+  for (const r of ['lazy-diy-antipattern', 'nested-card-box-soup', 'streamlit-unsafe-html-interpolation', 'tui-ansi-without-nocolor', 'qt-fixed-pixel-font']) {
+    assert.ok(pySlopRules.has(r), `Python missing '${r}' in ${JSON.stringify([...pySlopRules])}`);
+  }
+
+  const pyClean = path.join(tmp, 'dashboard_clean.py');
+  fs.writeFileSync(pyClean, `import html, os, sys
+import streamlit as st
+st.markdown(f"<b>{html.escape(user_name)}</b>", unsafe_allow_html=True)
+use_color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+if use_color:
+    print("\\x1b[32mOK\\x1b[0m")
+font.setPointSize(11)
+`);
+  assert.deepEqual(runPath(pyClean).findings, [], `clean Python app should have zero findings: ${JSON.stringify(runPath(pyClean).findings)}`);
+
+  const rsTuiSlop = path.join(tmp, 'tui_slop.rs');
+  fs.writeFileSync(rsTuiSlop, `fn render() {
+  let _a = Block::bordered();
+  let _b = Block::bordered();
+  let _c = Block::bordered();
+  let _d = Block::bordered();
+  println!("\\x1b[33mwarn\\x1b[0m");
+}
+`);
+  const rsTuiRules = new Set(runPath(rsTuiSlop).findings.map((f) => f.rule));
+  assert.ok(rsTuiRules.has('nested-card-box-soup'), `Ratatui missing box-soup: ${[...rsTuiRules]}`);
+  assert.ok(rsTuiRules.has('tui-ansi-without-nocolor'), `Rust CLI missing tui-ansi-without-nocolor: ${[...rsTuiRules]}`);
+
+  const gdSlop = path.join(tmp, 'menu_slop.gd');
+  fs.writeFileSync(gdSlop, `func open():
+\ttween.set_trans(Tween.TRANS_ELASTIC)
+`);
+  assert.deepEqual(runPath(gdSlop).findings.map((f) => f.rule), ['bounce-elastic-easing']);
+
+  const qmlSlop = path.join(tmp, 'Header.qml');
+  fs.writeFileSync(qmlSlop, `Text { font.pixelSize: 16 }\n`);
+  assert.deepEqual(runPath(qmlSlop).findings.map((f) => f.rule), ['qt-fixed-pixel-font']);
+  console.log('ok 15 - cross-stack anti-boxiness/anti-slop and native floor guards (Compose, Flutter, SwiftUI, XAML, Streamlit, Ratatui, Godot, Qt, CLI/TUI) catch defects with clean negative controls');
+
+  // 16. Wave 5 Image-to-Code guards: absolute-layout-soup (Web CSS/Tailwind/SwiftUI/Flutter/XAML), fake-os-window-chrome, placeholder-lorem-gibberish
+  const i2cWebSlop = path.join(tmp, 'MockupDump.tsx');
+  fs.writeFileSync(i2cWebSlop, `export function MockupDump() {
+  return (
+    <main className="relative">
+      <header className="flex gap-1">
+        <span className="w-3 h-3 rounded-full bg-[#ff5f56]" />
+        <span className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
+        <span className="w-3 h-3 rounded-full bg-[#27c93f]" />
+      </header>
+      <div className="absolute top-[120px] left-[40px]">A</div>
+      <div className="absolute top-[220px] left-[40px]">B</div>
+      <div className="absolute top-[320px] left-[40px]">C</div>
+      <div className="absolute top-[420px] left-[40px]">D</div>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+    </main>
+  );
+}
+`);
+  const i2cWebRules = new Set(runPath(i2cWebSlop).findings.map((f) => f.rule));
+  for (const r of ['absolute-layout-soup', 'fake-os-window-chrome', 'placeholder-lorem-gibberish']) {
+    assert.ok(i2cWebRules.has(r), `Web Image-to-Code slop missing '${r}' in ${JSON.stringify([...i2cWebRules])}`);
+  }
+  assert.ok(!i2cWebRules.has('generic-copy'), 'Lorem ipsum alone should report placeholder-lorem-gibberish without double-counting generic-copy');
+
+  const i2cSwiftSlop = path.join(tmp, 'InvoiceDump.swift');
+  fs.writeFileSync(i2cSwiftSlop, `import SwiftUI
+struct InvoiceDump: View {
+  var body: some View {
+    ZStack {
+      Text("Total").position(x: 120, y: 80)
+      Text("$480").position(x: 120, y: 140)
+      Text("Due").offset(x: 40, y: 210)
+      Text("Paid").offset(y: 280)
+    }
+  }
+}
+`);
+  assert.deepEqual(runPath(i2cSwiftSlop).findings.map((f) => f.rule), ['absolute-layout-soup']);
+
+  const i2cFlutterSlop = path.join(tmp, 'DashboardDump.dart');
+  fs.writeFileSync(i2cFlutterSlop, `Widget build(BuildContext context) {
+  return Stack(children: [
+    Positioned(left: 24, top: 80, child: Text('One')),
+    Positioned(left: 24, top: 160, child: Text('Two')),
+    Positioned(left: 24, top: 240, child: Text('Three')),
+    Positioned(left: 24, top: 320, child: Text('Four')),
+  ]);
+}
+`);
+  assert.deepEqual(runPath(i2cFlutterSlop).findings.map((f) => f.rule), ['absolute-layout-soup']);
+
+  const i2cClean = path.join(tmp, 'CleanCard.tsx');
+  fs.writeFileSync(i2cClean, `// Lorem ipsum in a comment must be ignored; small badge overlay <=3 must pass
+export function CleanCard() {
+  return (
+    <article className="relative grid gap-4">
+      <span className="absolute top-2 right-2 bg-[#ff5f56]">1</span>
+      <span className="absolute top-[24px] right-[24px]">Live</span>
+      <p>Quarterly invoice reconciled against bank ledger.</p>
+    </article>
+  );
+}
+`);
+  assert.deepEqual(runPath(i2cClean).findings, [], `clean UI with 2 overlays, single hex, and commented lorem should pass: ${JSON.stringify(runPath(i2cClean).findings)}`);
+  console.log('ok 16 - Wave 5 Image-to-Code guards (absolute-layout-soup across Web/SwiftUI/Flutter, fake-os-window-chrome, placeholder-lorem-gibberish) pass with clean negative controls');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

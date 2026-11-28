@@ -27,9 +27,62 @@ async fn export_report(
 }
 ```
 
-## Official v2 plugins & capability-based ACLs
+## Official v2 plugins, capability ACLs & security hardening
 
-- **Capabilities (`src-tauri/capabilities/*.json`)**: grant least-privilege permissions scoped explicitly by `windows` and `platforms` (`["linux", "macOS", "windows"]` vs `["iOS", "android"]`). Never open broad `remote.urls` wildcards unless audited.
+Never weaken Tauri v2's Rust↔WebView trust boundary. Enforce every hardening control below before shipping:
+
+- **Dedicated capability per window label (NEVER `"windows": ["*"]`)**: create one capability JSON per window label (`"windows": ["main"]`, `"windows": ["settings"]`) scoped explicitly by `platforms` (`["linux", "macOS", "windows"]` vs `["iOS", "android"]`). Wildcard `"windows": ["*"]` leaks privileged commands into auxiliary or future untrusted windows. Never open broad `remote.urls` wildcards unless audited.
+- **`AppManifest::commands` in `build.rs`**: declare your command surface explicitly in `src-tauri/build.rs` so Tauri generates compile-time ACL permissions per command instead of exposing unguarded IPC handlers:
+
+```rust
+// src-tauri/build.rs
+fn main() {
+    tauri_build::try_build(
+        tauri_build::Attributes::new().app_manifest(
+            tauri_build::AppManifest::new().commands(&["export_report", "load_workspace"]),
+        ),
+    )
+    .expect("failed to build tauri app manifest");
+}
+```
+
+- **`freezePrototype: true`, `withGlobalTauri: false` & Isolation Pattern**: lock down `tauri.conf.json` to prevent prototype pollution (`"freezePrototype": true`) and stop injected scripts from calling `window.__TAURI__` (`"withGlobalTauri": false`, importing `@tauri-apps/api/*` through your bundled module graph instead). For apps rendering untrusted markdown/HTML/plugins or handling sensitive workflows, enable the **Isolation Pattern**—a sandboxed iframe that intercepts and **AES-GCM**-encrypts/validates every IPC message before it reaches Rust:
+
+```json
+{
+  "app": {
+    "withGlobalTauri": false,
+    "security": {
+      "freezePrototype": true,
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' asset: http://asset.localhost",
+      "pattern": {
+        "use": "isolation",
+        "options": { "dir": "../dist-isolation" }
+      }
+    }
+  }
+}
+```
+
+- **`fs` deny scopes on `$APPLOCALDATA/EBWebView` & Rust-only secrets**: whenever `tauri-plugin-fs` is enabled, add explicit **`deny` scopes on `$APPLOCALDATA/EBWebView` (and `$APPLOCALDATA/EBWebView/**`)** plus WebView cache/profile directories so frontend filesystem calls cannot read or tamper with WebView2/WebKit cookies, localStorage, or binary caches. Keep OAuth/API tokens strictly inside the **Rust core + OS credential store** (`keyring` crate → Keychain / Windows Credential Manager / Secret Service)—never hand raw refresh tokens or API keys to WebView JS or `localStorage`.
+
+```json
+{
+  "identifier": "main-window-cap",
+  "windows": ["main"],
+  "platforms": ["linux", "macOS", "windows"],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "fs:scope",
+      "allow": [{ "path": "$DOCUMENT/**" }],
+      "deny": [{ "path": "$APPLOCALDATA/EBWebView" }, { "path": "$APPLOCALDATA/EBWebView/**" }]
+    }
+  ]
+}
+```
+
+- **CI-fail release security gate & CI/HSM-only updater key**: add a release CI check that **fails the build** if `tauri.conf.json` or `Cargo.toml` enables `devtools` in release, `dangerousInsecureTransportProtocol`, `dangerousDisableAssetCspModification`, wildcard `"windows": ["*"]`, or a missing/`null` `csp`. Keep the `Ed25519` / `minisign` updater private signing key strictly in **CI secrets or an HSM**—never commit it to git or copy it onto developer laptops.
 - Prefer official Tauri v2 plugins for standard desktop behavior instead of hand-rolling fragile hacks:
   - **`tauri-plugin-window-state`**: persists and safely clamps window size/position/maximized state across launches.
   - **`tauri-plugin-store`**: lightweight persisted settings/preferences store.
@@ -77,8 +130,8 @@ a[href^="http"] { cursor: pointer; }
 ## Storage, signing, & accessibility idioms
 
 - **OS-standard paths & atomic writes**: resolve paths via `app.path().app_config_dir()` / `app_data_dir()` / `app_cache_dir()` (XDG / `~/Library/Application Support` / `%APPDATA%`); persist JSON/project files via `temp file → File::sync_all() → fs::rename` and run local SQLite in `WAL` mode ([working-context.md](working-context.md)).
-- **2026 signing & `Ed25519` delta updates**: sign macOS Universal builds with Developer ID + Hardened Runtime + `notarytool` + `stapler`; sign Windows `.msi`/NSIS installers with Azure Artifact Signing / HSM Authenticode (building SmartScreen reputation consistently in CI); and sign `tauri-plugin-updater` artifacts with `minisign`/`Ed25519` keys.
-- **Accessibility & idle CPU**: bundle local `.woff2` fonts, honor `prefers-reduced-motion`, pause background timers/animations when minimized (`~0%` idle CPU), guard unsaved work via `on_window_event(WindowEvent::CloseRequested)`, and verify native menus, dialogs, and WebView content with `VoiceOver`, `NVDA`/`Narrator`, and `Orca`.
+- **2026 signing & `Ed25519` delta updates**: sign macOS Universal builds with Developer ID + Hardened Runtime + `notarytool` + `stapler`; sign Windows `.msi`/NSIS installers with Azure Artifact Signing / HSM Authenticode (building SmartScreen reputation consistently in CI); and sign `tauri-plugin-updater` artifacts with `minisign`/`Ed25519` keys stored strictly in CI/HSM.
+- **Accessibility & idle CPU**: bundle local `.woff2` fonts, honor `prefers-reduced-motion`, pause background timers/animations when minimized (`~0%` idle CPU), guard unsaved work via `Hot Exit` / `on_window_event(WindowEvent::CloseRequested)`, and verify native menus, dialogs, and WebView content with `VoiceOver`, `NVDA`/`Narrator`, and `Orca`.
 
 ## Tauri v2 mobile targets
 
@@ -88,15 +141,16 @@ When sharing a Tauri v2 codebase across desktop and iOS/Android, isolate mobile 
 
 | Do | Don't |
 |---|---|
+| Scope one capability per window label (`"windows": ["main"]`), declare `AppManifest::commands` in `build.rs`, set `freezePrototype: true` + `withGlobalTauri: false`, and deny `$APPLOCALDATA/EBWebView` in `fs` scopes | Grant `"windows": ["*"]`, leave `withGlobalTauri: true`, omit `csp`, or allow WebView JS to read WebView2 profile files |
+| Use Isolation Pattern (AES-GCM iframe) for sensitive/untrusted surfaces, store tokens strictly in Rust + OS credential store, and keep updater private keys in CI/HSM only | Pass OAuth refresh tokens to `localStorage`, commit updater keys, or ship release builds with `devtools` / `dangerousInsecureTransportProtocol` / `dangerousDisableAssetCspModification` |
 | Stream progress/logs via `tauri::ipc::Channel<T>` and binary data via `ipc::Response` | Serialize megabyte buffers as JSON arrays or spam global window events |
 | Start window `"visible": false` with dark `backgroundColor`, `cursor: default`, `user-select: none`, and `overscroll-behavior: none` | Flash white on dark launch, show `cursor: pointer` on every button, or leave browser "Inspect Element" context menus in prod |
 | Reserve `72–80 px` macOS traffic-light inset (resetting on fullscreen) + inactive-window dimming | Cover macOS traffic lights, swallow header clicks inside drag regions, or keep unfocused windows at full active contrast |
 | Write config/DB to `app_config_dir()` / `app_data_dir()` atomically (`sync_all` + `rename`) + SQLite `WAL` | Write files next to the binary or overwrite user documents in place without `fsync` |
-| Scope `src-tauri/capabilities/*.json`, intercept `CloseRequested`, and sign updates with `Ed25519` | Grant wildcard permissions, drop unsaved edits on close, or ship unsigned updaters |
 
 ## Known traps
 
-WebView engine differences (WKWebView vs WebView2 vs WebKitGTK CSS/backdrop/font quirks), white launch flash when `visible: false` + `backgroundColor` is omitted, forgetting to collapse the `72–80 px` traffic-light padding in macOS fullscreen, `Cmd/Ctrl+R` reloading the SPA in production, synchronous `#[tauri::command]` blocking the main thread, cold-start deep links firing before frontend listeners mount.
+Using wildcard `"windows": ["*"]` in capability JSONs, forgetting `freezePrototype: true` / `withGlobalTauri: false`, shipping release binaries with `devtools` feature or `"csp": null` or `dangerousDisableAssetCspModification` / `dangerousInsecureTransportProtocol`, exposing `$APPLOCALDATA/EBWebView` through broad `fs` scopes, passing tokens into WebView storage instead of Rust + OS keychain, WebView engine differences (WKWebView vs WebView2 vs WebKitGTK CSS/backdrop/font quirks), white launch flash when `visible: false` + `backgroundColor` is omitted, forgetting to collapse the `72–80 px` traffic-light padding in macOS fullscreen, `Cmd/Ctrl+R` reloading the SPA in production, synchronous `#[tauri::command]` blocking the main thread, cold-start deep links firing before frontend listeners mount.
 
 ## Verification commands
 
@@ -104,7 +158,21 @@ WebView engine differences (WKWebView vs WebView2 vs WebKitGTK CSS/backdrop/font
 cargo tauri info
 npm run build
 cargo test --manifest-path src-tauri/Cargo.toml
+# CI release hardening check: fail if insecure flags, wildcard windows, or missing CSP exist
+node -e '
+const fs = require("node:fs");
+const conf = JSON.parse(fs.readFileSync("src-tauri/tauri.conf.json", "utf8"));
+const sec = conf.app?.security ?? {};
+const bad = [
+  !sec.csp && "missing app.security.csp",
+  sec.freezePrototype !== true && "freezePrototype must be true",
+  conf.app?.withGlobalTauri === true && "withGlobalTauri must be false",
+  sec.dangerousDisableAssetCspModification && "dangerousDisableAssetCspModification enabled",
+  JSON.stringify(conf).includes("dangerousInsecureTransportProtocol") && "dangerousInsecureTransportProtocol enabled",
+].filter(Boolean);
+if (bad.length) { console.error("FAIL:", bad.join("; ")); process.exit(1); }
+'
 cargo tauri build
 ```
 
-`cargo tauri info`, `npm run build`, and `cargo test` provide environment and `static` evidence. Run packaged builds on each target OS (macOS/Windows/Linux) to verify `< 500 ms` cold start, `~0%` idle CPU, all 8 WebView giveaway killers, native menus, mixed-DPI bounds clamping, screen readers (`VoiceOver`/`NVDA`/`Narrator`/`Orca`), and dirty-close behavior for `rendered` evidence; browser-only dev preview is inner-DOM evidence only—label untested OSes `not-checked`.
+`cargo tauri info`, `npm run build`, the release config check, and `cargo test` provide environment and `static` evidence. Run packaged builds on each target OS (macOS/Windows/Linux) to verify `< 500 ms` cold start, `~0%` idle CPU, all 8 WebView giveaway killers, native menus, mixed-DPI bounds clamping, screen readers (`VoiceOver`/`NVDA`/`Narrator`/`Orca`), and `Hot Exit` / dirty-close behavior for `rendered` evidence; browser-only dev preview is inner-DOM evidence only—label untested OSes `not-checked`.

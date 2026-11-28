@@ -1,16 +1,24 @@
 # E-ink, POS, industrial HMI, kiosks, embedded MCUs, and automotive surfaces
 
-## E-ink / electronic paper & color EPD specifics
+## E-ink / electronic paper & EPDC physics
 
-E-ink is a stateful, reflective, bistable display—never treat it as a slow LCD:
+E-ink is a stateful, reflective, bistable display (~**`15:1` reflective contrast**, never backlit OLED black)—never treat it as a slow LCD:
 
-- **Refresh & waveform modes**: full refreshes invert/flash to clear ghosting; fast partial modes (**Boox EPD** `Speed` / `A2` / `X` vs crisp `Normal` / `Regal`) reduce latency at the cost of lower grayscale fidelity and accumulated ghosting. Switch to fast mode only during brief pan/zoom or typing, then trigger a clean `Regal`/full refresh on stop—and expose a manual full-refresh action.
-- **Color e-ink physics**:
-  - **Kaleido 3 (e.g., Kindle Colorsoft, Boox Color)**: passive color filter array over a 300 PPI B&W panel yields **~150 PPI color** with a noticeably darker white point and muted pastel gamut. Keep small body text pure crisp black-on-white; reserve color for high-contrast highlights, tags, and coarse charts.
-  - **Gallery 3 (e.g., reMarkable Paper Pro)**: multi-pigment capsules deliver richer color at higher native resolution, but full color transitions require noticeably slower multi-stage flashes. Batch updates tightly and avoid continuous hover/scroll repaints.
-- **Dithering & anti-patterns**: apply intentional ordered or Floyd-Steinberg dithering for photography/illustrations; avoid subtle gray gradients, animated spinners, smooth momentum scrolling (prefer crisp pagination), and live per-second counters. Remember the last rendered frame persists when the device sleeps—display honest timestamped status (`Updated 14:20`, not `Live`).
+- **Refresh & waveform discipline**: full refreshes invert/flash to clear ghosting; fast partial modes (`Speed` / `A2` / `X`) degrade contrast and accumulate ghosting. **Zero `A2` dither for reading**, **zero animations**, **zero shimmers**, **zero soft shadows**, and **zero gradients**—render reading and static UI in crisp `GC16` / `Regal` waveforms, reserving fast modes strictly for brief stylus stroke/panning followed by a clean refresh + manual full-refresh control.
+- **High-contrast stroke, focus & state encoding**:
+  - **`3px` solid focus outline**: unmistakable sharp focus ring (no translucent/glow rings).
+  - **Full press/select inversion**: invert black <-> white across the entire button/row surface on press or active selection (no subtle opacity hover states).
+  - **1-bit diagonal hatch fills**: encode disabled, unavailable, or error regions with crisp **1-bit diagonal hatch patterns** rather than murky mid-grays that vanish at `~15:1` contrast.
+  - **`>= 2px` borders & `2px` square-cap miter-join icons**: eliminate `1px` hairlines and soft rounded anti-aliased strokes that drop pixels on monochrome/CFA EPDCs.
+- **Dirty-rectangle patching, zero tick timers & `:not(:defined)` flash guard**:
+  - Patch only changed bounding boxes (**dirty-rectangle surgical DOM/framebuffer updates**) so unrelated regions never trigger full-screen flashes or bleed ghosting.
+  - **Zero autonomous tick timers**: forbid 1-second clocks, pulsing dots, and background polling repaints; display honest static timestamps (`Updated 14:20`, never `Live`) because the last rendered frame persists when asleep.
+  - **`:not(:defined)` pre-upgrade flash guard** (Web/WebView E-Ink UIs): reserve exact box geometry and hide un-upgraded custom elements (`custom-el:not(:defined) { visibility: hidden; }`) so Web Component hydration never fires a second full-page repaint/ghosting flash.
+- **Color EPD & Bayer-8 dithering**:
+  - **Kaleido 3 / Spectra**: passive CFA yields ~150 PPI muted color and darker white point; keep small body text pure crisp black-on-white and run a **Bayer-8 ordered dither check** on imagery/charts to prevent muddy color banding or shimmering error-diffusion artifacts across partial refreshes.
+  - **Gallery 3**: multi-pigment capsules deliver richer color but slower multi-stage flashes—batch updates tightly and avoid continuous hover/scroll repaints.
 
-## POS, industrial HMI (ISA-101), & kiosk lockdown
+## POS, industrial HMI (`ISA-101` + `ISA-18.2` + `Endsley SA`), & kiosk lockdown
 
 ### Point-of-Sale (POS)
 - **Dual cashier + customer displays**: show itemized totals, discounts, tax, and clear tap/insert prompts on the customer-facing display while keeping staff-only overrides, PIN fields, and back-office actions strictly on the cashier screen.
@@ -18,10 +26,15 @@ E-ink is a stateful, reflective, bistable display—never treat it as a slow LCD
 - **Fixed muscle-memory grids**: keep high-frequency item/tender buttons in deterministic, fixed screen positions—never dynamically reorder cashier grids by "trending" or recent popularity.
 - **Offline store-and-forward**: visibly badge queued offline orders (`Offline queue: 3 pending`), enforce configured offline floor limits, and reconcile cleanly upon reconnect.
 
-### Industrial HMI (**ISA-101 High-Performance HMI**)
-- **Muted normal state**: render normal operating equipment, pipes, and backgrounds in low-saturation neutral grays—**never** bright animated 3D gradients or saturated green pumps everywhere (which obscure real faults).
-- **Reserved alarm colors + redundant encoding**: reserve high-chroma red, amber/yellow, and cyan strictly for active abnormal/alarm priorities, always paired with a unique geometric shape, priority number (`P1`/`P2`), and concise text so color-blind operators recognize severity instantly under harsh plant lighting.
-- **Physical E-stop supersedes software**: software "Stop" controls assist normal sequencing only; never label or rely on a touchscreen button as a safety-rated emergency stop (E-stop).
+### Industrial HMI (`ISA-101` + `ISA-18.2` + `Endsley SA`)
+- **Muted normal state (`ISA-101`)**: render normal operating equipment, pipes, and backgrounds in low-saturation neutral grays—**never** bright animated 3D gradients or saturated green pumps everywhere (which obscure real faults).
+- **Endsley Situational Awareness (Perception -> Comprehension -> Projection)**: replace bare numeric tables with inline **sparklines** (recent trend), **safe-range shading** (analog moving-pointer bands showing normal envelope vs high/low limits), and **time-to-limit projections** (ETA to alarm trip threshold so operators intervene *before* upset).
+- **`ISA-18.2` Alarm Management KPIs**:
+  - Target **`<= 6` alarms/hr average** per operator (**`<= 12` alarms/hr max** manageable rate);
+  - Enforce **zero Standing Alarms** (eliminate stale, chattering, or permanently active nuisance alarms; route out-of-service points to explicit shelved/suppressed lists);
+  - Cap alarm floods strictly **`< 10` alarms per `10 min`** via state-based suppression and first-out root-cause grouping;
+  - Reserve high-chroma red, amber/yellow, and cyan strictly for active abnormal/alarm priorities, always paired with a unique geometric shape, priority number (`P1`/`P2`), and concise text.
+- **Glove-friendly control & interlock safety**: size operator touch targets **`15–20 mm`** physical width/height for heavy-glove accuracy, require **two-step interlock confirmation** (`Select / Arm -> Confirm Execute` displaying active interlock permissives) for hazardous or state-changing writes, and **never** use a touchscreen button as a safety-rated physical E-stop (physical E-stop always supersedes software).
 - **Stale / bad-quality telemetry**: when a PLC/OPC-UA/Modbus tag loses communication or exceeds freshness TTL, immediately replace normal numeric values with a distinct bad-quality state (dashed frame, `?` / `STALE`, last-good timestamp)—never leave frozen stale readings styled as live normal state.
 
 ### Public kiosks (`ADA §308 / §707` & `EN 301 549`) & terminal reliability
@@ -60,21 +73,23 @@ lv_obj_add_style(btn, &style_focus, LV_STATE_FOCUSED);
 lv_group_add_obj(group, btn); // binds rotary encoder / debounced physical keypad focus
 ```
 
-MCU & E-Ink engineering gates:
+MCU engineering gates:
 - **`0` runtime heap fragmentation**: allocate widgets, glyph bitmaps, and framebuffers statically at boot/compile time (`LV_STDLIB_BUILTIN` fixed pool or `#![no_std]` static structs)—never `malloc`/`free` dynamically per frame.
 - **Tear-free `VSYNC` / `TE` double-buffered DMA**: synchronize SPI/RGB/MIPI-DSI DMA buffer swaps to the panel's hardware **Tearing-Effect (`TE`)** or **`VSYNC`** interrupt so horizontal motion never shears diagonally.
-- **Physical button & rotary debounce (`15–30 ms`)**: apply hardware RC or deterministic **`15–30 ms` software state-machine debounce** on tactile switches and quadrature encoders so contact bounce never double-submits confirmations; on `1-bit`/`4-bit` E-Ink, use pure black-on-white crisp bitmap/hinted typography without gradient soup.
+- **Physical button & rotary debounce (`15–30 ms`)**: apply hardware RC or deterministic **`15–30 ms` software state-machine debounce** on tactile switches and quadrature encoders so contact bounce never double-submits confirmations.
 
-## Automotive IVI: CarPlay, Android Auto, AAOS (`NHTSA` / `ISO 15005`)
+## Automotive IVI & ADAS (`NHTSA` + `Euro NCAP 2026` + `UNECE R171` + `GB 15084-2024`)
 
-Driver distraction is a physical safety hazard—enforce **NHTSA Visual-Manual Guidelines** and **ISO 15005** glance budgets strictly:
+Driver distraction and missed automated-driving handovers are physical safety hazards—enforce regulatory visual-manual and ADAS constraints strictly:
 
-- **Glance & target floor**: every driving-accessible task must complete within **`< 2.0 s` per single glance** and **`< 12.0 s` cumulative glance time**, using physical touch targets **`>= 15×15 mm`** with high-contrast labels (`>= 4.5:1`–`7:1` under direct sunlight).
-- **`speed > 0` motion interlocks**: the instant vehicle speed leaves `0` / `Park`, **lock complex QWERTY typing, long-list scrolling, settings setup, and video playback** (`CarUxRestrictionsManager`), handing off seamlessly to **voice (`PTT`) and steering-wheel switches** without losing context.
+- **`Euro NCAP 2026` physical-controls floor & `2 s` / `12 s` glance penalties**: preserve dedicated physical stalks/buttons for primary safety functions (turn signals, hazard lights, wipers, horn, SOS eCall—do not bury them inside touchscreens), keep every driving-accessible screen task under **`< 2.0 s` per single glance** and **`< 12.0 s` cumulative glance time** (`NHTSA` / `ISO 15005` / `Euro NCAP 2026`), and size touch targets **`>= 15×15 mm`** with `>= 4.5:1`–`7:1` sunlight contrast.
+- **`UNECE R171` escalating L2+ / L3 takeover cues**: automated-driving handovers (DCAS / hands-off L2+ / conditional L3) must show unambiguous control ownership (Driver vs System) and escalate deterministically across multi-modal stages (**visual cluster/HUD prompt -> auditory chime/voice -> haptic steering/seatbelt/brake pulse -> Minimum Risk Maneuver (MRM)**).
+- **`GB 15084-2024` / `EC 2021/1958` speed-threshold lockouts**: enforce regional type-approval speed lockouts (`CarUxRestrictionsManager` / vehicle bus speed gate)—the instant vehicle speed exceeds the motion threshold (`> 0` / configured low-speed lockout), **lock complex QWERTY typing, video playback, web browsing, long-list scrolling, and setup flows**, handing off cleanly to **voice (`PTT`) and steering-wheel switches** without losing state.
+- **`< 50 ms` ADAS emergency takeover & zero heavy blur shaders on 5–15 W IVI SoCs**: route safety-critical ADAS warnings (FCW / AEB / emergency takeover) through a deterministic **`< 50 ms` native/RTOS compositor path** isolated from heavy IVI webviews; **ban multi-pass Gaussian blur / glassmorphism shaders on 5–15 W automotive IVI SoCs** (use opaque or pre-baked tinted scrims so thermal/GPU headroom never drops cluster/HMI frames).
 - **Instant zero-flash Day <-> Night tunnel switch**: pre-load both Day and Night token palettes in GPU/RAM so entering or exiting a dark highway tunnel switches themes in **`1` frame with zero white-screen flash** (never reload stylesheets or flash `#FFFFFF` into a night-adapted driver's eyes!).
 
-### Apple CarPlay & CarPlay Ultra
-- Build apps exclusively on Apple's category-entitled **CarPlay templates** (**`CPListTemplate`**, **`CPMapTemplate`**, **`CPTabBarTemplate`**, **`CPInformationTemplate`**, **`CPNowPlayingTemplate`**, **`CPGridTemplate`**) plus iOS 26 glanceable CarPlay widgets/Live Activities.
+### Apple CarPlay, Live Activities & CarPlay Ultra
+- Build apps exclusively on Apple's category-entitled **CarPlay templates** (**`CPListTemplate`**, **`CPMapTemplate`**, **`CPTabBarTemplate`**, **`CPInformationTemplate`**, **`CPNowPlayingTemplate`**, **`CPGridTemplate`**) plus **CarPlay Live Activities** (glanceable live trip, EV charging, or delivery progress cards without forcing deep screen navigation).
 - **CarPlay Ultra** (instrument cluster + center console): respect strict cluster glance budgets, instant Day/Night luminance parity, and OEM telltale priority.
 
 ### Android Auto & Android Automotive OS (AAOS)
@@ -84,7 +99,8 @@ Driver distraction is a physical safety hazard—enforce **NHTSA Visual-Manual G
 ## Shared hardware verification
 
 Never certify hardware surfaces from desktop browser screenshots. Verify on target devices (`rendered`; label missing hardware or regulatory sign-off `not-checked`):
-- E-Ink partial vs full waveform schedule, `1-bit`/`4-bit` pure B&W crispness, and sleep-screen timestamp honesty;
-- POS/Kiosk `38–122 cm` reachability mode, `>= 60×60 px` (`12–15 mm`) targets, audio-jack volume reset, `30–60 s` `"Still there?"` PII purge, printer paper-low/offline queue, and `72 h+` soak memory stability;
-- MCU static `Flash`/`SRAM` map (`0` runtime heap churn), `VSYNC`/`TE` DMA tear check, and `15–30 ms` button debounce;
-- Automotive `< 2.0 s` single / `< 12.0 s` cumulative glance timing, `>= 15×15 mm` targets, `speed > 0` `CarUxRestrictions` lockouts, and zero-flash tunnel Day <-> Night transitions.
+- **E-Ink / EPDC**: `~15:1` contrast, zero `A2` reading/animations/shimmers/soft shadows/gradients, `3px` solid focus, full press/select inversion, 1-bit diagonal hatch, `>= 2px` borders + `2px` square-cap miter-join icons, dirty-rect patching, zero tick timers, `:not(:defined)` pre-upgrade flash guard, Bayer-8 check (Kaleido/Spectra), and sleep-screen timestamp honesty;
+- **Industrial HMI**: `ISA-101` muted gray normal state, **Endsley SA** sparklines + safe-range shading + time-to-limit projections, **`ISA-18.2`** KPIs (`<= 6` avg / `<= 12` max alarms/hr, zero Standing Alarms, `< 10` alarms/10m flood cap), glove-friendly `15–20 mm` targets + two-step interlock confirmation, and bad-quality telemetry states;
+- **POS / Kiosk**: `38–122 cm` reachability mode, `>= 60×60 px` (`12–15 mm`) targets, audio-jack volume reset, `30–60 s` `"Still there?"` PII purge, printer paper-low/offline queue, and `72 h+` soak memory stability;
+- **MCU**: static `Flash`/`SRAM` map (`0` runtime heap churn), `VSYNC`/`TE` DMA tear check, and `15–30 ms` button debounce;
+- **Automotive**: `Euro NCAP 2026` physical controls + `< 2.0 s` / `< 12.0 s` glance timing, `UNECE R171` escalating takeover cues, `GB 15084-2024` / `EC 2021/1958` speed lockouts, **`< 50 ms` ADAS takeover latency**, zero heavy blur shaders on 5–15 W SoCs, zero-flash tunnel Day <-> Night switch, and CarPlay Live Activities / AAOS `CarUxRestrictions`.

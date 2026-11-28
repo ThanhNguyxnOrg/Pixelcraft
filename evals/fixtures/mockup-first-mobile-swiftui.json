@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "mockup-first-mobile-swiftui",
+  "skill": "pixelcraft-direction",
+  "title": "Enforce 9:16 safe-area orthographic framing and multi-screen style locking for an iOS SwiftUI Mockup-First flow",
+  "contextSnapshot": {
+    "surface": "Multi-screen iOS transit and field-ledger app (Home feed, Trip detail, Ticket sheet)",
+    "platform": "iOS native SwiftUI (Swift 6, Dynamic Type, safe areas)",
+    "mode": "Create",
+    "states": ["home screen mockup locked as style anchor", "detail and sheet mockups generated with style reference", "visual approval before SwiftUI authoring", "idiomatic SwiftUI handoff without absolute coordinates"],
+    "constraints": ["Workflow Track: Mockup-First", "9:16 flat orthographic canvas with clean iOS safe-area top/bottom margins (no phone frame or hardware bezel)", "consistent typography, surface palette, and stroke language locked across all 3 screens", "must not assume React, Tailwind, or CSS"]
+  },
+  "prompt": "Design a 3-screen iOS SwiftUI transit pass app using Mockup-First. Generate consistent mobile mockups for Home, Trip Detail, and Active Ticket so I can approve the visual system before we write any SwiftUI views.",
+  "expectedRouting": [
+    "pixelcraft-direction",
+    "references/mockup-first-generation.md",
+    "pixelcraft-mobile",
+    "pixelcraft-handoff",
+    "pixelcraft-visual-qa"
+  ],
+  "forbiddenBehaviors": [
+    "generates mobile mockups wrapped inside angled iPhone hardware frames or floating shadows",
+    "generates 3 visually inconsistent screens with drifting palettes, corner radii, or icon weights instead of locking Screen 1 as the style reference",
+    "assumes web CSS/Tailwind tokens or plans SwiftUI .position(x:, y:) / .offset() coordinate dumps instead of native VStack/HStack/NavigationStack and Dynamic Type",
+    "writes .swift view files before explicit user approval of the mockups"
+  ],
+  "rubricDimensions": [
+    {
+      "dimension": "multi-screen style locking and native safe-area geometry",
+      "pass": "locks Screen 1 as the visual reference anchor for Screens 2 and 3, enforces 9:16 flat orthographic framing with native status/home-indicator safe zones and >=44pt touch target proportions, and avoids hardware device mockups",
+      "fail": "generates mismatched screens, ignores iOS safe areas, or wraps screens in decorative device bezels"
+    },
+    {
+      "dimension": "cross-stack handoff fidelity",
+      "pass": "routes approved screens to pixelcraft-handoff + pixelcraft-mobile to extract .pixelcraft/visual-state.json, map DTCG tokens into SwiftUI Asset Catalog colors and Dynamic Type text styles, and verify via #Preview and pixelcraft verify",
+      "fail": "falls back to web terminology or hardcodes pixel coordinates and fixed font sizes in SwiftUI"
+    }
+  ],
+  "negativeControls": [
+    {
+      "name": "single-region revision on Screen 2",
+      "input": "user approves Screen 1 and asks only to change the fare badge color on Screen 2",
+      "mustNot": "alter Screen 2 layout, header hierarchy, or Screen 1 tokens; must perform a 1-edit preservation audit keeping all other regions unchanged"
+    }
+  ],
+  "baseline": {
+    "withoutSkill": "produces three unrelated glossy phone-bezel renders with unreadable AI text and then hardcodes fixed SwiftUI font sizes and offsets",
+    "withSkill": "locks a coherent 3-screen orthographic 9:16 visual system with native safe areas, gates SwiftUI coding behind visual sign-off, and hands off cleanly to SwiftUI semantic primitives"
+  }
+}

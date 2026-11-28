@@ -14,7 +14,11 @@ Key visionOS 2 & visionOS 26 capabilities:
 
 - **visionOS 2**: react to viewing angle around volumes via `VolumeViewpoint` (`onVolumeViewpointChange`), build shared tabletop experiences with **`TabletopKit`** (table surface, seats, pawns, physics), and handle unified indirect/direct 3D input via `SpatialTapGesture` and `SpatialEventCollection`.
 - **visionOS 26**: author 3D SwiftUI hierarchies directly with **`SpatialLayout`**, **`depthAlignment`**, and **`ViewAttachmentComponent`** (attaching SwiftUI views straight onto RealityKit entities without boilerplate `attachments:` closures); anchor persistent **wall and table spatial widgets** (`WidgetKit` spatial mounting styles); coordinate shared spatial seating and **Spatial Personas / SharePlay** via `SystemCoordinator`; apply **Liquid Glass** spatial material updates thoughtfully (preserve text contrast over bright/cluttered passthrough); and embed stereo 3D on the spatial web via Safari's **`<model>`** element.
-- **Target sizing (`>= 60×60 pt`), zero-shift hover & privacy**: size every visionOS interactive control **`>= 60×60 pt` (`dpt`)** (via `.frame(minWidth: 60, minHeight: 60)` + `.contentShape(...)`) with **`>= 12–16 pt` spacing** between adjacent hit bounds; apply OS `.hoverEffect(.highlight)` **without scaling or shifting layout geometry on gaze hover**; keep gaze-and-pinch private to system hover; and verify **Liquid Glass** legibility over both sunlit and dim passthrough rooms.
+- **visionOS HIG chrome, targets, radii & privacy**:
+  - **Targets & spacing**: size every interactive gaze target **`>= 60×60 pt` (`dpt`)** (`.frame(minWidth: 60, minHeight: 60)` + `.contentShape(...)`) with **`>= 4 pt` HIG minimum spacing** (`12–16 pt` comfortable spacing in dense clusters) and apply OS `.hoverEffect(.highlight)` with **zero geometry/layout shift on eye-gaze hover**.
+  - **Ornaments & tab bars**: anchor **Ornaments** along the parent window's bottom edge with a **`20 pt` overlap** so chrome visibly belongs to the window; cap leading vertical window tab bars at **max `6` items**.
+  - **Nested concentric radii**: keep nested glass controls optically concentric using **`Inner Radius = Outer Radius - Padding`** (e.g., `32 pt` window corner with `12 pt` padding -> `20 pt` inner card radius).
+  - **System gaze-privacy wall & Quick Spatial Undo/Reset**: rely exclusively on the OS compositor hover boundary (apps never read raw eye-gaze vectors), verify **Liquid Glass** contrast over sunlit and dim passthrough rooms, and expose a **Quick Spatial Undo/Reset Gesture** (e.g., dedicated recenter/reset control or undo shortcut) so mis-dragged panels or accidental 3D manipulations recover immediately.
 
 ```swift
 import SwiftUI
@@ -43,12 +47,23 @@ struct InspectionVolume: View {
 
 Android XR distinguishes **Home Space** (multitasking shared space where existing 2D Android/Compose apps spatialize automatically alongside other apps) from **Full Space** (single focused app with unbounded 3D environment, passthrough control, spatial panels, and 3D glTF entities via **SceneCore**).
 
+### Android XR spatial geometry, Orbiters & Z-Ladder specifications
+
+| Spec | Mandatory Android XR value / rule |
+|---|---|
+| **Angular unit conversion** | **`0.868 dp-to-dmm`** (`1 dp = 0.868 dmm`, density-independent millimeters at `1 m`, preserving constant angular legibility across depth) |
+| **Depth bounds & spawn center** | Hard panel depth bounds **`0.75 m–5.0 m`**; default spawn center **`1.75 m`** away and **`5°` below eye level** |
+| **Panel bounds & FOV cones** | Max panel size **`2560dp × 1800dp`**; keep primary content inside the **`41°` center FOV** (**`60°` max horizontal cone**) to avoid neck fatigue |
+| **Typography floor** | Minimum **`>= 14dp`** in **Normal (`400`) or Medium (`500`)+** weight (never hairline/light weights in stereo passthrough) |
+| **Orbiters (`Orbiter`)** | Edge-anchor with **`20dp` offset** and **`15–16dp` Z** elevation; **never overlap `> 50%`** of the parent panel and **never position Orbiters via absolute X/Y coordinates** |
+| **Spatial Elevation Z-Ladder** | **`Orbiter` `16dp`** -> **`SpatialPopup` `32dp`** -> **`SpatialDialog` `56dp`**; **never elevate large sheets or scrolling containers** off the panel plane |
+
 Use **Jetpack Compose for XR** (`androidx.xr.compose.spatial`) and **Material Design for XR** idioms:
 
 - `Subspace`: hosts spatial composables inside a 3D coordinate container when in Full Space;
-- `SpatialPanel`: positions interactive Compose UI panels in 3D space (`1.2–2.0 m` default distance, `5–15°` below horizon) with resize/move policies;
-- `Orbiter`: attaches floating contextual navigation rails, toolbars, or controls offset from a panel edge (Android XR equivalent of visionOS ornaments);
-- `SpatialRow` / `SpatialColumn` and `SpatialElevation` (`SpatialElevationLevel`): arrange multi-panel workspaces and depth hierarchy without manual matrix math;
+- `SpatialPanel`: positions interactive Compose UI panels in 3D space (`1.75 m` default spawn, `5°` below horizon, bounded `0.75 m–5.0 m`, max `2560dp × 1800dp`) with resize/move policies;
+- `Orbiter`: attaches floating contextual navigation rails, toolbars, or controls via `ContentEdge` (`20.dp` offset, `15–16.dp` Z, `<= 50%` overlap—never absolute X/Y);
+- `SpatialRow` / `SpatialColumn` and `SpatialElevation` (`SpatialElevationLevel`): arrange multi-panel workspaces and Z-Ladder hierarchy (`16dp` / `32dp` / `56dp`) without elevating large sheets/scrollers;
 - **SceneCore (`Session`, `GltfModelEntity`)**: load 3D glTF/GLB assets, spatial audio, and environment skyboxes alongside Compose panels.
 
 ```kotlin
@@ -69,7 +84,7 @@ fun SpatialWorkspace() {
         SpatialRow {
             SpatialPanel(SubspaceModifier.width(900.dp).height(640.dp)) {
                 MainDocumentView()
-                Orbiter(position = ContentEdge.Start, offset = 24.dp) {
+                Orbiter(position = ContentEdge.Start, offset = 20.dp) {
                     WorkspaceNavRail()
                 }
             }
@@ -82,11 +97,12 @@ Verify both Home Space fallback (2D window resizing without `Subspace`) and Full
 
 ## Meta Horizon OS and Meta Spatial SDK (`VRC` Certification Gates)
 
-Meta Quest Store **Virtual Reality Checks (`VRCs`)** enforce hard startup, frame-pacing, and comfort thresholds:
+Meta Quest Store **Virtual Reality Checks (`VRCs`)** enforce hard startup, frame-pacing, and compositor-layer thresholds:
 
-- **VRC performance gates**: render the **first head-tracked interactive frame in `<= 4 s`** from cold launch (stream heavy assets asynchronously behind a responsive head-tracked splash/environment), sustain locked **`72 / 90 / 120 fps`** (`0` head-pose stalls), and enable **Dynamic Foveated Rendering (`OVRManager.foveatedRenderingLevel = HighTop / Dynamic`)**.
+- **`VRC.Quest.Performance.1` (Quest frame-rate & boot lock)**: render the **first head-tracked interactive frame in `<= 4 s`** from cold launch (stream heavy assets asynchronously behind a responsive head-tracked splash/environment), sustain the target **`72 / 80 / 90 / 96 / 100 / 120 Hz`** refresh rate with a hard **`>= 60 fps` floor** (`0` head-pose stalls), and enable **Dynamic Foveated Rendering (`OVRManager.foveatedRenderingLevel = HighTop / Dynamic`)**.
+- **`VRC.PC.Performance.9` (dedicated compositor layer for head-locked UI)**: whenever brief head-locked UI (loading spinners, safety notices, reticles) is rendered, submit it on a **dedicated compositor layer** (`OVROverlay` / OpenXR `XrCompositionLayerQuad` / `UStereoLayerComponent`) rather than the scene eye buffer to **eliminate SpaceWarp (ASW / AppSW) reprojection judder**.
 - **Meta Spatial SDK (native Android / Kotlin)**: build lightweight Quest spatial apps directly in Kotlin + Jetpack Compose panels + Spatial SDK ECS without a Unity/Unreal runtime—ideal for productivity, media, and mixed-reality utilities needing fast `<= 4 s` startup and crisp 2D/3D text.
-- **Meta XR Interaction SDK (Unity / Unreal)** + **Horizon OS UI Set**: support seamless controller + relaxed lap-level hand-pinch parity, **Seated / Standing / Lying-down** recentering, and `30–45°` snap-turn + angular tunneling vignette comfort defaults (never lock opaque HUD panels to head rotation).
+- **Meta XR Interaction SDK (Unity / Unreal)** + **Horizon OS UI Set**: support seamless controller + relaxed lap-level hand-pinch parity, **Seated / Standing / Lying-down** recentering, and `30–45°` snap-turn + angular tunneling vignette comfort defaults (never lock opaque world-blocking HUD panels to head rotation).
 - **Mixed Reality & Passthrough**: use **MRUK (Mixed Reality Utility Kit)** and OpenXR scene understanding for room mesh, walls, tables, and persistent spatial anchors; disclose **Passthrough Camera API** usage explicitly and verify UI legibility in both bright sunlit rooms and dim rooms.
 
 ## WebXR (2025–2026)

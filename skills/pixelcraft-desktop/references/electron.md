@@ -8,7 +8,9 @@ Use generated DTCG CSS custom properties in renderer UI. Keep main-process nativ
 
 Never weaken Electron's process boundary for convenience. Enforce these defaults on every `BrowserWindow` and embedded `WebContentsView`:
 
-- **Strict renderer isolation**: `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, exposing only a minimal, typed preload surface via **`contextBridge.exposeInMainWorld`**.
+- **Strict renderer isolation**: `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, exposing only a minimal, typed preload surface via **`contextBridge.exposeInMainWorld`** (never expose raw `ipcRenderer` or arbitrary channel names).
+- **IPC sender validation (`event.senderFrame`)**: verify `event.senderFrame?.url` against your trusted app origin (and reject untrusted iframes or navigated origins) inside **every** `ipcMain.handle` / `ipcMain.on` listener before touching disk, OS APIs, or secrets.
+- **Block untrusted navigation & popups**: attach `webContents.on('will-navigate', ...)` and `webContents.setWindowOpenHandler(...)` on every window/view to deny unexpected navigations and route strictly validated `https:` links to `shell.openExternal(...)` (never opening `file://`, `javascript:`, or unverified protocols).
 - **Typed IPC & streaming**: use **`ipcMain.handle`** / **`ipcRenderer.invoke`** for request/response with structured error propagation, and **`MessagePortMain`** for high-throughput renderer↔worker streaming.
 - **`WebContentsView`** (replaces deprecated `BrowserView`): embed split web surfaces or multi-tab views cleanly inside a `BaseWindow` / `BrowserWindow`.
 - **`protocol.handle`**: serve local/custom-scheme assets via standard Fetch `Request`/`Response` handlers (replaces deprecated `registerFileProtocol`).
@@ -16,7 +18,15 @@ Never weaken Electron's process boundary for convenience. Enforce these defaults
 - **Credentials & hardening**: encrypt local tokens/secrets with **`safeStorage`** (OS keychain/DPAPI/libsecret) and lock production binaries with **`@electron/fuses`** (disable `RunAsNode`, disable `EnableNodeOptionsEnvironmentVariable`, enable ASAR integrity verification).
 
 ```ts
-// main.ts — zero white flash on dark cold start + strict sandbox + native backdrop
+// main.ts — zero white flash + strict sandbox + navigation block + IPC sender validation
+const APP_ORIGIN = 'app://pixelcraft';
+
+function assertTrustedSender(frame: Electron.WebFrameMain | null): void {
+  if (!frame || new URL(frame.url).origin !== APP_ORIGIN) {
+    throw new Error('Blocked IPC from untrusted sender frame');
+  }
+}
+
 const win = new BrowserWindow({
   width: 1200,
   height: 800,
@@ -37,8 +47,20 @@ const win = new BrowserWindow({
   },
 });
 
+win.webContents.on('will-navigate', (event, targetUrl) => {
+  if (new URL(targetUrl).origin !== APP_ORIGIN) event.preventDefault();
+});
+win.webContents.setWindowOpenHandler(({ url }) => {
+  const parsed = new URL(url);
+  if (parsed.protocol === 'https:') void shell.openExternal(parsed.toString());
+  return { action: 'deny' };
+});
+
 win.once('ready-to-show', () => win.show());
-ipcMain.handle('doc:save', async (_evt, payload: SaveRequest) => saveDocumentAtomically(payload));
+ipcMain.handle('doc:save', async (evt, payload: SaveRequest) => {
+  assertTrustedSender(evt.senderFrame);
+  return saveDocumentAtomically(payload);
+});
 ```
 
 ## The 8 WebView Giveaway Killers, Mica/vibrancy & native DnD
@@ -68,13 +90,13 @@ Eliminate every browser tell on Electron & Electrobun windows (budgeting **`< 1.
 
 - **OS paths & atomic writes**: store data strictly under `app.getPath('userData')` / `app.getPath('logs')` using atomic `temp → fsync → rename` writes and SQLite `WAL` mode inside a `utilityProcess` ([working-context.md](working-context.md)).
 - **2026 signing & auto-update**: notarize macOS builds (`@electron/notarize` / `notarytool` + `stapler`); sign Windows releases via **Azure Artifact Signing** or HSM Authenticode (remembering EV certs no longer bypass SmartScreen instantly—maintain consistent CI publisher reputation); verify cryptographically signed delta updates in background and roll back on startup crash.
-- **Accessibility**: bundle offline fonts, honor `prefers-reduced-motion`, clamp multi-monitor bounds across mixed-DPI (`100%` ↔ `200%`) `screen.getAllDisplays()` work areas, guard `close` on dirty documents, and verify `VoiceOver`, `NVDA`/`JAWS`/`Narrator`, and `Orca`.
+- **Accessibility**: bundle offline fonts, honor `prefers-reduced-motion`, clamp multi-monitor bounds across mixed-DPI (`100%` ↔ `200%`) `screen.getAllDisplays()` work areas, guard `close` on dirty documents (or use `Hot Exit`), and verify `VoiceOver`, `NVDA`/`JAWS`/`Narrator`, and `Orca`.
 
 ## Do/don't pairs
 
 | Do | Don't |
 |---|---|
-| `contextIsolation: true`, `sandbox: true`, narrow `contextBridge` API | Enable `nodeIntegration: true` or expose raw `ipcRenderer.send` to renderer |
+| `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, narrow `contextBridge`, `event.senderFrame` validation, and blocked `will-navigate` / `setWindowOpenHandler` | Enable `nodeIntegration: true`, expose raw `ipcRenderer.send`, skip IPC sender checks, or allow untrusted external navigations inside `BrowserWindow` |
 | Launch `show: false` + dark `backgroundColor` + `cursor: default` + `user-select: none` + block prod `Cmd/Ctrl+R` | Flash white on dark start, show hand cursors on chrome, or leave `Ctrl+R`/Inspect Element active in production |
 | Use `WebContentsView`, `protocol.handle`, `utilityProcess.fork`, `webUtils.getPathForFile`, and `startDrag` | Block main thread with sync `fs`/SQLite or ship one-way browser `<input type="file">` pickers |
 | Encrypt tokens with `safeStorage`, lock `@electron/fuses`, and store files in `userData` atomically | Store plaintext OAuth tokens in `localStorage` or write non-atomic files beside the binary |
@@ -83,7 +105,7 @@ Eliminate every browser tell on Electron & Electrobun windows (budgeting **`< 1.
 
 ## Known traps
 
-Disabling `sandbox`/`contextIsolation`, white flash from omitting `show: false` + `backgroundColor`, leaving `Cmd/Ctrl+R` reload enabled in packaged builds, forgetting to collapse macOS `72–80 px` traffic-light padding in fullscreen, blocking main process instead of `utilityProcess`, restoring invalid multi-monitor coordinates, assuming EV certificates bypass Windows SmartScreen immediately.
+Disabling `sandbox`/`contextIsolation`, skipping `event.senderFrame` origin checks in `ipcMain.handle`, leaving `will-navigate` or `setWindowOpenHandler` open to arbitrary URLs/protocols, white flash from omitting `show: false` + `backgroundColor`, leaving `Cmd/Ctrl+R` reload enabled in packaged builds, forgetting to collapse macOS `72–80 px` traffic-light padding in fullscreen, blocking main process instead of `utilityProcess`, restoring invalid multi-monitor coordinates, assuming EV certificates bypass Windows SmartScreen immediately.
 
 ## Verification commands
 
@@ -93,4 +115,4 @@ npm run test -- --run
 npm run build
 ```
 
-Lint, unit tests, and bundle builds are `static` evidence. Run packaged, signed builds (with `@electron/fuses` applied) on real macOS, Windows, and Linux hosts to verify `< 1.2 s` cold start, `~0%` idle CPU, all 8 WebView giveaway killers, `titleBarOverlay`/Mica, screen readers (`VoiceOver`/`NVDA`/`Narrator`/`Orca`), mixed-DPI multi-monitor restore, and dirty-close recovery for `rendered` evidence; label untested OSes `not-checked`.
+Lint, unit tests, and bundle builds are `static` evidence. Run packaged, signed builds (with `@electron/fuses` applied) on real macOS, Windows, and Linux hosts to verify `< 1.2 s` cold start, `~0%` idle CPU, IPC sender + navigation blocks, all 8 WebView giveaway killers, `titleBarOverlay`/Mica, screen readers (`VoiceOver`/`NVDA`/`Narrator`/`Orca`), mixed-DPI multi-monitor restore, and `Hot Exit` / dirty-close recovery for `rendered` evidence; label untested OSes `not-checked`.

@@ -72,11 +72,29 @@ function selectItem(selectedId: string) {
 }
 ```
 
-## Activation budget (`< 50 ms`), PKCE + `SecretStorage`, Theme tokens, and Workspace Trust
+## Activation budget (`< 50 ms`), PKCE + `SecretStorage`, 4-Theme Derivation & Unified Settings
 
 - **Ban `"activationEvents": ["*"]` (`< 50 ms` activation budget)**: never wake your extension on every VS Code launch! VS Code `>= 1.74` automatically activates extensions from `contributes.commands`, `contributes.views`, `contributes.customEditors`, and `contributes.languages`. Use narrow `onLanguage:...` or `workspaceContains:...` triggers only when needed, bundle the extension entrypoint into a single file (`esbuild` / `rolldown`), and keep `activate()` synchronous work **`< 50 ms`** (check `Developer: Show Running Extensions`).
+- **Native Contribution Points, Command Palette & Unified Settings**: register actions in `contributes.commands` (with clear category prefix for Command Palette discovery), `contributes.views` / `contributes.menus` / `contributes.keybindings`, and expose configuration strictly through `contributes.configuration` + **`vscode.workspace.getConfiguration('<extId>')`** (listening to `vscode.workspace.onDidChangeConfiguration` so changes hot-apply without reload)—never build a disconnected bespoke settings screen inside a Webview.
+- **4-Theme derivation (including `vscode-high-contrast-light`) & automated contrast assertions**: bind every surface, border, button, focus ring, badge, and error state to VS Code CSS tokens (`--vscode-editor-background`, `--vscode-editor-foreground`, `--vscode-sideBar-background`, `--vscode-contrastBorder`, `--vscode-focusBorder`, `--vscode-button-background`, `--vscode-button-foreground`, `--vscode-input-background`, `--vscode-errorForeground`, `--vscode-font-family`, `--vscode-font-size`). Explicitly derive and test all **4 VS Code theme body classes**—never assume High Contrast is dark-only!
+
+```css
+/* Derive all 4 VS Code theme kinds explicitly — never skip vscode-high-contrast-light */
+body.vscode-light,
+body.vscode-dark {
+  --pc-border: var(--vscode-panel-border);
+}
+
+body.vscode-high-contrast,
+body.vscode-high-contrast-light {
+  --pc-border: var(--vscode-contrastBorder);
+  --pc-focus-outline: 2px solid var(--vscode-focusBorder);
+}
+```
+
+Run an automated contrast assertion over resolved token pairs for all 4 theme presets (`vscode-light`, `vscode-dark`, `vscode-high-contrast`, **`vscode-high-contrast-light`**) in CI (`>= 4.5:1` text, `>= 3:1` UI/borders; `>= 7:1` target in both high-contrast themes).
+- **Diff-first AI Chat Participants / LM Tools + `Preserve Log`**: never apply destructive workspace edits silently from a Chat Participant or LM Tool—route generated code edits through **`propose → preview diff`** (`vscode.commands.executeCommand('vscode.diff', ...)` or `WorkspaceEdit` preview) **`→ apply / revert`** and keep a **`Preserve Log`** OutputChannel (`vscode.window.createOutputChannel(..., { log: true })`) capturing tool inputs, diffs, and revert outcomes across reruns.
 - **OAuth 2.0 + PKCE (`S256`) & OS `SecretStorage` (`context.secrets`)**: prefer built-in `vscode.authentication.getSession(providerId, scopes, { createIfNone: true })` or run **OAuth 2.0 Authorization Code + PKCE (`S256`)** via `vscode.env.openExternal` + `vscode.window.registerUriHandler`—**never bundle a `client_secret` in the `.vsix`** and store refresh/API tokens strictly inside OS-keychain-backed **`await context.secrets.store(key, token)`** (never plaintext `globalState` or `settings.json`!).
-- **Live host themes**: Bind every surface, border, button, focus ring, and error state to VS Code CSS tokens (`--vscode-editor-background`, `--vscode-editor-foreground`, `--vscode-sideBar-background`, `--vscode-focusBorder`, `--vscode-button-background`, `--vscode-button-foreground`, `--vscode-input-background`, `--vscode-errorForeground`, `--vscode-font-family`, `--vscode-font-size`). Verify **High Contrast Dark** and **High Contrast Light** borders and focus rings.
 - **Workspace Trust**: Check `vscode.workspace.isTrusted` and declare `capabilities.untrustedWorkspaces` in `package.json`. In Restricted Mode, disable code execution/terminal/local script features cleanly and explain *why* with a one-click link to manage trust.
 - **`vscode.dev` / Browser Web Extensions**: If targeting `vscode.dev` or GitHub Codespaces web, set `"browser"` entrypoint in `package.json`, bundle for `webworker`, and replace Node `fs`/`child_process` calls with `vscode.workspace.fs` and browser `fetch` (respecting CORS).
 
@@ -84,9 +102,11 @@ function selectItem(selectedId: string) {
 
 | Do | Don't |
 |---|---|
+| Derive all 4 theme kinds (`vscode-light`, `vscode-dark`, `vscode-high-contrast`, `vscode-high-contrast-light`) + run automated contrast assertions | Assume High Contrast means black background and break `vscode-high-contrast-light` borders/badges |
+| Use native Contribution Points, Command Palette commands, and Unified Settings (`vscode.workspace.getConfiguration`) | Hide actions inside a Webview or build a duplicate custom settings panel detached from VS Code Settings |
 | Rely on implicit `contributes.*` activation and keep `activate()` `< 50 ms` | Put `"activationEvents": ["*"]` in `package.json` or run heavy startup scans |
 | Authenticate via `vscode.authentication` or **OAuth 2.0 + PKCE (`S256`)** + `context.secrets` | Embed `client_secret` in `.vsix` or store credentials in `globalState` / `settings.json` |
-| Use `TreeView`, `QuickPick`, `CustomEditor`, or `vscode.chat`/`vscode.lm` first | Build a heavy Webview for a simple list, form, or AI chat |
+| Use `TreeView`, `QuickPick`, `CustomEditor`, or `vscode.chat`/`vscode.lm` (diff-first + `Preserve Log`) first | Build a heavy Webview for a simple list/form or silently mutate files from an AI tool without diff preview |
 | Use `@vscode-elements/elements` or semantic HTML + `--vscode-*` vars | Add archived/deprecated `@vscode/webview-ui-toolkit` to new projects |
 | Nonce scripts + `webview.cspSource` + `asWebviewUri` + `WebviewPanelSerializer` | Allow `'unsafe-inline'` scripts or enable `retainContextWhenHidden: true` everywhere |
 
@@ -97,4 +117,4 @@ npm run compile
 npx @vscode/test-cli
 ```
 
-Inspect `package.json` for zero `"activationEvents": ["*"]` and zero embedded secrets (`static`), then launch the **Extension Development Host** to verify `< 50 ms` startup in `Developer: Show Running Extensions`, PKCE/`SecretStorage` sign-in, Light/Dark/High-Contrast themes, Restricted Workspace mode, and window reload (`rendered`).
+Inspect `package.json` for zero `"activationEvents": ["*"]`, valid `contributes.configuration`/`commands`, and zero embedded secrets, plus run automated 4-theme contrast checks (`static`). Launch the **Extension Development Host** to verify `< 50 ms` startup in `Developer: Show Running Extensions`, PKCE/`SecretStorage` sign-in, all 4 themes (`Light`, `Dark`, `High Contrast Dark`, `High Contrast Light`), Unified Settings live updates, Restricted Workspace mode, and window reload (`rendered`).

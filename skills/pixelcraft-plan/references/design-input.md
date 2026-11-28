@@ -9,10 +9,12 @@ Do not collapse all visuals into “the design.” Record each artifact independ
 | Source type | Default classification | Planning treatment |
 |---|---|---|
 | approved Figma frame/component/prototype | specification for the approved scope | preserve visual intent; decide whether handoff translation is required |
+| hybrid multimodal export (Figma / Penpot / Stitch PNG + metadata / `DESIGN.md`) | high-fidelity specification for layout, tokens & copy | route through `pixelcraft-handoff` (`design-translation.md` + `image-to-code.md`); apply Hybrid Anti-Rigidity Guard (extract semantic flow/tokens, never copy raw absolute coordinates) |
 | unapproved/exploratory Figma | candidate or inspiration | do not implement literally until approval state is resolved |
-| screenshot of desired result | specification only for visible/static aspects | missing states/behavior remain assumptions |
+| approved AI-generated UI mockup (Mockup-First) | specification for Containment Mode, layout hierarchy, palette posture & visual rhythm | route through `pixelcraft-handoff` (`image-to-code.md`): strip AI artifacts, persist stack-agnostic `.pixelcraft/visual-state.json`, verify WCAG contrast, deduplicate motifs, wire cross-route state |
+| screenshot of desired result | specification only for visible/static aspects | route through `pixelcraft-handoff` (`image-to-code.md`); missing states, adaptation & cross-route behavior remain explicit assumptions |
 | screenshot of existing UI | evidence of current behavior | inventory before redesign; do not confuse with desired direction |
-| sketch/mockup/image-model board | inspiration unless user says approved | extract constraints/motifs; divergence may still be required |
+| sketch/mockup/image-model board (unapproved) | inspiration unless user says approved | extract constraints/motifs; divergence may still be required |
 | brand guidelines/tokens/assets | constraint or authority | preserve within stated scope; verify version and usage rights |
 | competitor/reference site/app | inspiration only unless explicitly approved as specification | analyze mechanisms; never copy protected/unique design |
 | existing production component library | implementation authority | reuse before redesign |

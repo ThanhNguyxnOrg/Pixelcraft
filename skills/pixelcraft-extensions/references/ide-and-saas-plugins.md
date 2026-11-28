@@ -97,10 +97,18 @@ export class QuickNotePicker extends SuggestModal<{ path: string; title: string 
 - **Linear**: Use Linear's GraphQL API, OAuth2 (`PKCE S256` for public desktop/IDE clients), Webhooks, and **Issue Attachments** (rich status cards linked to external PRs/incidents/deployments) rather than posting noisy duplicate comments on every webhook event. Handle workspace-scoped permissions and expired webhook/token states cleanly.
 - **Credential storage across IDEs**: never ship an OAuth `client_secret` inside distributed JetBrains `.zip` or Obsidian community plugin bundles, and never write tokens to plaintext XML/JSON config files—store tokens in JetBrains **`PasswordSafe.instance`** or Obsidian `SecretStorage` / OS Keychain.
 
+## Diff-first AI plugin flows (`propose → preview diff → apply / revert`) & `Preserve Log`
+
+Whenever an IDE or SaaS plugin embeds LLM or agentic editing capabilities, **never mutate files, notes, issues, or storefront data silently**:
+
+- **Mandatory 3-stage diff loop**: **(1) Propose** structured edits off the UI/EDT thread → **(2) Preview diff** in the host's native diff/review primitive (JetBrains `DiffManager.getInstance().showDiff(...)` + `WriteCommandAction` atomic undo; Obsidian unified diff modal before `vault.process(...)`; Shopify `<ui-save-bar>` dirty-state review; Jira/Linear/Notion structured field diff before mutation) → **(3) Apply / Revert** atomically with one-click undo.
+- **`Preserve Log` audit trail**: keep a persistent **`Preserve Log`** toggle on plugin AI/sync output panes so reruns, retries, or panel collapses never clear prior prompts, tool arguments, applied diffs, and revert links.
+
 ## Do/don't pairs
 
 | Do | Don't |
 |---|---|
+| Gate every AI edit behind `propose → preview diff → apply / revert` with native atomic undo (`WriteCommandAction`, `<ui-save-bar>`) and a `Preserve Log` trail | Silently overwrite IDE files, Obsidian notes, or SaaS records from an AI action or wipe execution logs on rerun |
 | Run JetBrains I/O & PSI reads in coroutines off the EDT and store tokens in `PasswordSafe` | Block the Swing/EDT thread or write OAuth tokens/client secrets into plaintext IDE XML |
 | Style Obsidian views with `--background-primary` / `--interactive-accent` and `requestUrl()` | Hardcode hex colors or import Node `fs` in a mobile-enabled Obsidian plugin |
 | Use Shopify App Bridge v4 `<ui-save-bar>` + `shopify.idToken()` Bearer JWTs | Rely on third-party session cookies inside the Shopify Admin iframe |
@@ -122,4 +130,4 @@ forge lint
 forge tunnel
 ```
 
-`verifyPlugin`, `forge lint`, and `npm run build` provide `static` evidence. Inspect live host rendering across light/dark/high-contrast themes, narrow tool windows or mobile panes, offline/permission-denied states, and real host sandboxes for `rendered` evidence.
+`verifyPlugin`, `forge lint`, and `npm run build` provide `static` evidence. Inspect live host rendering across light/dark/high-contrast themes, narrow tool windows or mobile panes, diff-first AI apply/revert + `Preserve Log` persistence, offline/permission-denied states, and real host sandboxes for `rendered` evidence.

@@ -5,10 +5,10 @@ import path from 'node:path';
 const exts = new Set([
   '.css', '.scss', '.pcss', '.less', '.html', '.jsx', '.tsx', '.vue', '.svelte', '.astro', '.mdx',
   '.razor', '.heex', '.php', '.erb', '.templ', '.mjml', '.qml', '.xaml', '.uss', '.uxml',
-  '.dart', '.swift', '.kt', '.py', '.rs', '.slint', '.go', '.qss', '.tcss', '.js', '.ts',
+  '.dart', '.swift', '.kt', '.py', '.rs', '.slint', '.go', '.qss', '.tcss', '.js', '.ts', '.mjs', '.cjs',
   '.gd', '.tscn', '.tres', '.typ', '.tex', '.cs', '.axaml', '.cpp', '.hpp', '.h', '.c',
   '.lua', '.java', '.fxml', '.rb', '.ex', '.exs', '.zig', '.ets', '.blp', '.r', '.jl',
-  '.elm', '.cljs', '.fs', '.scala', '.twig',
+  '.elm', '.cljs', '.fs', '.scala', '.twig', '.xml',
 ]);
 const cssExts = new Set(['.css', '.scss', '.pcss', '.less', '.qss', '.tcss', '.uss']);
 const markupExts = new Set(['.html', '.vue', '.svelte', '.astro']);
@@ -22,11 +22,16 @@ const skillHosts = new Set([
   '.opencode', '.windsurf', '.kiro', '.cline', '.roo', '.factory',
 ]);
 const disclaimer = 'A zero score means only that these known fingerprints were not detected; zero findings is not evidence of good design.';
-const brandRules = new Set(['default-font-only', 'purple-blue-gradient', 'rounded-2xl-repetition',
-  'uniform-shadow', 'centered-hero-two-ctas', 'gradient-text-treatment', 'rounded-accent-rail']);
+const brandRules = new Set([
+  'default-font-only', 'purple-blue-gradient', 'rounded-2xl-repetition',
+  'uniform-shadow', 'centered-hero-two-ctas', 'gradient-text-treatment', 'rounded-accent-rail',
+  'nested-card-box-soup', 'sparkle-ai-cliche', 'eyebrow-label-spam', 'glass-blur-overload',
+  'hairline-border-plus-wide-shadow', 'bounce-elastic-easing', 'decorative-pulsing-dot',
+  'justified-or-allcaps-prose', 'em-dash-overuse', 'fake-os-window-chrome',
+]);
 
 function help() {
-  return `Usage: node slop-scan.mjs <file-or-directory> [--json] [--waivers FILE] [--fail-on p0|p1|p2|any]\n\nScan source files for recurring AI-slop fingerprints and floor defects.\nOutput includes file:line, severity, score contribution, and a suggested fix.\nWhen --fail-on is passed, exits 1 if any active finding meets or exceeds that severity.\n${disclaimer}`;
+  return `Usage: node slop-scan.mjs <file-or-directory> [--json] [--waivers FILE] [--fail-on p0|p1|p2|any]\n\nScan source files for recurring AI-slop fingerprints, native platform defects, and floor violations.\nOutput includes file:line, severity, score contribution, and a suggested fix.\nWhen --fail-on is passed, exits 1 if any active finding meets or exceeds that severity.\n${disclaimer}`;
 }
 function partsOf(file) { return file.split(/[\\/]/); }
 function isInstalledPixelcraftSkill(file) {
@@ -37,6 +42,12 @@ function isInsidePixelcraftSkill(file) {
   const parts = partsOf(file);
   return parts.some((part, i) => part === 'skills' && parts[i + 1]?.startsWith('pixelcraft'));
 }
+function isTauriConfigPath(file) {
+  if (path.extname(file).toLowerCase() !== '.json') return false;
+  const base = path.basename(file).toLowerCase();
+  if (/^tauri(?:\.[^.]+)?\.conf\.json$/.test(base)) return true;
+  return partsOf(file).some((part) => part.toLowerCase() === 'capabilities');
+}
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (skip.has(entry.name)) continue;
@@ -44,7 +55,7 @@ function walk(dir, out = []) {
     if (isInstalledPixelcraftSkill(file)) continue;
     if ((entry.name === 'fixtures' || entry.name === 'examples') && isInsidePixelcraftSkill(file)) continue;
     if (entry.isDirectory()) walk(file, out);
-    else if (exts.has(path.extname(entry.name))) out.push(file);
+    else if (exts.has(path.extname(entry.name)) || isTauriConfigPath(file)) out.push(file);
   }
   return out;
 }
@@ -567,7 +578,7 @@ function scanRules(segment, baseOffset, sourceText, visit) {
 const aiDefaultFonts = new Set(['inter', 'roboto', 'geist', 'arial']);
 const defaultOnlyFontStack = new Set(['inter', 'roboto', 'geist', 'arial', 'sans-serif', 'system-ui']);
 const slashCommentExts = new Set([
-  '.js', '.jsx', '.ts', '.tsx', '.scss', '.less', '.pcss', '.dart', '.swift', '.kt', '.rs', '.slint', '.go', '.qml', '.php',
+  '.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.scss', '.less', '.pcss', '.dart', '.swift', '.kt', '.rs', '.slint', '.go', '.qml', '.php',
   '.cs', '.cpp', '.hpp', '.h', '.c', '.java', '.zig', '.ets', '.blp', '.fs', '.scala', '.typ',
 ]);
 const hashCommentExts = new Set(['.py', '.rb', '.gd', '.r', '.jl', '.ex', '.exs']);
@@ -797,6 +808,9 @@ function jsxStyleDecls(body) {
     webkitbackgroundclip: '-webkit-background-clip',
     color: 'color',
     webkittextfillcolor: '-webkit-text-fill-color',
+    textalign: 'text-align',
+    texttransform: 'text-transform',
+    backdropfilter: 'backdrop-filter',
   };
   const re = /\b([a-zA-Z_$][a-zA-Z0-9_$]*)\s*:\s*(?:"([^"]*)"|'([^']*)'|(-?\d+(?:\.\d+)?))/g;
   let m;
@@ -850,7 +864,6 @@ function scanPlaceholderLabels(text, add) {
 }
 
 function hasGenericCopy(line) {
-  if (/lorem ipsum/i.test(line)) return true;
   const re = /(?<![a-zA-Z0-9_$.-])(?:get started|seamless|unlock|revolutionize|elevate|supercharge|cutting-edge|next-gen|effortless|empower|streamline|all-in-one|reimagine|unleash|ai-powered|game-changing|built for modern teams|delve)(?![a-zA-Z0-9_-])/gi;
   let m;
   while ((m = re.exec(line))) {
@@ -1110,6 +1123,702 @@ function scanBfcacheUnload(masked, text, ext, add) {
   }
 }
 
+// --- Wave 4: Non-Web Native Platform Rules (+6) ---
+
+function scanSwiftUiFixedFont(masked, text, ext, add) {
+  if (ext !== '.swift') return;
+  const scaledVars = new Set(
+    [...masked.matchAll(/@ScaledMetric\b[^\n]*\bvar\s+([A-Za-z_][A-Za-z0-9_]*)/g)].map((m) => m[1]),
+  );
+  const customFixedRe = /(?:Font\s*)?\.custom\s*\([^)]*\bfixedSize\s*:[^)]*\)/g;
+  let m;
+  while ((m = customFixedRe.exec(masked))) {
+    add('swiftui-fixed-size-font', 'P1', 4, lineOf(text, m.index), m[0].replace(/\s+/g, ' '),
+      'Use Font.custom(..., size: N, relativeTo: .body) or semantic text styles (.font(.body)) instead of fixedSize: so iOS Dynamic Type scales text.');
+  }
+  const sysSizeRe = /\.font\s*\(\s*(?:Font\s*)?\.system\s*\(\s*size\s*:\s*([^,)]+)([^)]*)\)\s*\)/g;
+  while ((m = sysSizeRe.exec(masked))) {
+    const sizeExpr = m[1].trim();
+    const restArgs = m[2] || '';
+    if (/\brelativeTo\s*:/.test(restArgs)) continue;
+    if (scaledVars.has(sizeExpr)) continue;
+    const trailing = masked.slice(m.index + m[0].length, m.index + m[0].length + 120);
+    if (/^\s*\.scaledToFit\s*\(/.test(trailing)) continue;
+    add('swiftui-fixed-size-font', 'P1', 4, lineOf(text, m.index), m[0].replace(/\s+/g, ' '),
+      'Use semantic Dynamic Type styles (.font(.body), .font(.headline)), relativeTo:, or @ScaledMetric instead of fixed .font(.system(size:)) so iOS text scaling applies.');
+  }
+}
+
+function scanRnFontScaling(masked, text, ext, add) {
+  if (!['.js', '.jsx', '.ts', '.tsx'].includes(ext)) return;
+  const re = /\ballowFontScaling\s*(?:=\s*\{\s*false\s*\}|:\s*false\b)/g;
+  let m;
+  while ((m = re.exec(masked))) {
+    add('rn-allow-font-scaling-false', 'P1', 4, lineOf(text, m.index), m[0].replace(/\s+/g, ' '),
+      'Keep allowFontScaling enabled (and cap dense bars with maxFontSizeMultiplier if needed) instead of setting allowFontScaling={false} which breaks mobile text scaling.');
+  }
+}
+
+function scanElectronWebPreferences(masked, text, ext, add) {
+  if (!['.js', '.ts', '.mjs', '.cjs'].includes(ext)) return;
+  const prefRe = /\bwebPreferences\s*:\s*\{/g;
+  let m;
+  while ((m = prefRe.exec(masked))) {
+    const openIdx = m.index + m[0].length - 1;
+    const closeIdx = findBraceEnd(masked, openIdx);
+    if (closeIdx <= openIdx) continue;
+    const body = masked.slice(openIdx + 1, closeIdx);
+    const unsafeRe = /\b(?:nodeIntegration\s*:\s*true|contextIsolation\s*:\s*false|sandbox\s*:\s*false)\b/g;
+    let u;
+    while ((u = unsafeRe.exec(body))) {
+      add('electron-unsafe-webpreferences', 'P0', 5, lineOf(text, openIdx + 1 + u.index), u[0].replace(/\s+/g, ' '),
+        'Keep contextIsolation: true, sandbox: true, and nodeIntegration: false in Electron webPreferences, exposing minimal validated IPC via contextBridge instead.');
+    }
+  }
+}
+
+function scanTauriSecurityConfig(file, text, ext, add) {
+  if (ext !== '.json') return;
+  const looksLikeTauri = isTauriConfigPath(file)
+    || /"(?:withGlobalTauri|dangerousDisableAssetCspModification|dangerousInsecureTransportProtocol)"/.test(text)
+    || (/"permissions"\s*:/.test(text) && /"windows"\s*:/.test(text) && /"identifier"\s*:/.test(text));
+  if (!looksLikeTauri) return;
+  const rules = [
+    /"withGlobalTauri"\s*:\s*true\b/g,
+    /"dangerousDisableAssetCspModification"\s*:\s*true\b/g,
+    /"dangerousInsecureTransportProtocol"\s*:\s*true\b/g,
+    /"csp"\s*:\s*null\b/g,
+    /"windows"\s*:\s*\[\s*"\*"\s*\]/g,
+  ];
+  for (const re of rules) {
+    let m;
+    while ((m = re.exec(text))) {
+      add('tauri-unsafe-security-config', 'P0', 5, lineOf(text, m.index), m[0].replace(/\s+/g, ' '),
+        'Enforce a strict Tauri CSP (never null), set withGlobalTauri: false, disable dangerous* overrides, and scope capability windows to explicit window labels instead of ["*"].');
+    }
+  }
+}
+
+function scanAndroidGuards(masked, text, ext, add) {
+  if (['.xml', '.kt', '.java'].includes(ext)) {
+    const optOutRe = /\bwindowOptOutEdgeToEdgeEnforcement\b/g;
+    let m;
+    while ((m = optOutRe.exec(masked))) {
+      add('android-edge-to-edge-optout', 'P1', 4, lineOf(text, m.index), m[0],
+        'Adopt enableEdgeToEdge() with WindowInsets / safeDrawingPadding instead of windowOptOutEdgeToEdgeEnforcement (removed in Android 16 / API 36).');
+    }
+  }
+  if (['.kt', '.java'].includes(ext)) {
+    const backRe = /\b(?:override\s+fun|public\s+void|protected\s+void)\s+onBackPressed\s*\(/g;
+    let m;
+    while ((m = backRe.exec(masked))) {
+      add('android-deprecated-onbackpressed', 'P2', 2, lineOf(text, m.index), m[0].replace(/\s+/g, ' '),
+        'Use OnBackPressedDispatcher / OnBackPressedCallback (or Compose BackHandler / PredictiveBackHandler) instead of deprecated onBackPressed() so predictive back works.');
+    }
+  }
+}
+
+// --- Wave 4: Anti-Slop, Anti-Boxiness & Structural Quality Rules (+11) ---
+
+function enclosingTagInfo(masked, offset) {
+  let open = offset;
+  while (open > 0 && masked[open] !== '<') open -= 1;
+  if (masked[open] !== '<') return null;
+  const end = findTagEnd(masked, open + 1);
+  if (end < offset) return null;
+  const raw = masked.slice(open, end + 1);
+  const nameMatch = /^<([A-Za-z][A-Za-z0-9:_-]*)/.exec(raw);
+  if (!nameMatch) return null;
+  return { name: nameMatch[1], lower: nameMatch[1].toLowerCase(), raw, start: open, end };
+}
+
+function blankTagBlocks(input, tagNames) {
+  const chars = input.split('');
+  const re = new RegExp(`<(?:${tagNames.join('|')})(?=[\\s/>])[^>]*>[\\s\\S]*?<\\/(?:${tagNames.join('|')})\\s*>`, 'gi');
+  let m;
+  while ((m = re.exec(input))) {
+    blankRange(chars, m.index, m.index + m[0].length - 1);
+  }
+  return chars.join('');
+}
+
+const voidHtmlTags = new Set([
+  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
+]);
+const cardContainerHtmlTags = new Set(['div', 'section', 'article', 'aside', 'li']);
+const twRoundedRe = /^(?:[a-z0-9-[\]()]+:)*rounded(?:-(?!none$)[a-z0-9[\].]+)?$/;
+const twHairlineBorderRe = /^(?:[a-z0-9-[\]()]+:)*(?:border|border-1|border-\[1px\])$/;
+const twAnyCardBorderRe = /^(?:[a-z0-9-[\]()]+:)*(?:border|border-[1248]|border-\[\d+px\])$/;
+const twCardShadowRe = /^(?:[a-z0-9-[\]()]+:)*shadow(?:-(?!none$)(?:xs|sm|md|lg|xl|2xl|inner|\[[^\]]+\]))?$/;
+const twWideShadowRe = /^(?:[a-z0-9-[\]()]+:)*shadow-(?:lg|xl|2xl)$/;
+const cssWideShadowRe = /(?:^|[\s,])(?:-?\d+(?:\.\d+)?(?:px)?\s+){1,2}(?:1[6-9]|[2-9]\d|\d{3,})(?:\.\d+)?px\b/;
+const cssOverlaySelectorRe = /(?:dialog|modal|popover|tooltip|dropdown|menu|window|sheet|drawer|toast|banner|bar|tray|overlay|slip)\b/i;
+const cssEyebrowSelectorRe = /(?:eyebrow|kicker|overline|section-label|card-label|pretitle|sub-label|eyebrow-label)/i;
+
+function hasCardBoxTokens(tokens) {
+  let hasRounded = false;
+  let hasBorder = false;
+  let hasShadow = false;
+  const sigParts = [];
+  for (const tok of tokens) {
+    if (twRoundedRe.test(tok.value)) { hasRounded = true; sigParts.push(tok.value); }
+    else if (twAnyCardBorderRe.test(tok.value)) { hasBorder = true; sigParts.push(tok.value); }
+    else if (twCardShadowRe.test(tok.value)) { hasShadow = true; sigParts.push(tok.value); }
+  }
+  if (!hasRounded || !hasBorder || !hasShadow) return null;
+  return sigParts.sort().join(' ');
+}
+
+function isCardComponentName(name) {
+  return /^(?:[A-Z][A-Za-z0-9_]*)?(?:Card|Panel)$/.test(name);
+}
+
+function findParenEnd(text, open) {
+  let depth = 1, quote = '';
+  for (let i = open + 1; i < text.length; i += 1) {
+    const c = text[i];
+    if (quote) {
+      if (c === '\\') i += 1;
+      else if (c === quote) quote = '';
+    } else if (c === '"' || c === "'") quote = c;
+    else if (c === '(') depth += 1;
+    else if (c === ')') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+function scanNativeBoxSoup(masked, text, ext, add) {
+  // 1. Jetpack Compose (.kt): nested Card / ElevatedCard / OutlinedCard
+  if (ext === '.kt') {
+    const re = /\b(?:Elevated|Outlined)?Card\b/g;
+    let m;
+    while ((m = re.exec(masked))) {
+      let pos = m.index + m[0].length;
+      while (pos < masked.length && /\s/.test(masked[pos])) pos += 1;
+      if (masked[pos] === '(') {
+        const closeParen = findParenEnd(masked, pos);
+        if (closeParen < 0) continue;
+        pos = closeParen + 1;
+        while (pos < masked.length && /\s/.test(masked[pos])) pos += 1;
+      }
+      if (masked[pos] !== '{') continue;
+      const closeBrace = findBraceEnd(masked, pos);
+      if (closeBrace < 0) continue;
+      const inner = masked.slice(pos + 1, closeBrace);
+      const innerCard = /\b(?:Elevated|Outlined)?Card\s*(?:\(|\{)/.exec(inner);
+      if (innerCard) {
+        add('nested-card-box-soup', 'P2', 2, lineOf(text, pos + 1 + innerCard.index),
+          `Compose ${innerCard[0].trim()} nested inside ${m[0]}`,
+          'Use spacing, Divider/HorizontalDivider hairlines, or surface color hierarchy instead of nesting Compose Card containers.');
+        re.lastIndex = closeBrace + 1;
+      }
+    }
+    return;
+  }
+
+  // 2. Flutter (.dart): nested Card(...)
+  if (ext === '.dart') {
+    const re = /\bCard\s*\(/g;
+    let m;
+    while ((m = re.exec(masked))) {
+      const openParen = m.index + m[0].length - 1;
+      const closeParen = findParenEnd(masked, openParen);
+      if (closeParen < 0) continue;
+      const inner = masked.slice(openParen + 1, closeParen);
+      const innerCard = /\bCard\s*\(/.exec(inner);
+      if (innerCard) {
+        add('nested-card-box-soup', 'P2', 2, lineOf(text, openParen + 1 + innerCard.index),
+          'Flutter Card() nested inside Card()',
+          'Use Padding, Divider hairlines, or tonal surface shifts instead of nesting Flutter Card widgets inside another Card.');
+        re.lastIndex = closeParen + 1;
+      }
+    }
+    return;
+  }
+
+  // 3. SwiftUI (.swift): nested GroupBox { ... GroupBox { ... } }
+  if (ext === '.swift') {
+    const re = /\bGroupBox\b/g;
+    let m;
+    while ((m = re.exec(masked))) {
+      let pos = m.index + m[0].length;
+      while (pos < masked.length && /\s/.test(masked[pos])) pos += 1;
+      if (masked[pos] === '(') {
+        const closeParen = findParenEnd(masked, pos);
+        if (closeParen < 0) continue;
+        pos = closeParen + 1;
+        while (pos < masked.length && /\s/.test(masked[pos])) pos += 1;
+      }
+      if (masked[pos] !== '{') continue;
+      const closeBrace = findBraceEnd(masked, pos);
+      if (closeBrace < 0) continue;
+      const inner = masked.slice(pos + 1, closeBrace);
+      const innerBox = /\bGroupBox\s*(?:\(|\{)/.exec(inner);
+      if (innerBox) {
+        add('nested-card-box-soup', 'P2', 2, lineOf(text, pos + 1 + innerBox.index),
+          'SwiftUI GroupBox nested inside GroupBox',
+          'Use List/Form sections, Divider rules, or spacing instead of nesting SwiftUI GroupBox containers.');
+        re.lastIndex = closeBrace + 1;
+      }
+    }
+    return;
+  }
+
+  // 4. XAML / WinUI / WPF / Avalonia / MAUI (.xaml, .axaml): nested <Border CornerRadius="...">
+  if (ext === '.xaml' || ext === '.axaml') {
+    const stack = [];
+    let cardDepth = 0;
+    const tagRe = /<(\/?)Border(?=[\s/>])/g;
+    let m;
+    while ((m = tagRe.exec(masked))) {
+      const isClose = m[1] === '/';
+      const end = findTagEnd(masked, m.index + m[0].length);
+      if (end < 0) continue;
+      const raw = masked.slice(m.index, end + 1);
+      tagRe.lastIndex = end + 1;
+      if (isClose) {
+        const popped = stack.pop();
+        if (popped?.isCard) cardDepth = Math.max(0, cardDepth - 1);
+        continue;
+      }
+      const selfClosing = /\/\s*>$/.test(raw);
+      const isCard = /\bCornerRadius\s*=/.test(raw);
+      if (isCard && cardDepth > 0) {
+        add('nested-card-box-soup', 'P2', 2, lineOf(text, m.index), 'XAML <Border CornerRadius=...> nested inside bordered card',
+          'Use spacing, Grid column/row rules, or surface tint shifts instead of nesting rounded XAML Border boxes.');
+      }
+      if (!selfClosing) {
+        stack.push({ isCard });
+        if (isCard) cardDepth += 1;
+      }
+    }
+    return;
+  }
+
+  // 5. Python Streamlit (.py): nested or 4+ repeated st.container(border=True)
+  if (ext === '.py') {
+    const lines = masked.split(/\r?\n/);
+    const indentStack = [];
+    const borderHits = [];
+    lines.forEach((line, idx) => {
+      if (!line.trim()) return;
+      const indent = line.match(/^(\s*)/)[1].length;
+      while (indentStack.length > 0 && indent <= indentStack[indentStack.length - 1]) {
+        indentStack.pop();
+      }
+      if (/\bst\.container\s*\([^)]*\bborder\s*=\s*True\b/.test(line)) {
+        borderHits.push(idx + 1);
+        if (indentStack.length > 0 && /^\s*with\s+/.test(line)) {
+          add('nested-card-box-soup', 'P2', 2, idx + 1, 'nested st.container(border=True)',
+            'Use whitespace, st.divider(), or columns instead of nesting bordered st.container boxes in Streamlit.');
+        }
+        if (/^\s*with\s+/.test(line)) indentStack.push(indent);
+      }
+    });
+    if (borderHits.length >= 4) {
+      add('nested-card-box-soup', 'P2', 2, borderHits[0], `${borderHits.length} bordered st.container(border=True) boxes in one view`,
+        'Group metrics with typography, st.divider(), and columns instead of wrapping 4+ sections in bordered Streamlit containers.');
+    }
+    return;
+  }
+
+  // 6. Rust Ratatui (.rs): 4+ bordered blocks in a single TUI view (box-wall soup)
+  if (ext === '.rs') {
+    const hits = [...masked.matchAll(/\bBlock::bordered\s*\(\s*\)|\bBorders::ALL\b/g)];
+    if (hits.length >= 4) {
+      add('nested-card-box-soup', 'P2', 2, lineOf(text, hits[0].index), `${hits.length} full-border Ratatui Block frames in one view`,
+        'Use whitespace, single hairline borders (Borders::TOP / BOTTOM), or one outer frame instead of wrapping 4+ TUI panes in full box borders.');
+    }
+  }
+}
+
+function scanNestedCardBoxSoup(masked, text, ext, add) {
+  if (cssExts.has(ext) || ext === '.json' || ext === '.xml') return;
+  if (['.kt', '.dart', '.swift', '.xaml', '.axaml', '.py', '.rs'].includes(ext)) {
+    scanNativeBoxSoup(masked, text, ext, add);
+    return;
+  }
+  const stripped = blankTagBlocks(masked, ['script', 'style']);
+  const stack = [];
+  let cardDepth = 0;
+  const boxCardGroups = new Map();
+  const tagRe = /<(\/?)([A-Za-z][A-Za-z0-9:_-]*)(?=[\s/>])/g;
+  let m;
+  while ((m = tagRe.exec(stripped))) {
+    const isClose = m[1] === '/';
+    const name = m[2];
+    const lower = name.toLowerCase();
+    const end = findTagEnd(stripped, m.index + m[0].length);
+    if (end < 0) continue;
+    const raw = stripped.slice(m.index, end + 1);
+    tagRe.lastIndex = end + 1;
+
+    if (isClose) {
+      for (let i = stack.length - 1; i >= Math.max(0, stack.length - 8); i -= 1) {
+        if (stack[i].name === name) {
+          const popped = stack.splice(i);
+          for (const frame of popped) {
+            if (frame.isCard) cardDepth -= 1;
+          }
+          break;
+        }
+      }
+      continue;
+    }
+
+    const selfClosing = /\/\s*>$/.test(raw) || voidHtmlTags.has(lower);
+    const isCardComp = isCardComponentName(name);
+    let boxSig = null;
+    if (cardContainerHtmlTags.has(lower)) {
+      for (const block of extractClassBlocks(raw)) {
+        const sig = hasCardBoxTokens(block.tokens);
+        if (sig) { boxSig = sig; break; }
+      }
+    }
+    const isCard = isCardComp || Boolean(boxSig);
+    if (boxSig) {
+      if (!boxCardGroups.has(boxSig)) boxCardGroups.set(boxSig, []);
+      boxCardGroups.get(boxSig).push(lineOf(text, m.index));
+    }
+    if (isCard && cardDepth > 0) {
+      add('nested-card-box-soup', 'P2', 2, lineOf(text, m.index), `<${name}> nested inside card/panel container`,
+        'Use open spacing, typographic hierarchy, or hairline dividers instead of nesting card/panel boxes inside another card.');
+    }
+    if (!selfClosing) {
+      stack.push({ name, isCard });
+      if (isCard) cardDepth += 1;
+    }
+  }
+
+  for (const [sig, hitLines] of boxCardGroups.entries()) {
+    if (hitLines.length >= 4) {
+      add('nested-card-box-soup', 'P2', 2, hitLines[0], `${hitLines.length} repeated bordered/rounded/shadowed cards (${sig})`,
+        'Use open editorial lists, rows, or subtle surface shifts instead of repeating 4+ identical bordered, rounded, and shadowed card boxes in one view.');
+      break;
+    }
+  }
+}
+
+function scanSparkleCliche(masked, text, ext, add) {
+  if (cssExts.has(ext) || ext === '.json' || ext === '.xml') return;
+  const re = /\u2728|<Sparkles(?=[\s/>])|\bSparklesIcon\b|\b(?:i-)?lucide-sparkles\b|\bsystemName\s*:\s*"(?:sparkles|wand\.and\.stars)"|\bIcons\.(?:Default|Filled|Outlined|Rounded|Sharp)\.AutoAwesome\b|\bIcons\.auto_awesome\b/g;
+  let m;
+  while ((m = re.exec(masked))) {
+    add('sparkle-ai-cliche', 'P2', 2, lineOf(text, m.index), m[0],
+      'Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché.');
+  }
+}
+
+const notThisThatPatterns = [
+  /\bStop\s+[a-z]+ing\b[^\n]{0,40}\bStart\s+[a-z]+ing\b/i,
+  /\bNot\s+just\s+a\b/i,
+  /\bIt(?:'|\u2019)s\s+not\s+[^.!?\n]{2,35}(?:\u2014|--|,)\s*it(?:'|\u2019)s\b/i,
+  /\bEverything\s+you\s+need\s+to\b/i,
+  /\bBuilt\s+for\s+modern\s+teams\b/i,
+];
+
+function scanNotThisThatCopy(maskedLines, ext, add) {
+  if (cssExts.has(ext) || ext === '.json' || ext === '.xml') return;
+  maskedLines.forEach((line, idx) => {
+    for (const re of notThisThatPatterns) {
+      const m = re.exec(line);
+      if (m) {
+        add('not-this-that-ai-copy', 'P2', 2, idx + 1, m[0],
+          'Write direct, domain-specific copy stating concrete product facts and outcomes instead of formulaic LLM marketing templates.');
+        break;
+      }
+    }
+  });
+}
+
+function scanGlassBlurOverload(masked, text, ext, add) {
+  if (ext === '.json' || ext === '.xml') return;
+  let re;
+  let label = 'backdrop-blur layers';
+  if (ext === '.swift') {
+    re = /\.(?:ultraThinMaterial|thinMaterial)\b|\.blur\s*\(\s*radius\s*:\s*(?!0(?:\.0+)?\s*\))/g;
+    label = 'SwiftUI material/blur layers';
+  } else if (ext === '.dart') {
+    re = /\bBackdropFilter\s*\(/g;
+    label = 'Flutter BackdropFilter blur layers';
+  } else if (ext === '.kt') {
+    re = /\.blur\s*\(\s*(?!0(?:\.0+)?\.dp)/g;
+    label = 'Compose blur layers';
+  } else if (ext === '.xaml' || ext === '.axaml') {
+    re = /<(?:AcrylicBrush|BlurEffect)\b/g;
+    label = 'XAML Acrylic/Blur layers';
+  } else {
+    re = /(?<![a-zA-Z0-9_-])backdrop-blur(?:-(?!none\b)[a-z0-9[\].]+)?(?![a-zA-Z0-9_-])|(?<!-webkit-)backdrop-filter\s*:\s*blur\s*\(\s*(?!0(?:\.0+)?(?:px|rem|em)?\s*\))/gi;
+  }
+  const hits = [];
+  let m;
+  while ((m = re.exec(masked))) {
+    hits.push(m.index);
+  }
+  if (hits.length >= 4) {
+    add('glass-blur-overload', 'P2', 2, lineOf(text, hits[0]), `${hits.length} ${label} in one file`,
+      'Reserve blur/material frosting for 1-2 translucent chrome layers (e.g., navigation bar or modal scrim) instead of blurring every card and panel.');
+  }
+}
+
+function scanBounceElasticCurves(masked, text, ext, add) {
+  if (ext === '.json' || ext === '.xml') return;
+  const bezierRe = /\bcubic-bezier\(\s*(-?\d*\.?\d+)\s*,\s*(-?\d*\.?\d+)\s*,\s*(-?\d*\.?\d+)\s*,\s*(-?\d*\.?\d+)\s*\)/gi;
+  let m;
+  while ((m = bezierRe.exec(masked))) {
+    const y1 = Number.parseFloat(m[2]);
+    const y2 = Number.parseFloat(m[4]);
+    if ((Number.isFinite(y1) && (y1 < -0.05 || y1 > 1.05))
+        || (Number.isFinite(y2) && (y2 < -0.05 || y2 > 1.05))) {
+      add('bounce-elastic-easing', 'P2', 2, lineOf(text, m.index), m[0],
+        'Use crisp ease-out deceleration (e.g., cubic-bezier(0.2, 0, 0, 1)) instead of overshooting bounce or elastic easing curves.');
+    }
+  }
+  if (ext === '.dart') {
+    const re = /\bCurves\.(?:bounce|elastic)(?:In|Out|InOut)\b/g;
+    while ((m = re.exec(masked))) {
+      add('bounce-elastic-easing', 'P2', 2, lineOf(text, m.index), m[0],
+        'Use Curves.easeOutCubic or Curves.fastOutSlowIn instead of bouncy/elastic Curves on UI controls.');
+    }
+  } else if (ext === '.swift') {
+    const re = /\.spring\s*\([^)]*(?:dampingFraction\s*:\s*0?\.[0-4]\d*|bounce\s*:\s*0?\.[5-9]\d*)[^)]*\)/g;
+    while ((m = re.exec(masked))) {
+      add('bounce-elastic-easing', 'P2', 2, lineOf(text, m.index), m[0],
+        'Use crisp critically-damped or gentle SwiftUI motion (.snappy(extraBounce: 0) or dampingFraction >= 0.8) instead of high-bounce springs.');
+    }
+  } else if (ext === '.kt') {
+    const re = /\bSpring\.DampingRatioHighBouncy\b/g;
+    while ((m = re.exec(masked))) {
+      add('bounce-elastic-easing', 'P2', 2, lineOf(text, m.index), m[0],
+        'Use Spring.DampingRatioNoBouncy or tween(easing = FastOutSlowInEasing) instead of DampingRatioHighBouncy.');
+    }
+  } else if (ext === '.gd') {
+    const re = /\bTween\.TRANS_(?:BOUNCE|ELASTIC)\b/g;
+    while ((m = re.exec(masked))) {
+      add('bounce-elastic-easing', 'P2', 2, lineOf(text, m.index), m[0],
+        'Use Tween.TRANS_CUBIC or Tween.TRANS_QUART with EASE_OUT for crisp UI transitions instead of TRANS_BOUNCE/TRANS_ELASTIC.');
+    }
+  }
+}
+
+function scanStreamlitUnsafeHtml(masked, text, ext, add) {
+  if (ext !== '.py') return;
+  const re = /\bst\.(?:markdown|write|html)\s*\(/g;
+  let m;
+  while ((m = re.exec(masked))) {
+    const openParen = m.index + m[0].length - 1;
+    const closeParen = findParenEnd(masked, openParen);
+    if (closeParen < 0) continue;
+    const callBody = masked.slice(openParen + 1, closeParen);
+    if (!/\bunsafe_allow_html\s*=\s*True\b/.test(callBody)) continue;
+    const hasDynamicInterp = /(?:^|[,(\s])f["']|\.format\s*\(|\s%\s|["']\s*\+|\+\s*["']/.test(callBody);
+    const hasSanitizer = /\b(?:html\.escape|escape|bleach\.clean|nh3\.clean)\s*\(/.test(callBody);
+    if (hasDynamicInterp && !hasSanitizer) {
+      add('streamlit-unsafe-html-interpolation', 'P1', 4, lineOf(text, m.index), 'st.*(..., unsafe_allow_html=True) with unescaped dynamic interpolation',
+        'Escape dynamic values with html.escape() or use native Streamlit widgets/st.text() instead of interpolating strings into unsafe_allow_html=True.');
+    }
+  }
+}
+
+function scanTuiAnsiWithoutNoColor(masked, text, ext, add) {
+  const cliExts = new Set(['.py', '.go', '.rs', '.js', '.ts', '.mjs', '.cjs', '.rb']);
+  if (!cliExts.has(ext)) return;
+  if (/\b(?:NO_COLOR|FORCE_COLOR|isatty|isTTY|IsTerminal|stripAnsi)\b/.test(masked)) return;
+  const re = /\b(?:print|println!|eprintln!|fmt\.Print(?:ln|f)?|console\.(?:log|warn|error)|(?:process\.)?std(?:out|err)\.write|puts)\s*\([^)\n]*(?:\\x1b\[|\\u001b\[|\\033\[|\\e\[)/g;
+  const m = re.exec(masked);
+  if (m) {
+    add('tui-ansi-without-nocolor', 'P2', 2, lineOf(text, m.index), m[0].replace(/\s+/g, ' '),
+      'Respect NO_COLOR and non-TTY detection (isatty / isTTY / IsTerminal) before emitting raw ANSI escape codes to stdout/stderr.');
+  }
+}
+
+function scanQtFixedPixelFont(masked, text, ext, add) {
+  if (!['.py', '.cpp', '.hpp', '.h', '.qml', '.qss'].includes(ext)) return;
+  const re = /\.setPixelSize\s*\(|\bfont\.pixelSize\s*:/g;
+  let m;
+  while ((m = re.exec(masked))) {
+    add('qt-fixed-pixel-font', 'P2', 2, lineOf(text, m.index), m[0].trim(),
+      'Use setPointSize() / font.pointSize instead of fixed pixelSize so OS DPI and accessibility text scaling apply in Qt/QML.');
+  }
+}
+
+function scanHeadingLevelSkip(masked, text, ext, add) {
+  const headingExts = new Set([
+    '.html', '.jsx', '.tsx', '.vue', '.svelte', '.astro', '.mdx', '.razor', '.heex', '.php', '.erb', '.templ', '.twig',
+  ]);
+  if (!headingExts.has(ext)) return;
+  const isJsx = ext === '.jsx' || ext === '.tsx';
+  const stripped = blankTagBlocks(masked, ['script', 'style']);
+  const boundaryRe = /\n(?:export\s+(?:default\s+)?)?(?:function\s+[A-Z][A-Za-z0-9_]*|const\s+[A-Z][A-Za-z0-9_]*\s*(?::[^=]+)?=\s*(?:\(|function))/g;
+  const boundaries = [0];
+  if (isJsx) {
+    let bm;
+    while ((bm = boundaryRe.exec(stripped))) boundaries.push(bm.index);
+  }
+  boundaries.push(stripped.length);
+
+  const headingRe = isJsx ? /<h([1-6])(?=[\s/>])/g : /<h([1-6])(?=[\s/>])/gi;
+  for (let b = 0; b < boundaries.length - 1; b += 1) {
+    const start = boundaries[b];
+    const end = boundaries[b + 1];
+    const chunk = stripped.slice(start, end);
+    let prevLevel = null;
+    headingRe.lastIndex = 0;
+    let m;
+    while ((m = headingRe.exec(chunk))) {
+      const absIndex = start + m.index;
+      const beforeChar = absIndex > 0 ? stripped[absIndex - 1] : '';
+      if (beforeChar === '"' || beforeChar === "'" || beforeChar === '`') continue;
+      const level = Number(m[1]);
+      if (prevLevel !== null && level > prevLevel + 1) {
+        add('heading-level-skip', 'P1', 4, lineOf(text, absIndex), `<h${prevLevel}> followed directly by <h${level}>`,
+          `Use <h${prevLevel + 1}> (styled with CSS for visual size) instead of skipping from <h${prevLevel}> to <h${level}> so document outline stays sequential.`);
+      }
+      prevLevel = level;
+    }
+  }
+}
+
+function scanAllCapsParagraphs(masked, text, ext, add) {
+  if (cssExts.has(ext) || ext === '.json' || ext === '.xml') return;
+  const stripped = blankTagBlocks(masked, ['script', 'style']);
+  const pRe = /<p(?=[\s/>])/gi;
+  let m;
+  while ((m = pRe.exec(stripped))) {
+    const end = findTagEnd(stripped, m.index + m[0].length);
+    if (end < 0) continue;
+    const raw = stripped.slice(m.index, end + 1);
+    pRe.lastIndex = end + 1;
+    const blocks = extractClassBlocks(raw);
+    const hasUppercaseClass = blocks.some((b) => b.tokens.some((tok) => /^(?:[a-z0-9-[\]()]+:)*uppercase$/.test(tok.value)));
+    const hasUppercaseStyle = /\btext-transform\s*:\s*uppercase\b|\btextTransform\s*:\s*['"]uppercase['"]/i.test(raw);
+    if (!hasUppercaseClass && !hasUppercaseStyle) continue;
+
+    const hasTinyLabelClass = blocks.some((b) => b.tokens.some((tok) =>
+      /^(?:[a-z0-9-[\]()]+:)*(?:text-xs|text-\[0\.[567]\d*rem\]|text-\[1[0-2]px\]|font-pixel)$/.test(tok.value)));
+    const closeIdx = stripped.toLowerCase().indexOf('</p>', end + 1);
+    const inner = closeIdx > end ? stripped.slice(end + 1, closeIdx) : '';
+    const plainInner = inner.replace(/<[^>]+>/g, ' ').replace(/\{[^{}]*\}/g, ' ').replace(/\s+/g, ' ').trim();
+    const hasSentence = /[.!?]\s+\S/.test(plainInner);
+
+    if (!hasTinyLabelClass || plainInner.length >= 90 || hasSentence) {
+      add('justified-or-allcaps-prose', 'P2', 2, lineOf(text, m.index), '<p> with uppercase prose styling',
+        'Use sentence-case body typography instead of setting entire paragraphs in uppercase, which hurts scanning and reading speed.');
+    }
+  }
+}
+
+function scanEmDashOveruse(masked, text, ext, add) {
+  if (cssExts.has(ext) || ['.json', '.xml', '.md', '.mdx'].includes(ext)) return;
+  const stripped = blankTagBlocks(masked, ['head', 'script', 'style', 'pre', 'code']);
+  const re = /\S[ \t]*(?:\u2014|&mdash;|&#8212;|&#x2014;)[ \t]*\S/gi;
+  const hits = [];
+  let m;
+  while ((m = re.exec(stripped))) {
+    hits.push(m.index);
+  }
+  if (hits.length < 4) return;
+  const visibleWords = stripped
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\{[^{}]*\}/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter((w) => /[A-Za-z0-9\p{L}]/u.test(w)).length;
+  const perThousand = visibleWords > 0 ? (hits.length / visibleWords) * 1000 : 1000;
+  if (hits.length >= 8 || perThousand >= 8) {
+    add('em-dash-overuse', 'P3', 1, lineOf(text, hits[0]), `${hits.length} inline em dashes (—) in rendered UI copy`,
+      'Use periods, colons, parentheses, or tighter phrasing instead of repeating em dashes (—) across UI copy.');
+  }
+}
+
+function scanFakeOsWindowChrome(masked, text, ext, add) {
+  if (ext === '.json' || ext === '.xml') return;
+  const redMatch = /#ff5f5[67]\b|#ed6a5e\b|rgb\(\s*255\s*,\s*95\s*,\s*8[67]\s*\)/i.exec(masked);
+  if (!redMatch) return;
+  const yellowMatch = /#f(?:f|e)(?:bd|bc)2e\b|#f4bf4f\b|rgb\(\s*25[45]\s*,\s*18[89]\s*,\s*46\s*\)/i.exec(masked);
+  if (!yellowMatch) return;
+  const greenMatch = /#2(?:7c93f|8c840)\b|#61c554\b|rgb\(\s*(?:39\s*,\s*201\s*,\s*63|40\s*,\s*200\s*,\s*64)\s*\)/i.exec(masked);
+  if (!greenMatch) return;
+  const firstIdx = Math.min(redMatch.index, yellowMatch.index, greenMatch.index);
+  add('fake-os-window-chrome', 'P2', 2, lineOf(text, firstIdx), `${redMatch[0]} / ${yellowMatch[0]} / ${greenMatch[0]}`,
+    'Remove decorative macOS traffic-light window dots leaked from mockups unless intentionally rendering an explicit code-window showcase (or waive with a scoped reason).');
+}
+
+const loremPlaceholderRe = /\blorem\s+ipsum\b|\bdolor\s+sit\s+amet\b|\bconsectetur\s+adipiscing\b|\bsed\s+do\s+eiusmod\s+tempor\b|\but\s+labore\s+et\s+dolore\b|\bquis\s+nostrud\s+exercitation\b/i;
+
+function scanPlaceholderLoremGibberish(maskedLines, ext, add) {
+  if (cssExts.has(ext) || ext === '.json' || ext === '.xml') return;
+  maskedLines.forEach((line, idx) => {
+    const m = loremPlaceholderRe.exec(line);
+    if (m) {
+      add('placeholder-lorem-gibberish', 'P1', 4, idx + 1, m[0],
+        'Replace Lorem ipsum / Latin placeholder copy with real domain copy or an explicit labeled placeholder state.');
+    }
+  });
+}
+
+const absSoupSkipExts = new Set(['.json', '.xml', '.typ', '.tex', '.gd', '.tscn', '.tres', '.uxml', '.uss']);
+const absSoupSkipFileRe = /(?:canvas|chart|graph|map|diagram|game|sprite|scene|hud|whiteboard|stage)/i;
+const absSoupPseudoOrSmallOverlayRe = /::?(?:before|after|backdrop|marker)\b|\b(?:tooltip|popover|dropdown|badge|thumb|knob|switch|indicator|cutout|notch|caret|sr-only|visually-hidden)\b/i;
+
+function isHardcodedCoordValue(rawValue, allowBareNumber = false) {
+  const val = cleanValue(String(rawValue || '')).replace(/^['"]|['"]$/g, '').trim();
+  if (!val || val === 'auto' || val === 'inherit' || val === 'initial' || val === 'unset') return false;
+  if (/^(?:var|calc|min|max|clamp)\s*\(/i.test(val)) return false;
+  const pxMatch = /^(-?\d+(?:\.\d+)?)(px|pt)$/i.exec(val);
+  if (pxMatch) return Math.abs(Number.parseFloat(pxMatch[1])) >= 20;
+  const pctMatch = /^(-?\d+(?:\.\d+)?)%$/.exec(val);
+  if (pctMatch) {
+    const pct = Math.abs(Number.parseFloat(pctMatch[1]));
+    return pct > 0 && pct !== 50 && pct !== 100;
+  }
+  if (allowBareNumber && /^-?\d+(?:\.\d+)?$/.test(val) && Math.abs(Number.parseFloat(val)) >= 20) return true;
+  return false;
+}
+
+function collectNativeAbsoluteLayoutHits(file, masked, text, ext, absHitLines) {
+  if (absSoupSkipExts.has(ext) || absSoupSkipFileRe.test(path.basename(file))) return;
+  let m;
+  if (ext === '.swift') {
+    const posRe = /\.position\s*\(\s*x\s*:\s*(-?\d+(?:\.\d+)?)\s*,\s*y\s*:\s*(-?\d+(?:\.\d+)?)\s*\)/g;
+    while ((m = posRe.exec(masked))) {
+      if (Math.abs(Number.parseFloat(m[1])) >= 20 || Math.abs(Number.parseFloat(m[2])) >= 20) absHitLines.add(lineOf(text, m.index));
+    }
+    const offRe = /\.offset\s*\(\s*(?:x\s*:\s*(-?\d+(?:\.\d+)?)(?:\s*,\s*y\s*:\s*(-?\d+(?:\.\d+)?))?|y\s*:\s*(-?\d+(?:\.\d+)?))\s*\)/g;
+    while ((m = offRe.exec(masked))) {
+      const vals = [m[1], m[2], m[3]].filter(Boolean).map((v) => Math.abs(Number.parseFloat(v)));
+      if (vals.some((v) => v >= 20)) absHitLines.add(lineOf(text, m.index));
+    }
+  } else if (ext === '.dart') {
+    const positionedRe = /\bPositioned\s*\([^)]{0,200}\b(?:left|top|right|bottom)\s*:\s*(-?\d+(?:\.\d+)?)/g;
+    while ((m = positionedRe.exec(masked))) {
+      if (Math.abs(Number.parseFloat(m[1])) >= 20) absHitLines.add(lineOf(text, m.index));
+    }
+  } else if (ext === '.xaml' || ext === '.axaml') {
+    const xamlCanvasRe = /\bCanvas\.(?:Left|Top)\s*=\s*"(-?\d+(?:\.\d+)?)"/g;
+    while ((m = xamlCanvasRe.exec(masked))) {
+      if (Math.abs(Number.parseFloat(m[1])) >= 20) absHitLines.add(lineOf(text, m.index));
+    }
+  } else if (ext === '.qml') {
+    const qmlXYRe = /\bx\s*:\s*(-?\d+(?:\.\d+)?)\s*[;\r\n]+\s*y\s*:\s*(-?\d+(?:\.\d+)?)\b/g;
+    while ((m = qmlXYRe.exec(masked))) {
+      if (Math.abs(Number.parseFloat(m[1])) >= 20 || Math.abs(Number.parseFloat(m[2])) >= 20) absHitLines.add(lineOf(text, m.index));
+    }
+  } else if (['.js', '.jsx', '.ts', '.tsx'].includes(ext)) {
+    const rnObjRe = /\{[^{}]{0,260}\bposition\s*:\s*['"]absolute['"][^{}]{0,260}\}/g;
+    while ((m = rnObjRe.exec(masked))) {
+      const coord = /\b(?:top|left|right|bottom)\s*:\s*(['"]?-?\d+(?:\.\d+)?(?:px|pt|%)?['"]?)/.exec(m[0]);
+      if (coord && isHardcodedCoordValue(coord[1], true)) {
+        absHitLines.add(lineOf(text, m.index));
+      }
+    }
+  }
+}
+
 function scanFile(file, root) {
   const text = fs.readFileSync(file, 'utf8');
   const ext = path.extname(file);
@@ -1125,12 +1834,44 @@ function scanFile(file, root) {
     findings.push({ rule, severity, weight, file: path.relative(root, file), line, match: match.trim().slice(0, 160), fix });
   };
 
+  if (ext === '.json') {
+    scanTauriSecurityConfig(file, text, ext, add);
+    return findings;
+  }
+
   // Pre-comment-mask anti-laziness check for unfinished TODO/FIXME/ellipsis stubs.
   scanTodoStubs(lines, ext, add);
+  scanAndroidGuards(masked, text, ext, add);
+  if (ext === '.xml') return findings;
+
+  scanSwiftUiFixedFont(masked, text, ext, add);
+  scanRnFontScaling(masked, text, ext, add);
+  scanElectronWebPreferences(masked, text, ext, add);
   scanImportantSprawl(file, text, add);
   scanImeEnterGuard(masked, text, ext, add);
   scanMv3RemoteCode(file, masked, text, ext, add);
   scanBfcacheUnload(masked, text, ext, add);
+  scanNestedCardBoxSoup(masked, text, ext, add);
+  scanSparkleCliche(masked, text, ext, add);
+  scanNotThisThatCopy(maskedLines, ext, add);
+  scanGlassBlurOverload(masked, text, ext, add);
+  scanBounceElasticCurves(masked, text, ext, add);
+  scanHeadingLevelSkip(masked, text, ext, add);
+  scanAllCapsParagraphs(masked, text, ext, add);
+  scanEmDashOveruse(masked, text, ext, add);
+  scanFakeOsWindowChrome(masked, text, ext, add);
+  scanPlaceholderLoremGibberish(maskedLines, ext, add);
+  scanStreamlitUnsafeHtml(masked, text, ext, add);
+  scanTuiAnsiWithoutNoColor(masked, text, ext, add);
+  scanQtFixedPixelFont(masked, text, ext, add);
+
+  const hasHyphensAuto = /\bhyphens\s*:\s*auto\b|\bhyphens-auto\b/i.test(masked);
+  const eyebrowHits = [];
+  const absHitLines = new Set();
+  const allowAbsSoupScan = !absSoupSkipExts.has(ext) && !absSoupSkipFileRe.test(path.basename(file));
+  if (allowAbsSoupScan) {
+    collectNativeAbsoluteLayoutHits(file, masked, text, ext, absHitLines);
+  }
 
   // Focus scan is heuristic; live keyboard testing remains authoritative.
   let cssMotionMatch = null;
@@ -1143,6 +1884,16 @@ function scanFile(file, root) {
     scanRules(maskedSegment, segment.offset, maskedSegment.text, (selectorText, decls, location, contexts) => {
       const lastFirst = [...decls].reverse();
       const declaration = (property) => lastFirst.find((decl) => property.test(decl.prop));
+      if (allowAbsSoupScan && !absSoupPseudoOrSmallOverlayRe.test(selectorText)) {
+        const posDecl = declaration(/^position$/);
+        if (posDecl && cleanValue(posDecl.value) === 'absolute') {
+          const hasHardCoord = ['top', 'left', 'right', 'bottom'].some((p) => {
+            const d = declaration(new RegExp(`^${p}$`));
+            return d && isHardcodedCoordValue(d.value, false);
+          });
+          if (hasHardCoord) absHitLines.add(lineOf(text, location.bodyIndex + posDecl.offset));
+        }
+      }
       if (!location.inDesktopMedia && selectorTargetsEditableField(selectorText)) {
         const fontSize = declaration(/^font-size$/);
         if (fontSize && isSub16pxFontSize(fontSize.value)) {
@@ -1169,6 +1920,48 @@ function scanFile(file, root) {
         add('rounded-accent-rail','P3',1,lineOf(text,location.bodyIndex + rail.offset),selectorText,
           'Check whether the thick edge communicates a status or is repeated decoration.');
       }
+      // CSS eyebrow-label-spam collector
+      const textTransform = declaration(/^text-transform$/);
+      const letterSpacing = declaration(/^letter-spacing$/);
+      if (textTransform && cleanValue(textTransform.value) === 'uppercase') {
+        const lsVal = letterSpacing ? cleanValue(letterSpacing.value) : '';
+        const lsNum = Number.parseFloat(lsVal);
+        const wideTracking = Number.isFinite(lsNum) && (
+          (/(?:em|rem)$/i.test(lsVal) && lsNum >= 0.08)
+          || (/px$/i.test(lsVal) && lsNum >= 1)
+        );
+        if (wideTracking && cssEyebrowSelectorRe.test(selectorText)) {
+          eyebrowHits.push(lineOf(text, location.bodyIndex + textTransform.offset));
+        }
+        const proseSelector = /(?:^|[\s>+~])(?:p|body|\.prose|\.body(?:-copy|-text)?|\.paragraph|\.description)\b/i.test(selectorText)
+          && !/(?:eyebrow|kicker|label|badge|tag|pill|meta|code|stamp|caption)/i.test(selectorText);
+        const fsDecl = declaration(/^font-size$/);
+        const tinyFs = fsDecl && /^(?:1[0-2](?:\.\d+)?px|0\.[567]\d*rem)$/.test(cleanValue(fsDecl.value));
+        if (proseSelector && !tinyFs) {
+          add('justified-or-allcaps-prose', 'P2', 2, lineOf(text, location.bodyIndex + textTransform.offset),
+            `${selectorText} { text-transform: uppercase }`,
+            'Use sentence-case typography for body prose instead of text-transform: uppercase on paragraphs.');
+        }
+      }
+      // CSS justified text without hyphens: auto
+      const textAlign = declaration(/^text-align$/);
+      if (!hasHyphensAuto && textAlign && cleanValue(textAlign.value) === 'justify') {
+        add('justified-or-allcaps-prose', 'P2', 2, lineOf(text, location.bodyIndex + textAlign.offset),
+          `${selectorText} { text-align: justify }`,
+          'Use left/start-aligned prose (or pair text-align: justify with hyphens: auto and lang) instead of unhyphenated justified text.');
+      }
+      // CSS hairline-border-plus-wide-shadow (skip floating overlays/windows/modals)
+      const borderDecl = declaration(/^border$/);
+      const borderWidthDecl = declaration(/^border-width$/);
+      const shadowDecl = declaration(/^box-shadow$/);
+      const has1pxBorder = (borderDecl && /\b1px\b/.test(cleanValue(borderDecl.value)) && visibleBorder(borderDecl.value))
+        || (borderWidthDecl && cleanValue(borderWidthDecl.value) === '1px');
+      if (has1pxBorder && shadowDecl && cssWideShadowRe.test(cleanValue(shadowDecl.value))
+          && !cssOverlaySelectorRe.test(selectorText)) {
+        add('hairline-border-plus-wide-shadow', 'P2', 2, lineOf(text, location.bodyIndex + shadowDecl.offset),
+          `${selectorText}: 1px border + wide box-shadow`,
+          'Choose one depth cue — either a crisp 1px border or a restrained elevation shadow — instead of stacking a 1px hairline border with a wide soft shadow.');
+      }
       const outline = analyzeOutline(decls);
       if (!outline.removal || visibleReplacement(decls, outline)) return;
       for (const context of contexts) {
@@ -1180,11 +1973,13 @@ function scanFile(file, root) {
 
   let twMotionMatch = null;
   if (!cssExts.has(ext)) {
+    const bounceTargets = new Set(['button', 'dialog', 'div', 'section', 'article', 'aside', 'a']);
     for (const block of extractClassBlocks(masked)) {
       const removal = block.tokens.find((tok) => twOutlineRemoveRe.test(tok.value));
       if (removal && !block.tokens.some((tok) => twFocusReplaceRe.test(tok.value))) {
         add('outline-removed', 'P0', 5, lineOf(text, removal.offset), removal.value, 'Restore a visible keyboard focus indicator.');
       }
+      const tagInfo = enclosingTagInfo(masked, block.offset);
       for (const tok of block.tokens) {
         if (twTransitionAllRe.test(tok.value)) {
           add('transition-all', 'P2', 2, lineOf(text, tok.offset), tok.value, 'Animate only intentional properties with semantic durations/easing.');
@@ -1192,6 +1987,45 @@ function scanFile(file, root) {
         if (!twMotionMatch && twAnimateUtilityRe.test(tok.value)) {
           twMotionMatch = { index: tok.offset, text: tok.value };
         }
+        if (!hasHyphensAuto && /^(?:[a-z0-9-[\]()]+:)*text-justify$/.test(tok.value)) {
+          add('justified-or-allcaps-prose', 'P2', 2, lineOf(text, tok.offset), tok.value,
+            'Use left/start-aligned text (or add hyphens-auto with a declared lang) instead of unhyphenated text-justify.');
+        }
+        if (/^(?:[a-z0-9-[\]()]+:)*animate-bounce$/.test(tok.value)) {
+          const isTarget = tagInfo && (bounceTargets.has(tagInfo.lower)
+            || /(?:Button|Dialog|Modal|Card|Drawer|Sheet|Popover)$/.test(tagInfo.name));
+          if (isTarget) {
+            add('bounce-elastic-easing', 'P2', 2, lineOf(text, tok.offset), `<${tagInfo.name}> ${tok.value}`,
+              'Use crisp ease-out deceleration (e.g., transition-transform duration-150 ease-out) instead of animate-bounce on buttons, cards, or dialogs.');
+          }
+        }
+        if (/^(?:[a-z0-9-[\]()]+:)*animate-ping$/.test(tok.value)) {
+          const ctxStart = Math.max(0, tok.offset - 220);
+          const ctxEnd = Math.min(text.length, tok.offset + 140);
+          const surrounding = `${tagInfo?.raw || ''}\n${text.slice(ctxStart, ctxEnd)}`;
+          const isExplicitLive = /\bdata-live\b|\baria-live\b|\brole\s*=\s*["']status["']|(?:\/\/|\/\*|<!--)[^\n*]*\b(?:live|recording|streaming|heartbeat|on[- ]air)\b/i.test(surrounding);
+          if (!isExplicitLive) {
+            add('decorative-pulsing-dot', 'P2', 2, lineOf(text, tok.offset), tok.value,
+              'Use a calm static status dot with clear text instead of decorative animate-ping pulsing dots (reserve animate-ping only for genuine live/recording indicators marked with data-live).');
+          }
+        }
+      }
+      // Tailwind eyebrow-label-spam collector
+      const hasUpper = block.tokens.some((tok) => /^(?:[a-z0-9-[\]()]+:)*uppercase$/.test(tok.value));
+      const hasWideTrack = block.tokens.some((tok) => /^(?:[a-z0-9-[\]()]+:)*tracking-(?:wide|wider|widest)$/.test(tok.value));
+      const hasTinySize = block.tokens.some((tok) => /^(?:[a-z0-9-[\]()]+:)*(?:text-xs|text-\[1[0-2]px\])$/.test(tok.value));
+      if (hasUpper && hasWideTrack && hasTinySize) {
+        eyebrowHits.push(lineOf(text, block.offset));
+      }
+      // Tailwind hairline-border-plus-wide-shadow
+      const hairlineTok = block.tokens.find((tok) => twHairlineBorderRe.test(tok.value));
+      const wideShadowTok = block.tokens.find((tok) => twWideShadowRe.test(tok.value));
+      const isOverlayTag = tagInfo && (tagInfo.lower === 'dialog'
+        || /\brole\s*=\s*["'](?:dialog|alertdialog|menu|listbox|tooltip)["']/i.test(tagInfo.raw));
+      if (hairlineTok && wideShadowTok && !isOverlayTag) {
+        add('hairline-border-plus-wide-shadow', 'P2', 2, lineOf(text, wideShadowTok.offset),
+          `${hairlineTok.value} ${wideShadowTok.value}`,
+          'Choose one depth cue — either a crisp 1px hairline border or a restrained elevation shadow — instead of stacking border with shadow-lg/xl/2xl.');
       }
       const clipTok = block.tokens.find((tok) => /^(?:[a-z0-9-[\]()]+:)*bg-clip-text$/i.test(tok.value));
       const transparentTok = block.tokens.find((tok) => /^(?:[a-z0-9-[\]()]+:)*text-transparent$/i.test(tok.value));
@@ -1200,12 +2034,32 @@ function scanFile(file, root) {
         add('gradient-text-treatment', 'P3', 1, lineOf(text, clipTok.offset), `${gradTok.value} ${clipTok.value} ${transparentTok.value}`,
           'Check that decorative gradient text fits the direction and remains legible.');
       }
+      if (allowAbsSoupScan) {
+        const absTok = block.tokens.find((tok) => /^(?:[a-z0-9-[\]()]+:)*absolute$/.test(tok.value));
+        const coordTok = block.tokens.find((tok) => {
+          const cm = /^(?:[a-z0-9-[\]()]+:)*-?(?:top|left|right|bottom)-\[(-?\d+(?:\.\d+)?)px\]$/.exec(tok.value);
+          return Boolean(cm && Math.abs(Number.parseFloat(cm[1])) >= 20);
+        });
+        if (absTok && coordTok) {
+          absHitLines.add(lineOf(text, absTok.offset));
+        }
+      }
     }
 
     const { htmlStyles, jsxStyles } = extractInlineStyleBlocks(masked);
-    const inspectInlineDecls = (decls, baseOffset, attrStart) => {
+    const inspectInlineDecls = (decls, baseOffset, attrStart, allowBareCoord = false) => {
       const lastFirst = [...decls].reverse();
       const declaration = (property) => lastFirst.find((decl) => property.test(decl.prop));
+      if (allowAbsSoupScan) {
+        const posDecl = declaration(/^position$/);
+        if (posDecl && cleanValue(posDecl.value).replace(/^['"]|['"]$/g, '') === 'absolute') {
+          const hasHardCoord = ['top', 'left', 'right', 'bottom'].some((p) => {
+            const d = declaration(new RegExp(`^${p}$`));
+            return d && isHardcodedCoordValue(d.value, allowBareCoord);
+          });
+          if (hasHardCoord) absHitLines.add(lineOf(text, baseOffset + posDecl.offset));
+        }
+      }
       const clip = declaration(/^(?:-webkit-)?background-clip$/);
       const background = declaration(/^background(?:-image)?$/);
       const color = declaration(/^(?:color|-webkit-text-fill-color)$/);
@@ -1219,6 +2073,18 @@ function scanFile(file, root) {
         add('transition-all', 'P2', 2, lineOf(text, baseOffset + trans.offset), `transition: ${trans.value}`,
           'Animate only intentional properties with semantic durations/easing.');
       }
+      const textAlign = declaration(/^text-align$/);
+      if (!hasHyphensAuto && textAlign && cleanValue(textAlign.value) === 'justify') {
+        add('justified-or-allcaps-prose', 'P2', 2, lineOf(text, baseOffset + textAlign.offset), `text-align: ${textAlign.value}`,
+          'Use left/start-aligned prose (or pair with hyphens: auto and lang) instead of unhyphenated justified text.');
+      }
+      const borderDecl = declaration(/^border$/);
+      const shadowDecl = declaration(/^box-shadow$/);
+      if (borderDecl && /\b1px\b/.test(cleanValue(borderDecl.value)) && visibleBorder(borderDecl.value)
+          && shadowDecl && cssWideShadowRe.test(cleanValue(shadowDecl.value))) {
+        add('hairline-border-plus-wide-shadow', 'P2', 2, lineOf(text, baseOffset + shadowDecl.offset), 'inline 1px border + wide box-shadow',
+          'Choose one depth cue — either a crisp 1px hairline border or a restrained elevation shadow — instead of combining both.');
+      }
       const outline = analyzeOutline(decls);
       if (outline.removal && !visibleReplacement(decls, outline) && !enclosingTagHasFocusClass(masked, attrStart)) {
         add('outline-removed', 'P0', 5, lineOf(text, baseOffset + outline.removal.offset),
@@ -1226,15 +2092,26 @@ function scanFile(file, root) {
       }
     };
     for (const styleBlock of htmlStyles) {
-      inspectInlineDecls(declarations(styleBlock.body), styleBlock.offset, styleBlock.attrStart);
+      inspectInlineDecls(declarations(styleBlock.body), styleBlock.offset, styleBlock.attrStart, false);
     }
     for (const styleBlock of jsxStyles) {
-      inspectInlineDecls(jsxStyleDecls(styleBlock.body), styleBlock.offset, styleBlock.attrStart);
+      inspectInlineDecls(jsxStyleDecls(styleBlock.body), styleBlock.offset, styleBlock.attrStart, true);
     }
 
     scanPlaceholderLabels(masked, add);
     scanEmptyHandlers(masked, text, add);
     scanInteractiveMarkupGuards(masked, text, add);
+  }
+
+  if (eyebrowHits.length >= 4) {
+    add('eyebrow-label-spam', 'P3', 1, Math.min(...eyebrowHits), `${eyebrowHits.length} tracked tiny uppercase eyebrow labels`,
+      'Use clear typographic scale, spacing, and hierarchy instead of repeating tracked tiny uppercase eyebrow labels across every section.');
+  }
+
+  if (absHitLines.size >= 4) {
+    const firstAbsLine = Math.min(...absHitLines);
+    add('absolute-layout-soup', 'P1', 4, firstAbsLine, `${absHitLines.size} hardcoded coordinate-positioned blocks in one file`,
+      'Replace hardcoded absolute/coordinate positioning with semantic layout primitives (CSS Grid/Flexbox, SwiftUI VStack/HStack/Grid, Flutter Column/Row/Flex, XAML Grid/StackPanel, or QML RowLayout/ColumnLayout); reserve absolute overlays for 1-3 intentional badges/popovers.');
   }
 
   const hasThrottledRepaint = ext === '.rs' && /\brequest_repaint_after\b/.test(masked);
@@ -1254,8 +2131,8 @@ function scanFile(file, root) {
     if (/\bdocument\.execCommand\s*\(/.test(maskedLine)) {
       add('lazy-diy-antipattern', 'P2', 2, n, line, 'Replace deprecated document.execCommand() with a maintained rich-text editor or explicit selection/clipboard API.');
     }
-    if (ext === '.py' && /\b(?:import\s+tkinter\b|from\s+tkinter\s+import\b)/.test(maskedLine)) {
-      add('lazy-diy-antipattern', 'P2', 2, n, line, 'Avoid defaulting to Tkinter for polished desktop UI; prefer PySide6/Qt, GTK4, or a modern native toolkit unless Tkinter is an explicit constraint.');
+    if (ext === '.py' && /\b(?:import\s+(?:tkinter|customtkinter)\b|from\s+(?:tkinter|customtkinter)\s+import\b)/.test(maskedLine)) {
+      add('lazy-diy-antipattern', 'P2', 2, n, line, 'Avoid defaulting to Tkinter/CustomTkinter for polished desktop UI; prefer PySide6/Qt, GTK4, or a modern native toolkit unless Tkinter is an explicit constraint.');
     }
     if (ext === '.kt' && /\bfontSize\s*=\s*\d+(?:\.\d+)?\.dp\b/.test(maskedLine)) {
       add('compose-dp-font-size', 'P1', 4, n, line, 'Use .sp instead of .dp for Compose fontSize so Android system font scaling applies.');
@@ -1297,14 +2174,14 @@ function scanFile(file, root) {
     const dartMotion = /\bAnimationController\s*\(/.exec(masked);
     if (dartMotion) motion = { index: dartMotion.index, text: dartMotion[0] };
   }
-  if (motion && !/prefers-reduced-motion|reduceMotion|accessibilityReduceMotion|motion-reduce:|useReducedMotion|disableAnimations|ANIMATOR_DURATION_SCALE/i.test(masked)) {
+  if (motion && !/prefers-reduced-motion|reduceMotion|accessibilityReduceMotion|motion-reduce:|useReducedMotion|disableAnimations|ANIMATOR_DURATION_SCALE|QT_NO_ANIMATION|SH_Widget_Animation_Duration|gtk-enable-animations|AnimationsEnabled|ClientAreaAnimation/i.test(masked)) {
     add('missing-reduced-motion','P1',4,lineOf(text,motion.index),motion.text,'Provide a reduced-motion path when animation or transitions exist.');
   }
   const colorLiterals = [
     ...masked.matchAll(/#[0-9a-fA-F]{3,8}\b|\bColor\(\s*0x[0-9a-fA-F]{6,8}\s*\)|\bColor32::from_rgb(?:a_(?:unmultiplied|premultiplied))?\s*\(|\bColor\.FromA?Rgb\s*\(/g),
   ];
   const tokenRefs = (
-    masked.match(/var\(|token|theme\.|Theme\.of\b|MaterialTheme\.colorScheme|Color\(\s*["']|Color\.accentColor\b|semantic/gi) || []
+    masked.match(/var\(|token|theme\.|Theme\.of\b|MaterialTheme\.colorScheme|Color\(\s*["']|Color\.accentColor\b|\{(?:Static|Dynamic|Theme)Resource\b|@define-color\b|\bPalette\.|\$(?:primary|surface|accent|background)\b|semantic/gi) || []
   ).length;
   if (colorLiterals.length >= 6 && colorLiterals.length > tokenRefs * 2) {
     add('hardcoded-color-literals', 'P2', 2, lineOf(text, colorLiterals[0].index), `${colorLiterals.length} hardcoded color literals`, 'Move recurring colors into semantic tokens and verify contrast roles.');
