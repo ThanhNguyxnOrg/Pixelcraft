@@ -777,6 +777,73 @@ font.setPointSize(11)
   fs.writeFileSync(qmlSlop, `Text { font.pixelSize: 16 }\n`);
   assert.deepEqual(runPath(qmlSlop).findings.map((f) => f.rule), ['qt-fixed-pixel-font']);
   console.log('ok 15 - cross-stack anti-boxiness/anti-slop and native floor guards (Compose, Flutter, SwiftUI, XAML, Streamlit, Ratatui, Godot, Qt, CLI/TUI) catch defects with clean negative controls');
+
+  // 16. Wave 5 Image-to-Code guards: absolute-layout-soup (Web CSS/Tailwind/SwiftUI/Flutter/XAML), fake-os-window-chrome, placeholder-lorem-gibberish
+  const i2cWebSlop = path.join(tmp, 'MockupDump.tsx');
+  fs.writeFileSync(i2cWebSlop, `export function MockupDump() {
+  return (
+    <main className="relative">
+      <header className="flex gap-1">
+        <span className="w-3 h-3 rounded-full bg-[#ff5f56]" />
+        <span className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
+        <span className="w-3 h-3 rounded-full bg-[#27c93f]" />
+      </header>
+      <div className="absolute top-[120px] left-[40px]">A</div>
+      <div className="absolute top-[220px] left-[40px]">B</div>
+      <div className="absolute top-[320px] left-[40px]">C</div>
+      <div className="absolute top-[420px] left-[40px]">D</div>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+    </main>
+  );
+}
+`);
+  const i2cWebRules = new Set(runPath(i2cWebSlop).findings.map((f) => f.rule));
+  for (const r of ['absolute-layout-soup', 'fake-os-window-chrome', 'placeholder-lorem-gibberish']) {
+    assert.ok(i2cWebRules.has(r), `Web Image-to-Code slop missing '${r}' in ${JSON.stringify([...i2cWebRules])}`);
+  }
+  assert.ok(!i2cWebRules.has('generic-copy'), 'Lorem ipsum alone should report placeholder-lorem-gibberish without double-counting generic-copy');
+
+  const i2cSwiftSlop = path.join(tmp, 'InvoiceDump.swift');
+  fs.writeFileSync(i2cSwiftSlop, `import SwiftUI
+struct InvoiceDump: View {
+  var body: some View {
+    ZStack {
+      Text("Total").position(x: 120, y: 80)
+      Text("$480").position(x: 120, y: 140)
+      Text("Due").offset(x: 40, y: 210)
+      Text("Paid").offset(y: 280)
+    }
+  }
+}
+`);
+  assert.deepEqual(runPath(i2cSwiftSlop).findings.map((f) => f.rule), ['absolute-layout-soup']);
+
+  const i2cFlutterSlop = path.join(tmp, 'DashboardDump.dart');
+  fs.writeFileSync(i2cFlutterSlop, `Widget build(BuildContext context) {
+  return Stack(children: [
+    Positioned(left: 24, top: 80, child: Text('One')),
+    Positioned(left: 24, top: 160, child: Text('Two')),
+    Positioned(left: 24, top: 240, child: Text('Three')),
+    Positioned(left: 24, top: 320, child: Text('Four')),
+  ]);
+}
+`);
+  assert.deepEqual(runPath(i2cFlutterSlop).findings.map((f) => f.rule), ['absolute-layout-soup']);
+
+  const i2cClean = path.join(tmp, 'CleanCard.tsx');
+  fs.writeFileSync(i2cClean, `// Lorem ipsum in a comment must be ignored; small badge overlay <=3 must pass
+export function CleanCard() {
+  return (
+    <article className="relative grid gap-4">
+      <span className="absolute top-2 right-2 bg-[#ff5f56]">1</span>
+      <span className="absolute top-[24px] right-[24px]">Live</span>
+      <p>Quarterly invoice reconciled against bank ledger.</p>
+    </article>
+  );
+}
+`);
+  assert.deepEqual(runPath(i2cClean).findings, [], `clean UI with 2 overlays, single hex, and commented lorem should pass: ${JSON.stringify(runPath(i2cClean).findings)}`);
+  console.log('ok 16 - Wave 5 Image-to-Code guards (absolute-layout-soup across Web/SwiftUI/Flutter, fake-os-window-chrome, placeholder-lorem-gibberish) pass with clean negative controls');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

@@ -27,7 +27,7 @@ const brandRules = new Set([
   'uniform-shadow', 'centered-hero-two-ctas', 'gradient-text-treatment', 'rounded-accent-rail',
   'nested-card-box-soup', 'sparkle-ai-cliche', 'eyebrow-label-spam', 'glass-blur-overload',
   'hairline-border-plus-wide-shadow', 'bounce-elastic-easing', 'decorative-pulsing-dot',
-  'justified-or-allcaps-prose', 'em-dash-overuse',
+  'justified-or-allcaps-prose', 'em-dash-overuse', 'fake-os-window-chrome',
 ]);
 
 function help() {
@@ -864,7 +864,6 @@ function scanPlaceholderLabels(text, add) {
 }
 
 function hasGenericCopy(line) {
-  if (/lorem ipsum/i.test(line)) return true;
   const re = /(?<![a-zA-Z0-9_$.-])(?:get started|seamless|unlock|revolutionize|elevate|supercharge|cutting-edge|next-gen|effortless|empower|streamline|all-in-one|reimagine|unleash|ai-powered|game-changing|built for modern teams|delve)(?![a-zA-Z0-9_-])/gi;
   let m;
   while ((m = re.exec(line))) {
@@ -1736,6 +1735,90 @@ function scanEmDashOveruse(masked, text, ext, add) {
   }
 }
 
+function scanFakeOsWindowChrome(masked, text, ext, add) {
+  if (ext === '.json' || ext === '.xml') return;
+  const redMatch = /#ff5f5[67]\b|#ed6a5e\b|rgb\(\s*255\s*,\s*95\s*,\s*8[67]\s*\)/i.exec(masked);
+  if (!redMatch) return;
+  const yellowMatch = /#f(?:f|e)(?:bd|bc)2e\b|#f4bf4f\b|rgb\(\s*25[45]\s*,\s*18[89]\s*,\s*46\s*\)/i.exec(masked);
+  if (!yellowMatch) return;
+  const greenMatch = /#2(?:7c93f|8c840)\b|#61c554\b|rgb\(\s*(?:39\s*,\s*201\s*,\s*63|40\s*,\s*200\s*,\s*64)\s*\)/i.exec(masked);
+  if (!greenMatch) return;
+  const firstIdx = Math.min(redMatch.index, yellowMatch.index, greenMatch.index);
+  add('fake-os-window-chrome', 'P2', 2, lineOf(text, firstIdx), `${redMatch[0]} / ${yellowMatch[0]} / ${greenMatch[0]}`,
+    'Remove decorative macOS traffic-light window dots leaked from mockups unless intentionally rendering an explicit code-window showcase (or waive with a scoped reason).');
+}
+
+const loremPlaceholderRe = /\blorem\s+ipsum\b|\bdolor\s+sit\s+amet\b|\bconsectetur\s+adipiscing\b|\bsed\s+do\s+eiusmod\s+tempor\b|\but\s+labore\s+et\s+dolore\b|\bquis\s+nostrud\s+exercitation\b/i;
+
+function scanPlaceholderLoremGibberish(maskedLines, ext, add) {
+  if (cssExts.has(ext) || ext === '.json' || ext === '.xml') return;
+  maskedLines.forEach((line, idx) => {
+    const m = loremPlaceholderRe.exec(line);
+    if (m) {
+      add('placeholder-lorem-gibberish', 'P1', 4, idx + 1, m[0],
+        'Replace Lorem ipsum / Latin placeholder copy with real domain copy or an explicit labeled placeholder state.');
+    }
+  });
+}
+
+const absSoupSkipExts = new Set(['.json', '.xml', '.typ', '.tex', '.gd', '.tscn', '.tres', '.uxml', '.uss']);
+const absSoupSkipFileRe = /(?:canvas|chart|graph|map|diagram|game|sprite|scene|hud|whiteboard|stage)/i;
+const absSoupPseudoOrSmallOverlayRe = /::?(?:before|after|backdrop|marker)\b|\b(?:tooltip|popover|dropdown|badge|thumb|knob|switch|indicator|cutout|notch|caret|sr-only|visually-hidden)\b/i;
+
+function isHardcodedCoordValue(rawValue, allowBareNumber = false) {
+  const val = cleanValue(String(rawValue || '')).replace(/^['"]|['"]$/g, '').trim();
+  if (!val || val === 'auto' || val === 'inherit' || val === 'initial' || val === 'unset') return false;
+  if (/^(?:var|calc|min|max|clamp)\s*\(/i.test(val)) return false;
+  const pxMatch = /^(-?\d+(?:\.\d+)?)(px|pt)$/i.exec(val);
+  if (pxMatch) return Math.abs(Number.parseFloat(pxMatch[1])) >= 20;
+  const pctMatch = /^(-?\d+(?:\.\d+)?)%$/.exec(val);
+  if (pctMatch) {
+    const pct = Math.abs(Number.parseFloat(pctMatch[1]));
+    return pct > 0 && pct !== 50 && pct !== 100;
+  }
+  if (allowBareNumber && /^-?\d+(?:\.\d+)?$/.test(val) && Math.abs(Number.parseFloat(val)) >= 20) return true;
+  return false;
+}
+
+function collectNativeAbsoluteLayoutHits(file, masked, text, ext, absHitLines) {
+  if (absSoupSkipExts.has(ext) || absSoupSkipFileRe.test(path.basename(file))) return;
+  let m;
+  if (ext === '.swift') {
+    const posRe = /\.position\s*\(\s*x\s*:\s*(-?\d+(?:\.\d+)?)\s*,\s*y\s*:\s*(-?\d+(?:\.\d+)?)\s*\)/g;
+    while ((m = posRe.exec(masked))) {
+      if (Math.abs(Number.parseFloat(m[1])) >= 20 || Math.abs(Number.parseFloat(m[2])) >= 20) absHitLines.add(lineOf(text, m.index));
+    }
+    const offRe = /\.offset\s*\(\s*(?:x\s*:\s*(-?\d+(?:\.\d+)?)(?:\s*,\s*y\s*:\s*(-?\d+(?:\.\d+)?))?|y\s*:\s*(-?\d+(?:\.\d+)?))\s*\)/g;
+    while ((m = offRe.exec(masked))) {
+      const vals = [m[1], m[2], m[3]].filter(Boolean).map((v) => Math.abs(Number.parseFloat(v)));
+      if (vals.some((v) => v >= 20)) absHitLines.add(lineOf(text, m.index));
+    }
+  } else if (ext === '.dart') {
+    const positionedRe = /\bPositioned\s*\([^)]{0,200}\b(?:left|top|right|bottom)\s*:\s*(-?\d+(?:\.\d+)?)/g;
+    while ((m = positionedRe.exec(masked))) {
+      if (Math.abs(Number.parseFloat(m[1])) >= 20) absHitLines.add(lineOf(text, m.index));
+    }
+  } else if (ext === '.xaml' || ext === '.axaml') {
+    const xamlCanvasRe = /\bCanvas\.(?:Left|Top)\s*=\s*"(-?\d+(?:\.\d+)?)"/g;
+    while ((m = xamlCanvasRe.exec(masked))) {
+      if (Math.abs(Number.parseFloat(m[1])) >= 20) absHitLines.add(lineOf(text, m.index));
+    }
+  } else if (ext === '.qml') {
+    const qmlXYRe = /\bx\s*:\s*(-?\d+(?:\.\d+)?)\s*[;\r\n]+\s*y\s*:\s*(-?\d+(?:\.\d+)?)\b/g;
+    while ((m = qmlXYRe.exec(masked))) {
+      if (Math.abs(Number.parseFloat(m[1])) >= 20 || Math.abs(Number.parseFloat(m[2])) >= 20) absHitLines.add(lineOf(text, m.index));
+    }
+  } else if (['.js', '.jsx', '.ts', '.tsx'].includes(ext)) {
+    const rnObjRe = /\{[^{}]{0,260}\bposition\s*:\s*['"]absolute['"][^{}]{0,260}\}/g;
+    while ((m = rnObjRe.exec(masked))) {
+      const coord = /\b(?:top|left|right|bottom)\s*:\s*(['"]?-?\d+(?:\.\d+)?(?:px|pt|%)?['"]?)/.exec(m[0]);
+      if (coord && isHardcodedCoordValue(coord[1], true)) {
+        absHitLines.add(lineOf(text, m.index));
+      }
+    }
+  }
+}
+
 function scanFile(file, root) {
   const text = fs.readFileSync(file, 'utf8');
   const ext = path.extname(file);
@@ -1776,12 +1859,19 @@ function scanFile(file, root) {
   scanHeadingLevelSkip(masked, text, ext, add);
   scanAllCapsParagraphs(masked, text, ext, add);
   scanEmDashOveruse(masked, text, ext, add);
+  scanFakeOsWindowChrome(masked, text, ext, add);
+  scanPlaceholderLoremGibberish(maskedLines, ext, add);
   scanStreamlitUnsafeHtml(masked, text, ext, add);
   scanTuiAnsiWithoutNoColor(masked, text, ext, add);
   scanQtFixedPixelFont(masked, text, ext, add);
 
   const hasHyphensAuto = /\bhyphens\s*:\s*auto\b|\bhyphens-auto\b/i.test(masked);
   const eyebrowHits = [];
+  const absHitLines = new Set();
+  const allowAbsSoupScan = !absSoupSkipExts.has(ext) && !absSoupSkipFileRe.test(path.basename(file));
+  if (allowAbsSoupScan) {
+    collectNativeAbsoluteLayoutHits(file, masked, text, ext, absHitLines);
+  }
 
   // Focus scan is heuristic; live keyboard testing remains authoritative.
   let cssMotionMatch = null;
@@ -1794,6 +1884,16 @@ function scanFile(file, root) {
     scanRules(maskedSegment, segment.offset, maskedSegment.text, (selectorText, decls, location, contexts) => {
       const lastFirst = [...decls].reverse();
       const declaration = (property) => lastFirst.find((decl) => property.test(decl.prop));
+      if (allowAbsSoupScan && !absSoupPseudoOrSmallOverlayRe.test(selectorText)) {
+        const posDecl = declaration(/^position$/);
+        if (posDecl && cleanValue(posDecl.value) === 'absolute') {
+          const hasHardCoord = ['top', 'left', 'right', 'bottom'].some((p) => {
+            const d = declaration(new RegExp(`^${p}$`));
+            return d && isHardcodedCoordValue(d.value, false);
+          });
+          if (hasHardCoord) absHitLines.add(lineOf(text, location.bodyIndex + posDecl.offset));
+        }
+      }
       if (!location.inDesktopMedia && selectorTargetsEditableField(selectorText)) {
         const fontSize = declaration(/^font-size$/);
         if (fontSize && isSub16pxFontSize(fontSize.value)) {
@@ -1934,12 +2034,32 @@ function scanFile(file, root) {
         add('gradient-text-treatment', 'P3', 1, lineOf(text, clipTok.offset), `${gradTok.value} ${clipTok.value} ${transparentTok.value}`,
           'Check that decorative gradient text fits the direction and remains legible.');
       }
+      if (allowAbsSoupScan) {
+        const absTok = block.tokens.find((tok) => /^(?:[a-z0-9-[\]()]+:)*absolute$/.test(tok.value));
+        const coordTok = block.tokens.find((tok) => {
+          const cm = /^(?:[a-z0-9-[\]()]+:)*-?(?:top|left|right|bottom)-\[(-?\d+(?:\.\d+)?)px\]$/.exec(tok.value);
+          return Boolean(cm && Math.abs(Number.parseFloat(cm[1])) >= 20);
+        });
+        if (absTok && coordTok) {
+          absHitLines.add(lineOf(text, absTok.offset));
+        }
+      }
     }
 
     const { htmlStyles, jsxStyles } = extractInlineStyleBlocks(masked);
-    const inspectInlineDecls = (decls, baseOffset, attrStart) => {
+    const inspectInlineDecls = (decls, baseOffset, attrStart, allowBareCoord = false) => {
       const lastFirst = [...decls].reverse();
       const declaration = (property) => lastFirst.find((decl) => property.test(decl.prop));
+      if (allowAbsSoupScan) {
+        const posDecl = declaration(/^position$/);
+        if (posDecl && cleanValue(posDecl.value).replace(/^['"]|['"]$/g, '') === 'absolute') {
+          const hasHardCoord = ['top', 'left', 'right', 'bottom'].some((p) => {
+            const d = declaration(new RegExp(`^${p}$`));
+            return d && isHardcodedCoordValue(d.value, allowBareCoord);
+          });
+          if (hasHardCoord) absHitLines.add(lineOf(text, baseOffset + posDecl.offset));
+        }
+      }
       const clip = declaration(/^(?:-webkit-)?background-clip$/);
       const background = declaration(/^background(?:-image)?$/);
       const color = declaration(/^(?:color|-webkit-text-fill-color)$/);
@@ -1972,10 +2092,10 @@ function scanFile(file, root) {
       }
     };
     for (const styleBlock of htmlStyles) {
-      inspectInlineDecls(declarations(styleBlock.body), styleBlock.offset, styleBlock.attrStart);
+      inspectInlineDecls(declarations(styleBlock.body), styleBlock.offset, styleBlock.attrStart, false);
     }
     for (const styleBlock of jsxStyles) {
-      inspectInlineDecls(jsxStyleDecls(styleBlock.body), styleBlock.offset, styleBlock.attrStart);
+      inspectInlineDecls(jsxStyleDecls(styleBlock.body), styleBlock.offset, styleBlock.attrStart, true);
     }
 
     scanPlaceholderLabels(masked, add);
@@ -1986,6 +2106,12 @@ function scanFile(file, root) {
   if (eyebrowHits.length >= 4) {
     add('eyebrow-label-spam', 'P3', 1, Math.min(...eyebrowHits), `${eyebrowHits.length} tracked tiny uppercase eyebrow labels`,
       'Use clear typographic scale, spacing, and hierarchy instead of repeating tracked tiny uppercase eyebrow labels across every section.');
+  }
+
+  if (absHitLines.size >= 4) {
+    const firstAbsLine = Math.min(...absHitLines);
+    add('absolute-layout-soup', 'P1', 4, firstAbsLine, `${absHitLines.size} hardcoded coordinate-positioned blocks in one file`,
+      'Replace hardcoded absolute/coordinate positioning with semantic layout primitives (CSS Grid/Flexbox, SwiftUI VStack/HStack/Grid, Flutter Column/Row/Flex, XAML Grid/StackPanel, or QML RowLayout/ColumnLayout); reserve absolute overlays for 1-3 intentional badges/popovers.');
   }
 
   const hasThrottledRepaint = ext === '.rs' && /\brequest_repaint_after\b/.test(masked);

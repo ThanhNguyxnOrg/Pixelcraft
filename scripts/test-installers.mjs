@@ -158,7 +158,27 @@ try {
     fs.writeFileSync(samplePdf, Buffer.from('%PDF-1.7\n1 0 obj << /Type /Page /StructTreeRoot 2 0 R /MarkInfo << /Marked true >> /ViewerPreferences << /DisplayDocTitle true >> /Lang (en) /Title (Test) /FontFile2 3 0 R >> endobj\n%%EOF\n', 'latin1'));
     const checkPdf = run(process.execPath, [cli, 'check', samplePdf, '--json'], nodeProject);
     assert.equal(JSON.parse(checkPdf).pass, true);
-    console.log('ok - CLI doctor, remove, init-router, and check subcommands work cleanly');
+
+    // Test --preset mockup-to-code (dry-run, real install with extra platform skill, and unknown preset rejection)
+    const presetDry = run(process.execPath, [cli, 'add', '--preset', 'mockup-to-code', '--agent', 'claude', '--dry-run'], nodeProject);
+    for (const s of ['pixelcraft', 'pixelcraft-plan', 'pixelcraft-direction', 'pixelcraft-handoff', 'pixelcraft-tokens', 'pixelcraft-visual-qa', 'pixelcraft-review']) {
+      assert.match(presetDry, new RegExp(`dry-run:.*${s}`), `preset dry-run missing ${s}`);
+    }
+    const presetProj = fs.mkdtempSync(path.join(os.tmpdir(), 'pixelcraft-preset-project-'));
+    try {
+      run(process.execPath, [cli, 'add', '--preset', 'mockup-to-code', 'pixelcraft-mobile', '--agent', 'cursor'], presetProj);
+      for (const s of ['pixelcraft', 'pixelcraft-plan', 'pixelcraft-direction', 'pixelcraft-handoff', 'pixelcraft-tokens', 'pixelcraft-visual-qa', 'pixelcraft-review', 'pixelcraft-mobile']) {
+        assert.equal(fs.existsSync(path.join(presetProj, '.cursor/skills', s, 'SKILL.md')), true, `missing preset skill ${s}`);
+      }
+      assert.equal(fs.existsSync(path.join(presetProj, '.cursor/skills/pixelcraft-handoff/references/image-to-code.md')), true);
+      assert.equal(fs.existsSync(path.join(presetProj, '.cursor/skills/pixelcraft-direction/references/mockup-first-generation.md')), true);
+      const badPreset = spawnSync(process.execPath, [cli, 'add', '--preset', 'nonexistent', '--agent', 'claude'], { cwd: presetProj, encoding: 'utf8' });
+      assert.notEqual(badPreset.status, 0);
+      assert.match(badPreset.stderr, /unknown preset 'nonexistent'/);
+    } finally {
+      fs.rmSync(presetProj, { recursive: true, force: true });
+    }
+    console.log('ok - CLI --preset, doctor, remove, init-router, and check subcommands work cleanly');
   } finally {
     fs.rmSync(nodeProject, { recursive: true, force: true });
   }

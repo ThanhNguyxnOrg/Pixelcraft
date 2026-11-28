@@ -22,6 +22,28 @@ const agentAliases = {
   goose: 'agents',
 };
 
+const skillPresets = {
+  'mockup-to-code': [
+    'pixelcraft',
+    'pixelcraft-plan',
+    'pixelcraft-direction',
+    'pixelcraft-handoff',
+    'pixelcraft-tokens',
+    'pixelcraft-visual-qa',
+    'pixelcraft-review',
+  ],
+  core: [
+    'pixelcraft',
+    'pixelcraft-plan',
+    'pixelcraft-direction',
+    'pixelcraft-craft',
+    'pixelcraft-ux',
+    'pixelcraft-accessibility',
+    'pixelcraft-review',
+    'pixelcraft-visual-qa',
+  ],
+};
+
 function skillNames() {
   return fs.readdirSync(skillsRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(skillsRoot, entry.name, 'SKILL.md')))
@@ -100,8 +122,9 @@ Install from npm: npm i -g @thanhnguyxn/pixelcraft
 Run with no arguments to start the interactive install wizard.
 
 Commands:
-  add <skill...|all> --agent <name|all> [--global] [--dry-run] [--force] [--docs-mcp]
+  add [skill...|all] [--preset <name>] --agent <name|all> [--global] [--dry-run] [--force] [--docs-mcp]
       Copy self-contained skill folders into one or more agent skills directories.
+      Combine --preset (${Object.keys(skillPresets).join(', ')}) with optional extra platform skills.
       Repeat --agent or use comma-separated names for multiple targets.
   remove <skill...|all> --agent <name|all> [--global] [--dry-run]
       Safely remove installed Pixelcraft skill folders (refuses symlinks and non-Pixelcraft folders).
@@ -114,7 +137,7 @@ Commands:
       Native hooks: claude (.claude/settings.json), cursor (.cursor/hooks.json), gemini (.gemini/settings.json), copilot (.github/hooks/pixelcraft.json), codex (.codex/hooks.json), droid (.factory/hooks.json), kiro (.kiro/hooks/pixelcraft-verify.json), windsurf (.windsurf/hooks.json), cline (.clinerules/hooks/TaskComplete).
       Universal fallback: git (.git/hooks/pre-commit; also applied for opencode, roo, devin, antigravity, agents). Omit --agent to auto-detect workspace host folders.
   verify [options] [target]
-      Run the unified Pixelcraft verification loop across all tech stacks (Anti-Design-Theater conformance, slop-scan --fail-on p2, platform check-*, check-acceptance, finish-gate, and monotonic regression ledger). Run 'pixelcraft verify --help' for full options.
+      Run the unified Pixelcraft verification loop across all tech stacks (Anti-Design-Theater conformance, .pixelcraft/visual-state.json bindings, slop-scan --fail-on p2, platform check-*, check-acceptance, finish-gate, and monotonic regression ledger). Run 'pixelcraft verify --help' for full options.
   check <target> [--json] [--fail-on <p0|p1|p2|any>]
       Run bundled verification scripts against <target> (slop-scan for UI source, check-contrast for DTCG token JSON, check-pdf for PDFs, with check-email hint for email markup).
   list
@@ -124,9 +147,11 @@ Commands:
 
 Agents: ${validAgents.join(', ')} (plus git for init-hook).
 Aliases: ${Object.keys(agentAliases).join(', ')}.
+Presets: ${Object.keys(skillPresets).join(', ')}.
 
 Options:
   --agent NAME        Target host(s). Required for non-interactive add and remove; optional for init-hook (auto-detects workspace hosts or uses git).
+  --preset NAME       Install a curated bundle for add (${Object.keys(skillPresets).join(', ')}); may be combined with extra skill names.
   --global            Use the user-level skills directory instead of the current project.
   --dry-run           Print planned changes without modifying files.
   --docs-mcp          Print optional Context7 setup guidance without configuring any host.
@@ -158,7 +183,7 @@ They change quickly; verify current host documentation before depending on them 
 
 function parse(args) {
   const positional = [];
-  const options = { global: false, dryRun: false, force: false, json: false, agents: [], dir: '', write: '', failOn: '' };
+  const options = { global: false, dryRun: false, force: false, json: false, agents: [], presets: [], dir: '', write: '', failOn: '' };
   for (let index = 0; index < args.length; index += 1) {
     const arg = args[index];
     if (arg === '--global') options.global = true;
@@ -171,6 +196,11 @@ function parse(args) {
       if (!args[index]) throw new Error('--agent requires a value');
       options.agents.push(args[index]);
     } else if (arg.startsWith('--agent=')) options.agents.push(arg.slice('--agent='.length));
+    else if (arg === '--preset') {
+      index += 1;
+      if (!args[index]) throw new Error('--preset requires a value');
+      options.presets.push(args[index]);
+    } else if (arg.startsWith('--preset=')) options.presets.push(arg.slice('--preset='.length));
     else if (arg === '--dir') {
       index += 1;
       if (!args[index]) throw new Error('--dir requires a value');
@@ -250,8 +280,23 @@ function copySkill(name, destinationRoot, dryRun, { force = false, auto = false,
   console.log(`installed: ${name} -> ${destination}`);
 }
 
+function expandPresets(presetInputs) {
+  const names = (Array.isArray(presetInputs) ? presetInputs : [])
+    .flatMap((value) => String(value).split(/[\s,]+/))
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+  const expanded = [];
+  for (const name of names) {
+    if (!Object.hasOwn(skillPresets, name)) {
+      throw new Error(`unknown preset '${name}'; available: ${Object.keys(skillPresets).join(', ')}`);
+    }
+    expanded.push(...skillPresets[name]);
+  }
+  return expanded;
+}
+
 function selectSkills(positional, available) {
-  const requested = positional.includes('all') ? available : positional;
+  const requested = positional.includes('all') ? available : [...new Set(positional)];
   const unknown = requested.filter((name) => !available.includes(name));
   if (unknown.length) throw new Error(`unknown skill(s): ${unknown.join(', ')}; available: ${available.join(', ')}`);
 
@@ -353,9 +398,11 @@ function skillsDirForTarget(target) {
 }
 
 function runAdd({ positional, options }) {
-  if (positional.length === 0) throw new Error('add requires at least one skill name or all');
+  const presetSkills = expandPresets(options.presets || []);
+  const combined = [...presetSkills, ...positional];
+  if (combined.length === 0) throw new Error('add requires at least one skill name, --preset <name>, or all');
   const available = skillNames();
-  const selected = selectSkills(positional, available);
+  const selected = selectSkills(combined, available);
   const targets = targetsFor(options.agents, options.global);
   for (const target of targets) {
     if (target.type === 'skills') {

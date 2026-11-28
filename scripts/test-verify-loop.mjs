@@ -470,6 +470,53 @@ Text("Ledger", fontSize = 16.sp, color = accent)
   assert.match(fallbackRes.stdout, /init-router/);
   console.log('ok 6 - pixelcraft init-hook configures all 9 native agent hooks + universal git pre-commit, supports auto-detect and router-fallback hosts, preserves existing files, and is idempotent');
 
+  // 7. Image-to-Code .pixelcraft/visual-state.json & --visual-state conformance
+  const vsDir = path.join(tmp, 'visual-state-proj');
+  fs.mkdirSync(path.join(vsDir, '.pixelcraft'), { recursive: true });
+  fs.mkdirSync(path.join(vsDir, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(vsDir, 'src/InvoiceView.swift'), 'import SwiftUI\nstruct InvoiceView: View { var body: some View { Text("Ledger").font(.body) } }\n');
+
+  // 7a. Missing bound file -> BLOCKED_FIX_AND_RERUN
+  fs.writeFileSync(path.join(vsDir, '.pixelcraft/visual-state.json'), JSON.stringify({
+    schemaVersion: 1,
+    source: { type: 'approved-mockup', path: '.pixelcraft/mockups/invoice.png', viewport: '390x844' },
+    H_hierarchy: [{ id: 'invoice-header', type: 'header' }, { id: 'line-items', type: 'list' }],
+    I_interactions: [{ trigger: 'pay-cta', action: 'present-sheet', target: 'PaymentSheet' }],
+    sourceBindings: {
+      'invoice-header': 'src/InvoiceView.swift#InvoiceView',
+      'line-items': 'src/MissingLineItems.swift#LineItemsList',
+    },
+  }, null, 2));
+  const vsMissingRes = runNode(verifyLoop, ['--target', 'src', '--json'], { cwd: vsDir });
+  assert.equal(vsMissingRes.status, 1, 'missing sourceBindings file must block verify-loop');
+  const vsMissing = JSON.parse(vsMissingRes.stdout);
+  assert.equal(vsMissing.verdict, 'BLOCKED_FIX_AND_RERUN');
+  assert.equal(vsMissing.visualStateConformance.status, 'fail');
+  assert.ok(vsMissing.visualStateConformance.issues.some((i) => i.rule === 'visual-state-binding-missing'));
+
+  // 7b. Path traversal escape -> BLOCKED_FIX_AND_RERUN
+  const escapeFile = path.join(vsDir, 'escape-vs.json');
+  fs.writeFileSync(escapeFile, JSON.stringify({
+    schemaVersion: 1,
+    source: 'mockup.png',
+    H_hierarchy: [{ id: 'root', type: 'page' }],
+    I_interactions: [],
+    sourceBindings: { root: '../outside.swift' },
+  }));
+  const vsEscapeRes = runNode(verifyLoop, ['--target', 'src', '--visual-state', 'escape-vs.json', '--json'], { cwd: vsDir });
+  assert.equal(vsEscapeRes.status, 1);
+  assert.ok(JSON.parse(vsEscapeRes.stdout).visualStateConformance.issues.some((i) => i.rule === 'visual-state-binding-outside-workspace'));
+
+  // 7c. Create missing file -> auto-detected .pixelcraft/visual-state.json PASSES cleanly
+  fs.writeFileSync(path.join(vsDir, 'src/MissingLineItems.swift'), 'import SwiftUI\nstruct LineItemsList: View { var body: some View { Text("Items").font(.body) } }\n');
+  const vsPassRes = runNode(verifyLoop, ['--target', 'src', '--json'], { cwd: vsDir });
+  assert.equal(vsPassRes.status, 0, `valid visual-state.json should pass: ${vsPassRes.stdout}`);
+  const vsPass = JSON.parse(vsPassRes.stdout);
+  assert.equal(vsPass.verdict, 'PASS');
+  assert.equal(vsPass.visualStateConformance.status, 'pass');
+  assert.equal(vsPass.visualStateConformance.bindingsChecked, 2);
+  console.log('ok 7 - verify-loop.mjs validates .pixelcraft/visual-state.json schema, sourceBindings existence, and workspace boundary');
+
   console.log('verify-loop and multi-agent stop-hook tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

@@ -62,6 +62,7 @@ Options:
   --platform NAME          Surface platform (web, mobile, desktop, tui, email, document, data-apps, game-ui, extensions, chat-ui, constrained, spatial, media, brandkit)
   --direction FILE         Path to direction file (auto-uses .pixelcraft/direction.md if present)
   --tokens FILE            Path to DTCG tokens JSON (auto-uses .pixelcraft/tokens.json if present)
+  --visual-state FILE      Path to Image-to-Code visual state JSON (auto-uses .pixelcraft/visual-state.json if present)
   --acceptance FILE        Path to acceptance JSON (auto-uses .pixelcraft/acceptance.json if present)
   --evidence FILE          Path to finish-gate evidence JSON (auto-uses .pixelcraft/evidence.json if present)
   --history FILE           Monotonic history ledger path (default: .pixelcraft/.verify-history.json when .pixelcraft/ exists)
@@ -99,6 +100,7 @@ function parseCli(argv) {
     platform: '',
     direction: '',
     tokens: '',
+    visualState: '',
     acceptance: '',
     evidence: '',
     history: '',
@@ -132,6 +134,8 @@ function parseCli(argv) {
     else if (arg.startsWith('--direction=')) opts.direction = arg.slice('--direction='.length);
     else if (arg === '--tokens') opts.tokens = nextVal('--tokens');
     else if (arg.startsWith('--tokens=')) opts.tokens = arg.slice('--tokens='.length);
+    else if (arg === '--visual-state') opts.visualState = nextVal('--visual-state');
+    else if (arg.startsWith('--visual-state=')) opts.visualState = arg.slice('--visual-state='.length);
     else if (arg === '--acceptance') opts.acceptance = nextVal('--acceptance');
     else if (arg.startsWith('--acceptance=')) opts.acceptance = arg.slice('--acceptance='.length);
     else if (arg === '--evidence') opts.evidence = nextVal('--evidence');
@@ -513,6 +517,146 @@ function checkDirectionConformance(directionFile, tokensFile, targetPath, slopFi
   };
 }
 
+function checkVisualStateConformance(visualStateFile, cwd) {
+  if (!visualStateFile) {
+    return { status: 'not-present', label: 'not-checked', bindingsChecked: 0, issues: [] };
+  }
+  const issues = [];
+  if (!fs.existsSync(visualStateFile)) {
+    issues.push({
+      rule: 'visual-state-missing-file',
+      severity: 'P1',
+      message: `Visual state manifest not found: ${visualStateFile}`,
+      fix: 'Create .pixelcraft/visual-state.json during Image-to-Code Stage 1 or pass an existing --visual-state path.',
+    });
+    return { status: 'fail', label: 'static', bindingsChecked: 0, issues };
+  }
+
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(visualStateFile, 'utf8'));
+  } catch (err) {
+    issues.push({
+      rule: 'visual-state-invalid-json',
+      severity: 'P1',
+      message: `Failed to parse visual state JSON '${visualStateFile}': ${err.message}`,
+      fix: 'Fix JSON syntax in .pixelcraft/visual-state.json before re-running verification.',
+    });
+    return { status: 'fail', label: 'static', bindingsChecked: 0, issues };
+  }
+
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    issues.push({
+      rule: 'visual-state-invalid-root',
+      severity: 'P1',
+      message: 'Visual state manifest root must be a JSON object.',
+      fix: 'Structure .pixelcraft/visual-state.json with schemaVersion, source, H_hierarchy, I_interactions, and sourceBindings.',
+    });
+    return { status: 'fail', label: 'static', bindingsChecked: 0, issues };
+  }
+
+  if (!Number.isInteger(data.schemaVersion) || data.schemaVersion < 1) {
+    issues.push({
+      rule: 'visual-state-missing-schema-version',
+      severity: 'P1',
+      message: 'Visual state manifest requires integer schemaVersion >= 1.',
+      fix: 'Add "schemaVersion": 1 to .pixelcraft/visual-state.json.',
+    });
+  }
+  const hasValidSource = (typeof data.source === 'string' && data.source.trim().length > 0)
+    || (data.source && typeof data.source === 'object' && !Array.isArray(data.source) && Object.keys(data.source).length > 0);
+  if (!hasValidSource) {
+    issues.push({
+      rule: 'visual-state-missing-source',
+      severity: 'P1',
+      message: 'Visual state manifest requires a non-empty "source" field describing the approved mockup, screenshot, or hybrid export.',
+      fix: 'Record provenance under "source" (type, path/frame, viewport/device) in .pixelcraft/visual-state.json.',
+    });
+  }
+  const hasValidHierarchy = (Array.isArray(data.H_hierarchy) && data.H_hierarchy.length > 0)
+    || (data.H_hierarchy && typeof data.H_hierarchy === 'object' && !Array.isArray(data.H_hierarchy) && Object.keys(data.H_hierarchy).length > 0);
+  if (!hasValidHierarchy) {
+    issues.push({
+      rule: 'visual-state-missing-hierarchy',
+      severity: 'P1',
+      message: 'Visual state manifest requires a non-empty "H_hierarchy" region/component tree.',
+      fix: 'Populate "H_hierarchy" with semantic regions and repeated motifs before implementation.',
+    });
+  }
+  if (!Array.isArray(data.I_interactions)) {
+    issues.push({
+      rule: 'visual-state-missing-interactions',
+      severity: 'P1',
+      message: 'Visual state manifest requires an "I_interactions" array (use [] only for static non-interactive views).',
+      fix: 'Declare inferred controls, navigation routes, validation states, or empty array in "I_interactions".',
+    });
+  }
+
+  let bindingsChecked = 0;
+  const bindings = data.sourceBindings;
+  if (!bindings || typeof bindings !== 'object' || Array.isArray(bindings) || Object.keys(bindings).length === 0) {
+    issues.push({
+      rule: 'visual-state-missing-source-bindings',
+      severity: 'P1',
+      message: 'Visual state manifest requires a non-empty "sourceBindings" object mapping region/component IDs to source files.',
+      fix: 'Bind each semantic region in "sourceBindings" to its relative implementation file (e.g. "hero": "src/HeroView.swift#HeroView").',
+    });
+  } else {
+    const resolvedCwd = path.resolve(cwd);
+    for (const [nodeId, rawBinding] of Object.entries(bindings)) {
+      const bindingList = Array.isArray(rawBinding) ? rawBinding : [rawBinding];
+      for (const entry of bindingList) {
+        bindingsChecked += 1;
+        if (typeof entry !== 'string' || !entry.trim()) {
+          issues.push({
+            rule: 'visual-state-invalid-binding',
+            severity: 'P1',
+            message: `sourceBindings['${nodeId}'] must be a non-empty relative file path (optionally suffixed with #Symbol or :line).`,
+            fix: `Replace sourceBindings['${nodeId}'] with a valid relative path inside the repository.`,
+          });
+          continue;
+        }
+        const strippedPath = entry.trim().split('#')[0].split(':')[0];
+        if (!strippedPath || path.isAbsolute(strippedPath)) {
+          issues.push({
+            rule: 'visual-state-binding-outside-workspace',
+            severity: 'P1',
+            message: `sourceBindings['${nodeId}'] ('${entry}') must be a relative path inside the workspace.`,
+            fix: `Use a project-relative path for sourceBindings['${nodeId}'].`,
+          });
+          continue;
+        }
+        const resolved = path.resolve(resolvedCwd, strippedPath);
+        const rel = path.relative(resolvedCwd, resolved);
+        if (rel.startsWith('..') || path.isAbsolute(rel)) {
+          issues.push({
+            rule: 'visual-state-binding-outside-workspace',
+            severity: 'P1',
+            message: `sourceBindings['${nodeId}'] ('${entry}') escapes the workspace boundary.`,
+            fix: `Point sourceBindings['${nodeId}'] to a file inside the repository root.`,
+          });
+          continue;
+        }
+        if (!fs.existsSync(resolved)) {
+          issues.push({
+            rule: 'visual-state-binding-missing',
+            severity: 'P1',
+            message: `sourceBindings['${nodeId}'] points to missing file '${strippedPath}'.`,
+            fix: `Implement '${strippedPath}' or update sourceBindings['${nodeId}'] in .pixelcraft/visual-state.json to the actual component path.`,
+          });
+        }
+      }
+    }
+  }
+
+  return {
+    status: issues.length === 0 ? 'pass' : 'fail',
+    label: 'static',
+    bindingsChecked,
+    issues,
+  };
+}
+
 function runJsonScript(scriptFile, args) {
   if (!fs.existsSync(scriptFile)) {
     return { available: false, status: 0, parsed: null, stderr: `script not found: ${scriptFile}` };
@@ -634,6 +778,7 @@ function main() {
 
   const directionFile = autoFile(opts.direction, '.pixelcraft/direction.md');
   const tokensFile = autoFile(opts.tokens, '.pixelcraft/tokens.json');
+  const visualStateFile = autoFile(opts.visualState, '.pixelcraft/visual-state.json');
   const acceptanceFile = autoFile(opts.acceptance, '.pixelcraft/acceptance.json');
   const evidenceFile = autoFile(opts.evidence, '.pixelcraft/evidence.json');
 
@@ -676,6 +821,9 @@ function main() {
 
   // 2. Anti-Design-Theater Conformance Check (Cross-Stack)
   const directionConformance = checkDirectionConformance(directionFile, tokensFile, targetPath, slop.findings, collected);
+
+  // 2b. Image-to-Code Visual State Conformance (.pixelcraft/visual-state.json)
+  const visualStateConformance = checkVisualStateConformance(visualStateFile, cwd);
 
   // 3. Auto-Dispatched Platform Validators (email / pdf / tui / contrast)
   const platformChecks = [];
@@ -810,9 +958,10 @@ function main() {
   // Aggregate blocking violations
   const platformBlocking = platformChecks.reduce((sum, c) => sum + (c.status === 'fail' ? Math.max(1, c.findings.length) : 0), 0);
   const directionBlocking = directionConformance.issues.length;
+  const visualStateBlocking = visualStateConformance.issues.length;
   const acceptanceBlocking = acceptance.status === 'fail' ? Math.max(1, acceptance.issues.length) : 0;
   const finishBlocking = finishGate.status === 'fail' ? Math.max(1, finishGate.issues.length) : 0;
-  const totalBlocking = slop.counts.blocking + directionBlocking + platformBlocking + acceptanceBlocking + finishBlocking;
+  const totalBlocking = slop.counts.blocking + directionBlocking + visualStateBlocking + platformBlocking + acceptanceBlocking + finishBlocking;
 
   // 6. Monotonic Violation Ledger (ReLook Accept Rule)
   let monotonic = null;
@@ -824,6 +973,7 @@ function main() {
       monotonic = updateMonotonicHistory(historyFile, path.relative(cwd, targetPath) || '.', totalBlocking, {
         slopBlocking: slop.counts.blocking,
         directionBlocking,
+        visualStateBlocking,
         platformBlocking,
         acceptanceBlocking,
         finishBlocking,
@@ -855,6 +1005,7 @@ function main() {
     failOn: opts.failOn,
     totalBlocking,
     directionConformance,
+    visualStateConformance,
     slopScan: slop,
     platformChecks,
     acceptance,
@@ -874,6 +1025,12 @@ function main() {
     if (directionConformance.status !== 'not-present') {
       console.log(`  direction-conformance [${directionConformance.label}]: ${directionConformance.status.toUpperCase()} (${directionConformance.issues.length} issue(s))`);
       for (const i of directionConformance.issues) {
+        console.log(`    ${i.severity} ${i.rule} — ${i.message}\n      fix: ${i.fix}`);
+      }
+    }
+    if (visualStateConformance.status !== 'not-present') {
+      console.log(`  visual-state-conformance [${visualStateConformance.label}]: ${visualStateConformance.status.toUpperCase()} (bindings=${visualStateConformance.bindingsChecked}, ${visualStateConformance.issues.length} issue(s))`);
+      for (const i of visualStateConformance.issues) {
         console.log(`    ${i.severity} ${i.rule} — ${i.message}\n      fix: ${i.fix}`);
       }
     }
