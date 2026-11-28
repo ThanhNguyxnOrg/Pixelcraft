@@ -191,8 +191,8 @@ node bin/pixelcraft.mjs list                             # list all 26 skills
 node bin/pixelcraft.mjs add all --agent all --dry-run    # preview cross-agent install
 node bin/pixelcraft.mjs doctor                           # audit installed skills, adapters & Node runtime
 node bin/pixelcraft.mjs init-router                      # detect repo stack & print AGENTS.md router block
-node bin/pixelcraft.mjs init-hook --agent claude         # install bounded Claude Code Stop hook for .pixelcraft/ repos
-node bin/pixelcraft.mjs verify --target <path>           # run unified verify loop (Anti-Design-Theater, slop-scan, check-*, acceptance, monotonic ledger)
+node bin/pixelcraft.mjs init-hook --agent all            # install bounded verification hooks for supported agents + git fallback
+node bin/pixelcraft.mjs verify --target <path>           # run unified cross-stack verify loop (Anti-Design-Theater, slop-scan, check-*, acceptance, monotonic ledger)
 node bin/pixelcraft.mjs check <target>                   # run slop-scan / QA checks on a target path
 node bin/pixelcraft.mjs remove <skill> --agent claude    # uninstall selected skills cleanly
 ```
@@ -201,8 +201,8 @@ node bin/pixelcraft.mjs remove <skill> --agent claude    # uninstall selected sk
 
 | Script | Purpose & example command |
 |---|---|
-| `verify-loop.mjs` | Unified verification runner (`pixelcraft verify`): checks `.pixelcraft/direction.md` & token conformance (Anti-Design-Theater), runs `slop-scan --fail-on p2`, auto-dispatches platform `check-*` CLIs, evaluates `.pixelcraft/acceptance.json` & `finish-gate.mjs`, and tracks `.pixelcraft/.verify-history.json` monotonic regressions.<br/>`node skills/pixelcraft-visual-qa/scripts/verify-loop.mjs --target src [--platform web] [--json]` |
-| `slop-scan.mjs` | Multi-language static scanner (62 UI extensions; detects `outline-removed`, TODO stubs, dead handlers, AI clichés, box-soup nested cards, ghost cards, heading skips, native SwiftUI/RN/Android/Electron/Tauri floor defects, and missing reduced-motion).<br/>`node skills/pixelcraft-review/scripts/slop-scan.mjs <dir> --fail-on p2 [--waivers FILE] [--json]` |
+| `verify-loop.mjs` | Unified cross-stack verification runner (`pixelcraft verify`) across all 21 languages & 14 surfaces: checks `.pixelcraft/direction.md` & native/CSS token conformance (Anti-Design-Theater), runs `slop-scan --fail-on p2`, auto-dispatches platform `check-*` CLIs (email, PDF, TUI, contrast), evaluates `.pixelcraft/acceptance.json` & `finish-gate.mjs`, and tracks `.pixelcraft/.verify-history.json` monotonic regressions.<br/>`node skills/pixelcraft-visual-qa/scripts/verify-loop.mjs --target src [--platform web\|mobile\|desktop\|tui\|email\|document] [--json]` |
+| `slop-scan.mjs` | Multi-language static scanner (62 UI extensions across 21 languages; detects `outline-removed`, TODO stubs, dead handlers, AI clichés, cross-stack box-soup nested cards across Web/Compose/Flutter/SwiftUI/XAML/Streamlit/Ratatui, ghost cards, heading skips, native SwiftUI/RN/Compose/Flutter/Android/Electron/Tauri/Qt/Streamlit/TUI/egui floor defects, and missing reduced-motion).<br/>`node skills/pixelcraft-review/scripts/slop-scan.mjs <dir> --fail-on p2 [--waivers FILE] [--json]` |
 | `check-acceptance.mjs` | Studio Acceptance Checklist & Hybrid Weighted 100-Point Rubric gate across all 14 platforms enforcing Evidence Rule #0.3 (`rendered` required for visual/perf/interactive-a11y rows) and Hard-Floor lock.<br/>`node skills/pixelcraft-review/scripts/check-acceptance.mjs --init web --out .pixelcraft/acceptance.json` |
 | `export-tokens.mjs` | DTCG 2025.10 exporter (`$root`, `$deprecated`, modes) across **19 targets**: `css`, `tailwind`, `swift`, `kotlin`, `dart`, `python`, `qt`, `textual`, `ts`, `scss`, `xaml`, `android-xml`, `rust`, `go-lipgloss`, `godot`, `unity-uss`, `slint`, `gtk4`, `typst` (`--format all`).<br/>`node skills/pixelcraft-tokens/scripts/export-tokens.mjs skills/pixelcraft-tokens/assets/tokens.example.json --format all --out-dir generated/tokens` |
 | `check-contrast.mjs` | Exact WCAG 2.2 luminance contrast + APCA Lc (SAPC 0.0.98G-4g) directly on DTCG token JSON across modes.<br/>`node skills/pixelcraft-visual-qa/scripts/check-contrast.mjs tokens.json --mode dark [--pairs FILE] [--json]` |
@@ -230,7 +230,7 @@ npm --prefix website test      # verify showcase sync, 6-exhibit gallery scores 
 ## Repository layout
 
 ```text
-bin/                         zero-dependency Node CLI (add, list, doctor, remove, init-router, check)
+bin/                         zero-dependency Node CLI (add, list, doctor, remove, init-router, init-hook, verify, check)
 install.sh                   curl/bash installer (no Node required; pin with --ref <tag|sha>)
 install.ps1                  PowerShell installer (no Node required; pin with -Ref <tag|sha>)
 scripts/                     validator, adapter & ZIP builders, offline eval runner, and contract tests

@@ -2,10 +2,12 @@
 /**
  * Unified one-command Pixelcraft verification loop runner (`pixelcraft verify`).
  *
- * Orchestrates:
- *   1. Anti-Design-Theater conformance check (.pixelcraft/direction.md & DTCG tokens vs target source)
+ * Cross-stack & multi-surface orchestration across all 21 languages and 14 surfaces:
+ *   1. Anti-Design-Theater conformance check (.pixelcraft/direction.md & DTCG tokens vs target source
+ *      across Web CSS, SwiftUI, Compose, Flutter, XAML, Qt/QML, GTK4, Slint, Textual, Ratatui,
+ *      Bubble Tea, Typst, LaTeX, Godot, and Unity)
  *   2. Static floor, native platform, and positive-paired anti-slop scan (slop-scan.mjs)
- *   3. Auto-dispatched platform validators (check-email.mjs, check-pdf.mjs, check-contrast.mjs)
+ *   3. Auto-dispatched platform validators (check-email.mjs, check-pdf.mjs, check-tui.mjs, check-contrast.mjs)
  *   4. Studio Acceptance Checklist & Rubric gate (check-acceptance.mjs)
  *   5. Rendered Finish Gate (finish-gate.mjs)
  *   6. Monotonic violation ledger (.pixelcraft/.verify-history.json) catching repair regressions
@@ -26,6 +28,7 @@ const slopScanPath = path.join(skillsParentDir, 'pixelcraft-review', 'scripts', 
 const acceptancePath = path.join(skillsParentDir, 'pixelcraft-review', 'scripts', 'check-acceptance.mjs');
 const checkEmailPath = path.join(scriptDir, 'check-email.mjs');
 const checkPdfPath = path.join(scriptDir, 'check-pdf.mjs');
+const checkTuiPath = path.join(scriptDir, 'check-tui.mjs');
 const checkContrastPath = path.join(scriptDir, 'check-contrast.mjs');
 const finishGatePath = path.join(scriptDir, 'finish-gate.mjs');
 
@@ -33,7 +36,9 @@ const CODE_EXTS = new Set([
   '.html', '.htm', '.css', '.scss', '.sass', '.less', '.pcss',
   '.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.vue', '.svelte', '.astro', '.mdx',
   '.swift', '.kt', '.kts', '.java', '.dart', '.py', '.rb', '.php', '.cs', '.rs', '.go',
-  '.qml', '.xaml', '.axaml', '.slint', '.uxml', '.uss', '.tcss', '.qss', '.gd', '.mjml',
+  '.qml', '.xaml', '.axaml', '.slint', '.uxml', '.uss', '.tcss', '.qss', '.gd', '.tscn', '.tres',
+  '.mjml', '.typ', '.tex', '.qmd', '.cpp', '.hpp', '.h', '.c', '.lua', '.fxml', '.blp', '.ets',
+  '.r', '.jl', '.elm', '.cljs', '.fs', '.scala', '.zig', '.ex', '.exs',
   '.razor', '.heex', '.erb', '.templ', '.twig', '.xml', '.json',
 ]);
 
@@ -41,31 +46,39 @@ const SKIP_DIRS = new Set([
   'node_modules', '.git', 'dist', 'build', '.next', '.nuxt', '.svelte-kit', '.astro',
   'target', 'coverage', '.pixelcraft', '.claude', '.cursor', '.agents', '.gemini',
   '.windsurf', '.kiro', '.cline', '.roo', '.factory', '.opencode', '__pycache__', '.venv', 'venv',
+  'Pods', '.dart_tool', '.gradle', 'vendor',
 ]);
 
 function help() {
   return `Usage: node verify-loop.mjs [options] [target]
 
-Unified Pixelcraft verification runner. Executes Anti-Design-Theater conformance
-(.pixelcraft/direction.md & tokens vs shipped code), slop-scan (--fail-on p2),
-auto-dispatched platform validators (email/PDF/contrast), acceptance checklist
-verification, rendered finish gate, and monotonic regression tracking.
+Unified Pixelcraft verification runner across all supported tech stacks & surfaces.
+Executes Anti-Design-Theater conformance (.pixelcraft/direction.md & tokens vs shipped code),
+slop-scan (--fail-on p2), auto-dispatched platform validators (email/PDF/TUI/contrast),
+acceptance checklist verification, rendered finish gate, and monotonic regression tracking.
 
 Options:
-  --target PATH          Target UI source file or directory (default: .)
-  --platform NAME        Surface platform (web, mobile, desktop, tui, email, document, etc.)
-  --direction FILE       Path to direction file (auto-uses .pixelcraft/direction.md if present)
-  --tokens FILE          Path to DTCG tokens JSON (auto-uses .pixelcraft/tokens.json if present)
-  --acceptance FILE      Path to acceptance JSON (auto-uses .pixelcraft/acceptance.json if present)
-  --evidence FILE        Path to finish-gate evidence JSON (auto-uses .pixelcraft/evidence.json if present)
-  --history FILE         Monotonic history ledger path (default: .pixelcraft/.verify-history.json when .pixelcraft/ exists)
-  --no-history           Do not read or write monotonic verification history
-  --waivers FILE         Scoped brand waivers JSON passed to slop-scan.mjs
-  --fail-on LEVEL        Minimum slop-scan blocking severity: p0|p1|p2|any (default: p2)
-  --require-rubric       Require populated weighted 100-point rubric (>=90) in acceptance manifest
-  --allow-not-checked    Exit 0 (PASS_STATIC_PENDING_RENDERED) when only rendered rows are not-checked
-  --json                 Emit machine-readable JSON report
-  --help                 Show this help
+  --target PATH            Target UI source file or directory (default: .)
+  --platform NAME          Surface platform (web, mobile, desktop, tui, email, document, data-apps, game-ui, extensions, chat-ui, constrained, spatial, media, brandkit)
+  --direction FILE         Path to direction file (auto-uses .pixelcraft/direction.md if present)
+  --tokens FILE            Path to DTCG tokens JSON (auto-uses .pixelcraft/tokens.json if present)
+  --acceptance FILE        Path to acceptance JSON (auto-uses .pixelcraft/acceptance.json if present)
+  --evidence FILE          Path to finish-gate evidence JSON (auto-uses .pixelcraft/evidence.json if present)
+  --history FILE           Monotonic history ledger path (default: .pixelcraft/.verify-history.json when .pixelcraft/ exists)
+  --no-history             Do not read or write monotonic verification history
+  --waivers FILE           Scoped brand waivers JSON passed to slop-scan.mjs
+  --fail-on LEVEL          Minimum slop-scan blocking severity: p0|p1|p2|any (default: p2)
+  --require-rubric         Require populated weighted 100-point rubric (>=90) in acceptance manifest
+  --allow-not-checked      Exit 0 (PASS_STATIC_PENDING_RENDERED) when only rendered rows are not-checked
+  --tui-input FILE         Captured TUI output file passed to check-tui.mjs
+  --tui-cmd CMD            Command string executed via check-tui.mjs under NO_COLOR=1 & non-TTY pipe
+  --tui-cols N             Maximum visible column width for check-tui.mjs (default: 80)
+  --expect-json            Require valid JSON/NDJSON stdout in check-tui.mjs
+  --email-plaintext FILE   Companion plaintext file passed to check-email.mjs
+  --email-headers FILE     Headers file passed to check-email.mjs (List-Unsubscribe / RFC 8058)
+  --pdf-prepress           Enforce commercial PDF/X prepress gates in check-pdf.mjs
+  --json                   Emit machine-readable JSON report
+  --help                   Show this help
 
 Exit codes:
   0  PASS (or PASS_STATIC_PENDING_RENDERED with --allow-not-checked)
@@ -80,6 +93,8 @@ function parseCli(argv) {
     noHistory: false,
     requireRubric: false,
     allowNotChecked: false,
+    expectJson: false,
+    pdfPrepress: false,
     target: '',
     platform: '',
     direction: '',
@@ -88,6 +103,11 @@ function parseCli(argv) {
     evidence: '',
     history: '',
     waivers: '',
+    tuiInput: '',
+    tuiCmd: '',
+    tuiCols: '',
+    emailPlaintext: '',
+    emailHeaders: '',
     failOn: 'p2',
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -102,6 +122,8 @@ function parseCli(argv) {
     else if (arg === '--no-history') opts.noHistory = true;
     else if (arg === '--require-rubric') opts.requireRubric = true;
     else if (arg === '--allow-not-checked') opts.allowNotChecked = true;
+    else if (arg === '--expect-json') opts.expectJson = true;
+    else if (arg === '--pdf-prepress') opts.pdfPrepress = true;
     else if (arg === '--target') opts.target = nextVal('--target');
     else if (arg.startsWith('--target=')) opts.target = arg.slice('--target='.length);
     else if (arg === '--platform') opts.platform = nextVal('--platform').toLowerCase();
@@ -118,6 +140,16 @@ function parseCli(argv) {
     else if (arg.startsWith('--history=')) opts.history = arg.slice('--history='.length);
     else if (arg === '--waivers') opts.waivers = nextVal('--waivers');
     else if (arg.startsWith('--waivers=')) opts.waivers = arg.slice('--waivers='.length);
+    else if (arg === '--tui-input') opts.tuiInput = nextVal('--tui-input');
+    else if (arg.startsWith('--tui-input=')) opts.tuiInput = arg.slice('--tui-input='.length);
+    else if (arg === '--tui-cmd') opts.tuiCmd = nextVal('--tui-cmd');
+    else if (arg.startsWith('--tui-cmd=')) opts.tuiCmd = arg.slice('--tui-cmd='.length);
+    else if (arg === '--tui-cols') opts.tuiCols = nextVal('--tui-cols');
+    else if (arg.startsWith('--tui-cols=')) opts.tuiCols = arg.slice('--tui-cols='.length);
+    else if (arg === '--email-plaintext') opts.emailPlaintext = nextVal('--email-plaintext');
+    else if (arg.startsWith('--email-plaintext=')) opts.emailPlaintext = arg.slice('--email-plaintext='.length);
+    else if (arg === '--email-headers') opts.emailHeaders = nextVal('--email-headers');
+    else if (arg.startsWith('--email-headers=')) opts.emailHeaders = arg.slice('--email-headers='.length);
     else if (arg === '--fail-on') opts.failOn = nextVal('--fail-on').toLowerCase();
     else if (arg.startsWith('--fail-on=')) opts.failOn = arg.slice('--fail-on='.length).toLowerCase();
     else if (arg.startsWith('-')) throw new Error(`unknown option: ${arg}`);
@@ -131,7 +163,38 @@ function parseCli(argv) {
   return opts;
 }
 
-function collectSourceText(targetPath, maxFiles = 120, maxBytes = 1024 * 1024) {
+function splitCommandArgs(cmdString) {
+  const args = [];
+  let current = '';
+  let quote = '';
+  for (let i = 0; i < cmdString.length; i += 1) {
+    const ch = cmdString[i];
+    if (quote) {
+      if (ch === '\\' && quote === '"' && i + 1 < cmdString.length) {
+        i += 1;
+        current += cmdString[i];
+      } else if (ch === quote) {
+        quote = '';
+      } else {
+        current += ch;
+      }
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (/\s/.test(ch)) {
+      if (current) {
+        args.push(current);
+        current = '';
+      }
+    } else {
+      current += ch;
+    }
+  }
+  if (quote) throw new Error('unterminated quote in --tui-cmd');
+  if (current) args.push(current);
+  return args;
+}
+
+function walkMatchingFiles(targetPath, predicate, maxFiles = 120) {
   const files = [];
   const walk = (p) => {
     if (files.length >= maxFiles) return;
@@ -151,12 +214,14 @@ function collectSourceText(targetPath, maxFiles = 120, maxBytes = 1024 * 1024) {
       return;
     }
     if (!st.isFile()) return;
-    const ext = path.extname(p).toLowerCase();
-    if (!CODE_EXTS.has(ext)) return;
-    files.push(p);
+    if (predicate(p)) files.push(p);
   };
   walk(targetPath);
+  return files;
+}
 
+function collectSourceText(targetPath, maxFiles = 120, maxBytes = 1024 * 1024) {
+  const files = walkMatchingFiles(targetPath, (p) => CODE_EXTS.has(path.extname(p).toLowerCase()), maxFiles);
   let combined = '';
   for (const file of files) {
     if (combined.length >= maxBytes) break;
@@ -167,7 +232,74 @@ function collectSourceText(targetPath, maxFiles = 120, maxBytes = 1024 * 1024) {
       // Ignore unreadable binary files
     }
   }
-  return { fileCount: files.length, combined };
+  return { fileCount: files.length, files, combined };
+}
+
+function readTextSafe(file) {
+  try {
+    return fs.readFileSync(file, 'utf8');
+  } catch {
+    return '';
+  }
+}
+
+function inferPlatform(targetPath, cwd, sourceFiles) {
+  const stat = fs.statSync(targetPath);
+  const singleExt = stat.isFile() ? path.extname(targetPath).toLowerCase() : '';
+  if (singleExt === '.pdf' || singleExt === '.typ' || singleExt === '.tex' || singleExt === '.qmd') return 'document';
+  if (singleExt === '.mjml') return 'email';
+  if ((singleExt === '.html' || singleExt === '.htm')
+      && (/email|newsletter|receipt|digest|mail/i.test(path.basename(targetPath))
+        || /<mjml\b|urn:schemas-microsoft-com:vml|mso-/i.test(readTextSafe(targetPath)))) {
+    return 'email';
+  }
+  if (['.swift', '.dart', '.kt', '.ets'].includes(singleExt)) return 'mobile';
+  if (['.xaml', '.axaml', '.qml', '.qss', '.slint', '.blp'].includes(singleExt)) return 'desktop';
+  if (singleExt === '.tcss') return 'tui';
+  if (['.gd', '.tscn', '.uxml', '.uss'].includes(singleExt)) return 'game-ui';
+
+  // Inspect directory manifests in cwd / targetPath
+  const probeDirs = stat.isDirectory() && targetPath !== cwd ? [targetPath, cwd] : [cwd];
+  for (const dir of probeDirs) {
+    if (fs.existsSync(path.join(dir, 'project.godot')) || fs.existsSync(path.join(dir, 'ProjectSettings', 'ProjectVersion.txt'))) return 'game-ui';
+    if (fs.existsSync(path.join(dir, 'tauri.conf.json')) || fs.existsSync(path.join(dir, 'src-tauri'))) return 'desktop';
+    if (fs.existsSync(path.join(dir, 'pubspec.yaml'))) return 'mobile';
+    if (fs.existsSync(path.join(dir, 'Package.swift'))) return 'mobile';
+    if (fs.existsSync(path.join(dir, 'Cargo.toml'))) {
+      const cargo = readTextSafe(path.join(dir, 'Cargo.toml'));
+      if (/\b(?:ratatui|crossterm)\b/i.test(cargo)) return 'tui';
+      if (/\b(?:bevy|macroquad)\b/i.test(cargo)) return 'game-ui';
+      if (/\b(?:gpui|egui|iced|slint|tauri|gtk4)\b/i.test(cargo)) return 'desktop';
+      if (/\b(?:embedded-graphics|lvgl)\b/i.test(cargo)) return 'constrained';
+    }
+    if (fs.existsSync(path.join(dir, 'go.mod'))) {
+      const gomod = readTextSafe(path.join(dir, 'go.mod'));
+      if (/bubbletea|lipgloss|tview/i.test(gomod)) return 'tui';
+      if (/ebiten/i.test(gomod)) return 'game-ui';
+      if (/fyne|wails|gioui/i.test(gomod)) return 'desktop';
+    }
+    if (fs.existsSync(path.join(dir, 'pyproject.toml')) || fs.existsSync(path.join(dir, 'requirements.txt'))) {
+      const py = `${readTextSafe(path.join(dir, 'pyproject.toml'))}\n${readTextSafe(path.join(dir, 'requirements.txt'))}`;
+      if (/\b(?:textual|rich)\b/i.test(py)) return 'tui';
+      if (/\b(?:streamlit|gradio|marimo|dash|panel|nicegui|reflex|shiny)\b/i.test(py)) return 'data-apps';
+      if (/\b(?:pyside6|pyqt6|pygobject)\b/i.test(py)) return 'desktop';
+    }
+    if (fs.existsSync(path.join(dir, 'manifest.json'))) {
+      const mf = readTextSafe(path.join(dir, 'manifest.json'));
+      if (/"manifest_version"\s*:\s*[23]\b/.test(mf) || /"editorType"\s*:/.test(mf)) return 'extensions';
+    }
+  }
+
+  // Fallback to collected source file extensions
+  const exts = new Set(sourceFiles.map((f) => path.extname(f).toLowerCase()));
+  if (exts.has('.mjml')) return 'email';
+  if (exts.has('.typ') || exts.has('.tex') || exts.has('.qmd')) return 'document';
+  if (exts.has('.tcss')) return 'tui';
+  if (exts.has('.swift') || exts.has('.dart') || exts.has('.kt') || exts.has('.ets')) return 'mobile';
+  if (exts.has('.xaml') || exts.has('.axaml') || exts.has('.qml') || exts.has('.qss') || exts.has('.slint') || exts.has('.blp')) return 'desktop';
+  if (exts.has('.gd') || exts.has('.tscn') || exts.has('.uxml') || exts.has('.uss')) return 'game-ui';
+  if (exts.has('.html') || exts.has('.tsx') || exts.has('.jsx') || exts.has('.vue') || exts.has('.svelte') || exts.has('.astro') || exts.has('.css')) return 'web';
+  return 'auto';
 }
 
 function extractDeclaredFonts(directionText, tokensObj) {
@@ -238,7 +370,43 @@ function extractDeclaredColors(directionText, tokensObj) {
   return [...colors];
 }
 
-function checkDirectionConformance(directionFile, tokensFile, targetPath, slopFindings) {
+function usesCrossStackSemanticColorTokens(combined) {
+  return /var\(\s*--(?:color|bg|surface|ink|accent|brand|text)-/i.test(combined) // CSS / USS
+    || /\bColor\s*\(\s*"[^"]+"\s*\)|\bColor\.accentColor\b|\bNSColor\.|\bUIColor\(/i.test(combined) // SwiftUI / Apple
+    || /\bMaterialTheme\.colorScheme\.|\bR\.color\.|@color\//i.test(combined) // Jetpack Compose / Android
+    || /\bTheme\.of\s*\([^)]*\)\.colorScheme\.|\bColorScheme\./i.test(combined) // Flutter / Dart
+    || /\{(?:StaticResource|DynamicResource|ThemeResource)\s+[^}]*(?:Brush|Color|Background|Foreground|Surface|Accent|Ink|Primary|Text)/i.test(combined) // XAML / WinUI / WPF / Avalonia
+    || /@define-color\s+[a-z0-9_-]+|\b(?:accent_bg_color|window_bg_color|view_bg_color)\b/i.test(combined) // GTK4 / Libadwaita
+    || /\b(?:Palette|Theme|Tokens)\.[A-Za-z_][A-Za-z0-9_-]*/.test(combined) // Slint / Qt QML / Go / Rust theme structs
+    || /\$(?:primary|secondary|accent|surface|background|foreground|text|ink|panel|boost)\b/i.test(combined) // Textual TCSS / Sass semantic tokens
+    || /\\definecolor\s*\{/.test(combined); // LaTeX
+}
+
+function sourceContainsHexColor(lowerCombined, hex) {
+  if (lowerCombined.includes(hex)) return true;
+  const bare = hex.slice(1); // rrggbb
+  // Native 0xFFRRGGBB or 0xRRGGBB (Flutter, Compose, Rust, C#, C++, Zig, Godot)
+  if (lowerCombined.includes(`0xff${bare}`) || lowerCombined.includes(`0x${bare}`)) return true;
+  // RGB tuple form: rgb(R, G, B) or Color.fromRGBO(R, G, B, ...)
+  const r = Number.parseInt(bare.slice(0, 2), 16);
+  const g = Number.parseInt(bare.slice(2, 4), 16);
+  const b = Number.parseInt(bare.slice(4, 6), 16);
+  const rgbRe = new RegExp(`\\b${r}\\s*,\\s*${g}\\s*,\\s*${b}\\b`);
+  return rgbRe.test(lowerCombined);
+}
+
+function sourceUsesDeclaredFont(lowerCombined, font) {
+  const lower = font.toLowerCase();
+  const slug = lower.replace(/\s+/g, '-');
+  const snake = lower.replace(/[\s-]+/g, '_');
+  const compact = lower.replace(/[\s-]+/g, '');
+  return lowerCombined.includes(lower)
+    || lowerCombined.includes(slug)
+    || lowerCombined.includes(snake)
+    || (compact.length >= 5 && lowerCombined.includes(compact));
+}
+
+function checkDirectionConformance(directionFile, tokensFile, targetPath, slopFindings, collected = null) {
   const issues = [];
   const hasDirection = Boolean(directionFile && fs.existsSync(directionFile));
   const hasTokens = Boolean(tokensFile && fs.existsSync(tokensFile));
@@ -295,35 +463,31 @@ function checkDirectionConformance(directionFile, tokensFile, targetPath, slopFi
     }
   }
 
-  const { fileCount, combined } = collectSourceText(targetPath);
+  const { fileCount, combined } = collected || collectSourceText(targetPath);
   if (fileCount > 0) {
     const lowerCombined = combined.toLowerCase();
     const declaredFonts = extractDeclaredFonts(directionText, tokensObj);
     if (declaredFonts.length > 0) {
-      const anyFontUsed = declaredFonts.some((font) => {
-        const lower = font.toLowerCase();
-        const slug = lower.replace(/\s+/g, '-');
-        return lowerCombined.includes(lower) || lowerCombined.includes(slug);
-      });
+      const anyFontUsed = declaredFonts.some((font) => sourceUsesDeclaredFont(lowerCombined, font));
       if (!anyFontUsed) {
         issues.push({
           rule: 'design-theater-font-drift',
           severity: 'P2',
           message: `Design Theater detected: declared font(s) [${declaredFonts.join(', ')}] in direction/tokens do not appear anywhere in target source.`,
-          fix: `Wire the committed font family (${declaredFonts[0]}) into typography tokens/stylesheets instead of leaving default system/fallback fonts.`,
+          fix: `Wire the committed font family (${declaredFonts[0]}) into typography tokens/theme definitions instead of leaving default system/fallback fonts.`,
         });
       }
     }
 
     const declaredColors = extractDeclaredColors(directionText, tokensObj);
-    const usesCssTokenVars = /var\(\s*--(?:color|bg|surface|ink|accent|brand|text)-/i.test(combined);
-    if (declaredColors.length > 0 && !usesCssTokenVars) {
-      const anyColorUsed = declaredColors.some((hex) => lowerCombined.includes(hex));
+    const usesSemanticTokens = usesCrossStackSemanticColorTokens(combined);
+    if (declaredColors.length > 0 && !usesSemanticTokens) {
+      const anyColorUsed = declaredColors.some((hex) => sourceContainsHexColor(lowerCombined, hex));
       if (!anyColorUsed) {
         issues.push({
           rule: 'design-theater-token-drift',
           severity: 'P2',
-          message: `Design Theater detected: none of the ${declaredColors.length} declared hex palette values (or semantic CSS color tokens) appear in target source.`,
+          message: `Design Theater detected: none of the ${declaredColors.length} declared palette values (or native/CSS semantic color tokens) appear in target source.`,
           fix: 'Bind components to the committed semantic color tokens or palette values from .pixelcraft/direction.md / tokens.json.',
         });
       }
@@ -473,7 +637,9 @@ function main() {
   const acceptanceFile = autoFile(opts.acceptance, '.pixelcraft/acceptance.json');
   const evidenceFile = autoFile(opts.evidence, '.pixelcraft/evidence.json');
 
-  // Auto-detect platform from acceptance manifest or file extension when omitted
+  const collected = collectSourceText(targetPath);
+
+  // Auto-detect platform from explicit flag, acceptance manifest, target extension, or repo manifests
   let platform = opts.platform;
   if (!platform && acceptanceFile) {
     try {
@@ -485,8 +651,9 @@ function main() {
   }
   const stat = fs.statSync(targetPath);
   const ext = stat.isFile() ? path.extname(targetPath).toLowerCase() : '';
-  if (!platform && ext === '.pdf') platform = 'document';
-  if (!platform && ext === '.mjml') platform = 'email';
+  if (!platform) {
+    platform = inferPlatform(targetPath, cwd, collected.files);
+  }
 
   // 1. Static Floor + Native + Anti-Slop Scan
   let slop = { status: 'skipped', label: 'not-checked', score: 0, findings: [], counts: { p0: 0, p1: 0, p2: 0, p3: 0, blocking: 0 } };
@@ -507,37 +674,89 @@ function main() {
     };
   }
 
-  // 2. Anti-Design-Theater Conformance Check
-  const directionConformance = checkDirectionConformance(directionFile, tokensFile, targetPath, slop.findings);
+  // 2. Anti-Design-Theater Conformance Check (Cross-Stack)
+  const directionConformance = checkDirectionConformance(directionFile, tokensFile, targetPath, slop.findings, collected);
 
-  // 3. Auto-Dispatched Platform Validators (email / pdf / contrast)
+  // 3. Auto-Dispatched Platform Validators (email / pdf / tui / contrast)
   const platformChecks = [];
-  if ((platform === 'email' && stat.isFile() && (ext === '.html' || ext === '.htm'))
-      || (stat.isFile() && ext === '.html' && /email|newsletter|receipt|digest/i.test(path.basename(targetPath)))) {
-    const res = runJsonScript(checkEmailPath, [targetPath, '--json']);
+
+  // 3a. HTML Email checks (single file OR all .html/.htm in directory when --platform email)
+  const emailTargets = [];
+  if (stat.isFile() && (ext === '.html' || ext === '.htm')) {
+    if (platform === 'email'
+        || /email|newsletter|receipt|digest/i.test(path.basename(targetPath))
+        || /urn:schemas-microsoft-com:vml|mso-/i.test(readTextSafe(targetPath))) {
+      emailTargets.push(targetPath);
+    }
+  } else if (stat.isDirectory() && platform === 'email') {
+    emailTargets.push(...walkMatchingFiles(targetPath, (p) => ['.html', '.htm'].includes(path.extname(p).toLowerCase()), 20));
+  }
+  for (const emailFile of emailTargets) {
+    const emailArgs = [emailFile, '--json'];
+    if (opts.emailPlaintext) emailArgs.push('--plaintext', path.resolve(cwd, opts.emailPlaintext));
+    if (opts.emailHeaders) emailArgs.push('--headers', path.resolve(cwd, opts.emailHeaders));
+    const res = runJsonScript(checkEmailPath, emailArgs);
     platformChecks.push({
       tool: 'check-email',
+      target: path.relative(cwd, emailFile) || path.basename(emailFile),
       status: res.status === 0 ? 'pass' : 'fail',
       label: res.parsed?.label || 'static',
       findings: res.parsed?.findings || [],
       stderr: res.stderr || undefined,
     });
   }
+
+  // 3b. PDF checks (single file OR .pdf files in directory)
+  const pdfTargets = [];
   if (stat.isFile() && ext === '.pdf') {
-    const res = runJsonScript(checkPdfPath, [targetPath, '--json']);
+    pdfTargets.push(targetPath);
+  } else if (stat.isDirectory()) {
+    pdfTargets.push(...walkMatchingFiles(targetPath, (p) => path.extname(p).toLowerCase() === '.pdf', 20));
+  }
+  for (const pdfFile of pdfTargets) {
+    const pdfArgs = [pdfFile, '--json'];
+    if (opts.pdfPrepress) pdfArgs.push('--prepress');
+    const res = runJsonScript(checkPdfPath, pdfArgs);
     platformChecks.push({
       tool: 'check-pdf',
+      target: path.relative(cwd, pdfFile) || path.basename(pdfFile),
       status: res.status === 0 ? 'pass' : 'fail',
       label: res.parsed?.label || 'static',
       findings: res.parsed?.findings || [],
       stderr: res.stderr || undefined,
     });
   }
+
+  // 3c. TUI / CLI checks (--tui-input or --tui-cmd)
+  if (opts.tuiInput || opts.tuiCmd) {
+    const tuiArgs = ['--json'];
+    if (opts.tuiCols) tuiArgs.push('--cols', String(opts.tuiCols));
+    if (opts.expectJson) tuiArgs.push('--expect-json');
+    if (opts.tuiInput) {
+      tuiArgs.push('--input', path.resolve(cwd, opts.tuiInput));
+    } else {
+      const cmdParts = splitCommandArgs(opts.tuiCmd);
+      if (cmdParts.length === 0) throw new Error('--tui-cmd must not be empty');
+      tuiArgs.push('--', ...cmdParts);
+    }
+    const res = runJsonScript(checkTuiPath, tuiArgs);
+    platformChecks.push({
+      tool: 'check-tui',
+      target: opts.tuiInput || opts.tuiCmd,
+      status: res.status === 0 ? 'pass' : 'fail',
+      label: res.parsed?.label || (opts.tuiCmd ? 'rendered' : 'static'),
+      findings: res.parsed?.findings || [],
+      stderr: res.stderr || undefined,
+    });
+  }
+
+  // 3d. DTCG Token Contrast check
   if (tokensFile) {
     const res = runJsonScript(checkContrastPath, [tokensFile, '--json']);
     const failedPairs = Array.isArray(res.parsed?.results) ? res.parsed.results.filter((r) => !r.pass) : [];
     platformChecks.push({
       tool: 'check-contrast',
+      target: path.relative(cwd, tokensFile) || path.basename(tokensFile),
       status: res.status === 0 ? 'pass' : 'fail',
       label: res.parsed?.label || 'static',
       findings: failedPairs.map((r) => ({
@@ -665,7 +884,7 @@ function main() {
       }
     }
     for (const pc of platformChecks) {
-      console.log(`  ${pc.tool} [${pc.label}]: ${pc.status.toUpperCase()} (${pc.findings.length} finding(s))`);
+      console.log(`  ${pc.tool}${pc.target ? ` (${pc.target})` : ''} [${pc.label}]: ${pc.status.toUpperCase()} (${pc.findings.length} finding(s))`);
       for (const f of pc.findings) {
         console.log(`    ${f.severity || 'P1'} ${f.rule} — ${f.message}\n      fix: ${f.fix || 'Fix and re-run verification.'}`);
       }

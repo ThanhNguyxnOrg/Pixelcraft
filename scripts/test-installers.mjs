@@ -117,12 +117,20 @@ try {
     assert.equal(doctorMissingCore.status, 1, 'doctor must flag missing core skill pixelcraft-plan');
     assert.match(doctorMissingCore.stdout, /missing required core skill 'pixelcraft-plan'/);
 
-    // init-router detects multi-language manifests and upserts managed block idempotently
+    // init-router detects multi-language manifests across all surfaces and upserts managed block idempotently
     fs.writeFileSync(path.join(nodeProject, 'Cargo.toml'), '[dependencies]\nratatui = "0.29"\n');
     fs.writeFileSync(path.join(nodeProject, 'go.mod'), 'module example\nrequire github.com/charmbracelet/bubbletea v1.0.0\n');
+    fs.writeFileSync(path.join(nodeProject, 'tauri.conf.json'), '{"productName":"Desk"}\n');
+    fs.writeFileSync(path.join(nodeProject, 'manifest.json'), '{"manifest_version":3,"name":"Ext"}\n');
+    fs.writeFileSync(path.join(nodeProject, 'pyproject.toml'), 'dependencies = ["streamlit>=1.40"]\n');
+    fs.writeFileSync(path.join(nodeProject, 'report.tex'), '\\documentclass{article}\n');
     fs.writeFileSync(path.join(nodeProject, 'AGENTS.md'), '# Repo rules\n\nKeep commits focused.\n');
     const routerStdout = run(process.execPath, [cli, 'init-router', '--dir', nodeProject], nodeProject);
     assert.match(routerStdout, /pixelcraft-tui/);
+    assert.match(routerStdout, /pixelcraft-desktop/);
+    assert.match(routerStdout, /pixelcraft-extensions/);
+    assert.match(routerStdout, /pixelcraft-data-apps/);
+    assert.match(routerStdout, /pixelcraft-document/);
     assert.match(routerStdout, /Cargo\.toml/);
     run(process.execPath, [cli, 'init-router', '--dir', nodeProject, '--write', 'AGENTS.md'], nodeProject);
     run(process.execPath, [cli, 'init-router', '--dir', nodeProject, '--write', 'AGENTS.md'], nodeProject);

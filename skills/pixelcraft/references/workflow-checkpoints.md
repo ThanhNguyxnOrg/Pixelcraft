@@ -42,7 +42,7 @@ Never stop after **Phase 4 (Build)** or after a single unverified pass. Before e
 1. **Run `pixelcraft verify` (`verify-loop.mjs` in `pixelcraft-visual-qa`) and all applicable deterministic gates:**
    - Execute **`pixelcraft verify`** (or `node <pixelcraft-visual-qa>/scripts/verify-loop.mjs <target>`), which runs **Anti-Design-Theater Conformance** (checking built code against `.pixelcraft/direction.md` and `.pixelcraft/tokens.json`), `slop-scan.mjs <target> --fail-on p2`, applicable surface/token CLIs (`check-contrast.mjs`, `check-email.mjs --plaintext --headers`, `check-tui.mjs --cols [--expect-json]`, `check-pdf.mjs [--prepress]`, `export-tokens.mjs`), `check-acceptance.mjs .pixelcraft/acceptance.json`, and **Monotonic Accept** tracking via `.pixelcraft/.verify-history.json`.
    - Run the active language's strict compiler, typechecker, linter, ecosystem dependency vulnerability audit, and unit/integration test suite (`exit 0`, zero newly introduced errors).
-   - Where Claude Code `Stop` hooks are supported, run `pixelcraft init-hook` so the stop hook enforces `pixelcraft verify` exit `0` automatically before session completion.
+   - Run `pixelcraft init-hook --agent <host|all|git>` to configure native completion hooks (Claude Code, Cursor, Gemini CLI, GitHub Copilot, Codex, Droid, Kiro, Windsurf, Cline) or a universal Git pre-commit fallback so `pixelcraft verify` is enforced automatically before stopping.
 2. **Walk every applicable checklist item-by-item (never skim headings):**
    - Normative Floor (`references/floor.md` `A1–A8`),
    - Active Platform Skill `Pre-submit checklist` (`pixelcraft-<platform>`), and

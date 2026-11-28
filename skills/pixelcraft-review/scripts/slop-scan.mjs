@@ -1229,8 +1229,174 @@ function isCardComponentName(name) {
   return /^(?:[A-Z][A-Za-z0-9_]*)?(?:Card|Panel)$/.test(name);
 }
 
+function findParenEnd(text, open) {
+  let depth = 1, quote = '';
+  for (let i = open + 1; i < text.length; i += 1) {
+    const c = text[i];
+    if (quote) {
+      if (c === '\\') i += 1;
+      else if (c === quote) quote = '';
+    } else if (c === '"' || c === "'") quote = c;
+    else if (c === '(') depth += 1;
+    else if (c === ')') {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+function scanNativeBoxSoup(masked, text, ext, add) {
+  // 1. Jetpack Compose (.kt): nested Card / ElevatedCard / OutlinedCard
+  if (ext === '.kt') {
+    const re = /\b(?:Elevated|Outlined)?Card\b/g;
+    let m;
+    while ((m = re.exec(masked))) {
+      let pos = m.index + m[0].length;
+      while (pos < masked.length && /\s/.test(masked[pos])) pos += 1;
+      if (masked[pos] === '(') {
+        const closeParen = findParenEnd(masked, pos);
+        if (closeParen < 0) continue;
+        pos = closeParen + 1;
+        while (pos < masked.length && /\s/.test(masked[pos])) pos += 1;
+      }
+      if (masked[pos] !== '{') continue;
+      const closeBrace = findBraceEnd(masked, pos);
+      if (closeBrace < 0) continue;
+      const inner = masked.slice(pos + 1, closeBrace);
+      const innerCard = /\b(?:Elevated|Outlined)?Card\s*(?:\(|\{)/.exec(inner);
+      if (innerCard) {
+        add('nested-card-box-soup', 'P2', 2, lineOf(text, pos + 1 + innerCard.index),
+          `Compose ${innerCard[0].trim()} nested inside ${m[0]}`,
+          'Use spacing, Divider/HorizontalDivider hairlines, or surface color hierarchy instead of nesting Compose Card containers.');
+        re.lastIndex = closeBrace + 1;
+      }
+    }
+    return;
+  }
+
+  // 2. Flutter (.dart): nested Card(...)
+  if (ext === '.dart') {
+    const re = /\bCard\s*\(/g;
+    let m;
+    while ((m = re.exec(masked))) {
+      const openParen = m.index + m[0].length - 1;
+      const closeParen = findParenEnd(masked, openParen);
+      if (closeParen < 0) continue;
+      const inner = masked.slice(openParen + 1, closeParen);
+      const innerCard = /\bCard\s*\(/.exec(inner);
+      if (innerCard) {
+        add('nested-card-box-soup', 'P2', 2, lineOf(text, openParen + 1 + innerCard.index),
+          'Flutter Card() nested inside Card()',
+          'Use Padding, Divider hairlines, or tonal surface shifts instead of nesting Flutter Card widgets inside another Card.');
+        re.lastIndex = closeParen + 1;
+      }
+    }
+    return;
+  }
+
+  // 3. SwiftUI (.swift): nested GroupBox { ... GroupBox { ... } }
+  if (ext === '.swift') {
+    const re = /\bGroupBox\b/g;
+    let m;
+    while ((m = re.exec(masked))) {
+      let pos = m.index + m[0].length;
+      while (pos < masked.length && /\s/.test(masked[pos])) pos += 1;
+      if (masked[pos] === '(') {
+        const closeParen = findParenEnd(masked, pos);
+        if (closeParen < 0) continue;
+        pos = closeParen + 1;
+        while (pos < masked.length && /\s/.test(masked[pos])) pos += 1;
+      }
+      if (masked[pos] !== '{') continue;
+      const closeBrace = findBraceEnd(masked, pos);
+      if (closeBrace < 0) continue;
+      const inner = masked.slice(pos + 1, closeBrace);
+      const innerBox = /\bGroupBox\s*(?:\(|\{)/.exec(inner);
+      if (innerBox) {
+        add('nested-card-box-soup', 'P2', 2, lineOf(text, pos + 1 + innerBox.index),
+          'SwiftUI GroupBox nested inside GroupBox',
+          'Use List/Form sections, Divider rules, or spacing instead of nesting SwiftUI GroupBox containers.');
+        re.lastIndex = closeBrace + 1;
+      }
+    }
+    return;
+  }
+
+  // 4. XAML / WinUI / WPF / Avalonia / MAUI (.xaml, .axaml): nested <Border CornerRadius="...">
+  if (ext === '.xaml' || ext === '.axaml') {
+    const stack = [];
+    let cardDepth = 0;
+    const tagRe = /<(\/?)Border(?=[\s/>])/g;
+    let m;
+    while ((m = tagRe.exec(masked))) {
+      const isClose = m[1] === '/';
+      const end = findTagEnd(masked, m.index + m[0].length);
+      if (end < 0) continue;
+      const raw = masked.slice(m.index, end + 1);
+      tagRe.lastIndex = end + 1;
+      if (isClose) {
+        const popped = stack.pop();
+        if (popped?.isCard) cardDepth = Math.max(0, cardDepth - 1);
+        continue;
+      }
+      const selfClosing = /\/\s*>$/.test(raw);
+      const isCard = /\bCornerRadius\s*=/.test(raw);
+      if (isCard && cardDepth > 0) {
+        add('nested-card-box-soup', 'P2', 2, lineOf(text, m.index), 'XAML <Border CornerRadius=...> nested inside bordered card',
+          'Use spacing, Grid column/row rules, or surface tint shifts instead of nesting rounded XAML Border boxes.');
+      }
+      if (!selfClosing) {
+        stack.push({ isCard });
+        if (isCard) cardDepth += 1;
+      }
+    }
+    return;
+  }
+
+  // 5. Python Streamlit (.py): nested or 4+ repeated st.container(border=True)
+  if (ext === '.py') {
+    const lines = masked.split(/\r?\n/);
+    const indentStack = [];
+    const borderHits = [];
+    lines.forEach((line, idx) => {
+      if (!line.trim()) return;
+      const indent = line.match(/^(\s*)/)[1].length;
+      while (indentStack.length > 0 && indent <= indentStack[indentStack.length - 1]) {
+        indentStack.pop();
+      }
+      if (/\bst\.container\s*\([^)]*\bborder\s*=\s*True\b/.test(line)) {
+        borderHits.push(idx + 1);
+        if (indentStack.length > 0 && /^\s*with\s+/.test(line)) {
+          add('nested-card-box-soup', 'P2', 2, idx + 1, 'nested st.container(border=True)',
+            'Use whitespace, st.divider(), or columns instead of nesting bordered st.container boxes in Streamlit.');
+        }
+        if (/^\s*with\s+/.test(line)) indentStack.push(indent);
+      }
+    });
+    if (borderHits.length >= 4) {
+      add('nested-card-box-soup', 'P2', 2, borderHits[0], `${borderHits.length} bordered st.container(border=True) boxes in one view`,
+        'Group metrics with typography, st.divider(), and columns instead of wrapping 4+ sections in bordered Streamlit containers.');
+    }
+    return;
+  }
+
+  // 6. Rust Ratatui (.rs): 4+ bordered blocks in a single TUI view (box-wall soup)
+  if (ext === '.rs') {
+    const hits = [...masked.matchAll(/\bBlock::bordered\s*\(\s*\)|\bBorders::ALL\b/g)];
+    if (hits.length >= 4) {
+      add('nested-card-box-soup', 'P2', 2, lineOf(text, hits[0].index), `${hits.length} full-border Ratatui Block frames in one view`,
+        'Use whitespace, single hairline borders (Borders::TOP / BOTTOM), or one outer frame instead of wrapping 4+ TUI panes in full box borders.');
+    }
+  }
+}
+
 function scanNestedCardBoxSoup(masked, text, ext, add) {
   if (cssExts.has(ext) || ext === '.json' || ext === '.xml') return;
+  if (['.kt', '.dart', '.swift', '.xaml', '.axaml', '.py', '.rs'].includes(ext)) {
+    scanNativeBoxSoup(masked, text, ext, add);
+    return;
+  }
   const stripped = blankTagBlocks(masked, ['script', 'style']);
   const stack = [];
   let cardDepth = 0;
@@ -1294,11 +1460,11 @@ function scanNestedCardBoxSoup(masked, text, ext, add) {
 
 function scanSparkleCliche(masked, text, ext, add) {
   if (cssExts.has(ext) || ext === '.json' || ext === '.xml') return;
-  const re = /\u2728|<Sparkles(?=[\s/>])|\bSparklesIcon\b|\b(?:i-)?lucide-sparkles\b/g;
+  const re = /\u2728|<Sparkles(?=[\s/>])|\bSparklesIcon\b|\b(?:i-)?lucide-sparkles\b|\bsystemName\s*:\s*"(?:sparkles|wand\.and\.stars)"|\bIcons\.(?:Default|Filled|Outlined|Rounded|Sharp)\.AutoAwesome\b|\bIcons\.auto_awesome\b/g;
   let m;
   while ((m = re.exec(masked))) {
     add('sparkle-ai-cliche', 'P2', 2, lineOf(text, m.index), m[0],
-      'Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles AI cliché.');
+      'Use a domain-specific icon, concrete action verb, or semantic status badge instead of the ✨ / Sparkles / AutoAwesome AI cliché.');
   }
 }
 
@@ -1326,15 +1492,31 @@ function scanNotThisThatCopy(maskedLines, ext, add) {
 
 function scanGlassBlurOverload(masked, text, ext, add) {
   if (ext === '.json' || ext === '.xml') return;
-  const re = /(?<![a-zA-Z0-9_-])backdrop-blur(?:-(?!none\b)[a-z0-9[\].]+)?(?![a-zA-Z0-9_-])|(?<!-webkit-)backdrop-filter\s*:\s*blur\s*\(\s*(?!0(?:\.0+)?(?:px|rem|em)?\s*\))/gi;
+  let re;
+  let label = 'backdrop-blur layers';
+  if (ext === '.swift') {
+    re = /\.(?:ultraThinMaterial|thinMaterial)\b|\.blur\s*\(\s*radius\s*:\s*(?!0(?:\.0+)?\s*\))/g;
+    label = 'SwiftUI material/blur layers';
+  } else if (ext === '.dart') {
+    re = /\bBackdropFilter\s*\(/g;
+    label = 'Flutter BackdropFilter blur layers';
+  } else if (ext === '.kt') {
+    re = /\.blur\s*\(\s*(?!0(?:\.0+)?\.dp)/g;
+    label = 'Compose blur layers';
+  } else if (ext === '.xaml' || ext === '.axaml') {
+    re = /<(?:AcrylicBrush|BlurEffect)\b/g;
+    label = 'XAML Acrylic/Blur layers';
+  } else {
+    re = /(?<![a-zA-Z0-9_-])backdrop-blur(?:-(?!none\b)[a-z0-9[\].]+)?(?![a-zA-Z0-9_-])|(?<!-webkit-)backdrop-filter\s*:\s*blur\s*\(\s*(?!0(?:\.0+)?(?:px|rem|em)?\s*\))/gi;
+  }
   const hits = [];
   let m;
   while ((m = re.exec(masked))) {
     hits.push(m.index);
   }
   if (hits.length >= 4) {
-    add('glass-blur-overload', 'P2', 2, lineOf(text, hits[0]), `${hits.length} backdrop-blur layers in one file`,
-      'Reserve backdrop-blur for 1-2 translucent chrome layers (e.g., sticky bar or modal scrim) instead of frosting every card and panel.');
+    add('glass-blur-overload', 'P2', 2, lineOf(text, hits[0]), `${hits.length} ${label} in one file`,
+      'Reserve blur/material frosting for 1-2 translucent chrome layers (e.g., navigation bar or modal scrim) instead of blurring every card and panel.');
   }
 }
 
@@ -1350,6 +1532,72 @@ function scanBounceElasticCurves(masked, text, ext, add) {
       add('bounce-elastic-easing', 'P2', 2, lineOf(text, m.index), m[0],
         'Use crisp ease-out deceleration (e.g., cubic-bezier(0.2, 0, 0, 1)) instead of overshooting bounce or elastic easing curves.');
     }
+  }
+  if (ext === '.dart') {
+    const re = /\bCurves\.(?:bounce|elastic)(?:In|Out|InOut)\b/g;
+    while ((m = re.exec(masked))) {
+      add('bounce-elastic-easing', 'P2', 2, lineOf(text, m.index), m[0],
+        'Use Curves.easeOutCubic or Curves.fastOutSlowIn instead of bouncy/elastic Curves on UI controls.');
+    }
+  } else if (ext === '.swift') {
+    const re = /\.spring\s*\([^)]*(?:dampingFraction\s*:\s*0?\.[0-4]\d*|bounce\s*:\s*0?\.[5-9]\d*)[^)]*\)/g;
+    while ((m = re.exec(masked))) {
+      add('bounce-elastic-easing', 'P2', 2, lineOf(text, m.index), m[0],
+        'Use crisp critically-damped or gentle SwiftUI motion (.snappy(extraBounce: 0) or dampingFraction >= 0.8) instead of high-bounce springs.');
+    }
+  } else if (ext === '.kt') {
+    const re = /\bSpring\.DampingRatioHighBouncy\b/g;
+    while ((m = re.exec(masked))) {
+      add('bounce-elastic-easing', 'P2', 2, lineOf(text, m.index), m[0],
+        'Use Spring.DampingRatioNoBouncy or tween(easing = FastOutSlowInEasing) instead of DampingRatioHighBouncy.');
+    }
+  } else if (ext === '.gd') {
+    const re = /\bTween\.TRANS_(?:BOUNCE|ELASTIC)\b/g;
+    while ((m = re.exec(masked))) {
+      add('bounce-elastic-easing', 'P2', 2, lineOf(text, m.index), m[0],
+        'Use Tween.TRANS_CUBIC or Tween.TRANS_QUART with EASE_OUT for crisp UI transitions instead of TRANS_BOUNCE/TRANS_ELASTIC.');
+    }
+  }
+}
+
+function scanStreamlitUnsafeHtml(masked, text, ext, add) {
+  if (ext !== '.py') return;
+  const re = /\bst\.(?:markdown|write|html)\s*\(/g;
+  let m;
+  while ((m = re.exec(masked))) {
+    const openParen = m.index + m[0].length - 1;
+    const closeParen = findParenEnd(masked, openParen);
+    if (closeParen < 0) continue;
+    const callBody = masked.slice(openParen + 1, closeParen);
+    if (!/\bunsafe_allow_html\s*=\s*True\b/.test(callBody)) continue;
+    const hasDynamicInterp = /(?:^|[,(\s])f["']|\.format\s*\(|\s%\s|["']\s*\+|\+\s*["']/.test(callBody);
+    const hasSanitizer = /\b(?:html\.escape|escape|bleach\.clean|nh3\.clean)\s*\(/.test(callBody);
+    if (hasDynamicInterp && !hasSanitizer) {
+      add('streamlit-unsafe-html-interpolation', 'P1', 4, lineOf(text, m.index), 'st.*(..., unsafe_allow_html=True) with unescaped dynamic interpolation',
+        'Escape dynamic values with html.escape() or use native Streamlit widgets/st.text() instead of interpolating strings into unsafe_allow_html=True.');
+    }
+  }
+}
+
+function scanTuiAnsiWithoutNoColor(masked, text, ext, add) {
+  const cliExts = new Set(['.py', '.go', '.rs', '.js', '.ts', '.mjs', '.cjs', '.rb']);
+  if (!cliExts.has(ext)) return;
+  if (/\b(?:NO_COLOR|FORCE_COLOR|isatty|isTTY|IsTerminal|stripAnsi)\b/.test(masked)) return;
+  const re = /\b(?:print|println!|eprintln!|fmt\.Print(?:ln|f)?|console\.(?:log|warn|error)|(?:process\.)?std(?:out|err)\.write|puts)\s*\([^)\n]*(?:\\x1b\[|\\u001b\[|\\033\[|\\e\[)/g;
+  const m = re.exec(masked);
+  if (m) {
+    add('tui-ansi-without-nocolor', 'P2', 2, lineOf(text, m.index), m[0].replace(/\s+/g, ' '),
+      'Respect NO_COLOR and non-TTY detection (isatty / isTTY / IsTerminal) before emitting raw ANSI escape codes to stdout/stderr.');
+  }
+}
+
+function scanQtFixedPixelFont(masked, text, ext, add) {
+  if (!['.py', '.cpp', '.hpp', '.h', '.qml', '.qss'].includes(ext)) return;
+  const re = /\.setPixelSize\s*\(|\bfont\.pixelSize\s*:/g;
+  let m;
+  while ((m = re.exec(masked))) {
+    add('qt-fixed-pixel-font', 'P2', 2, lineOf(text, m.index), m[0].trim(),
+      'Use setPointSize() / font.pointSize instead of fixed pixelSize so OS DPI and accessibility text scaling apply in Qt/QML.');
   }
 }
 
@@ -1483,6 +1731,9 @@ function scanFile(file, root) {
   scanHeadingLevelSkip(masked, text, ext, add);
   scanAllCapsParagraphs(masked, text, ext, add);
   scanEmDashOveruse(masked, text, ext, add);
+  scanStreamlitUnsafeHtml(masked, text, ext, add);
+  scanTuiAnsiWithoutNoColor(masked, text, ext, add);
+  scanQtFixedPixelFont(masked, text, ext, add);
 
   const hasHyphensAuto = /\bhyphens\s*:\s*auto\b|\bhyphens-auto\b/i.test(masked);
   const eyebrowHits = [];
@@ -1709,8 +1960,8 @@ function scanFile(file, root) {
     if (/\bdocument\.execCommand\s*\(/.test(maskedLine)) {
       add('lazy-diy-antipattern', 'P2', 2, n, line, 'Replace deprecated document.execCommand() with a maintained rich-text editor or explicit selection/clipboard API.');
     }
-    if (ext === '.py' && /\b(?:import\s+tkinter\b|from\s+tkinter\s+import\b)/.test(maskedLine)) {
-      add('lazy-diy-antipattern', 'P2', 2, n, line, 'Avoid defaulting to Tkinter for polished desktop UI; prefer PySide6/Qt, GTK4, or a modern native toolkit unless Tkinter is an explicit constraint.');
+    if (ext === '.py' && /\b(?:import\s+(?:tkinter|customtkinter)\b|from\s+(?:tkinter|customtkinter)\s+import\b)/.test(maskedLine)) {
+      add('lazy-diy-antipattern', 'P2', 2, n, line, 'Avoid defaulting to Tkinter/CustomTkinter for polished desktop UI; prefer PySide6/Qt, GTK4, or a modern native toolkit unless Tkinter is an explicit constraint.');
     }
     if (ext === '.kt' && /\bfontSize\s*=\s*\d+(?:\.\d+)?\.dp\b/.test(maskedLine)) {
       add('compose-dp-font-size', 'P1', 4, n, line, 'Use .sp instead of .dp for Compose fontSize so Android system font scaling applies.');
@@ -1752,14 +2003,14 @@ function scanFile(file, root) {
     const dartMotion = /\bAnimationController\s*\(/.exec(masked);
     if (dartMotion) motion = { index: dartMotion.index, text: dartMotion[0] };
   }
-  if (motion && !/prefers-reduced-motion|reduceMotion|accessibilityReduceMotion|motion-reduce:|useReducedMotion|disableAnimations|ANIMATOR_DURATION_SCALE/i.test(masked)) {
+  if (motion && !/prefers-reduced-motion|reduceMotion|accessibilityReduceMotion|motion-reduce:|useReducedMotion|disableAnimations|ANIMATOR_DURATION_SCALE|QT_NO_ANIMATION|SH_Widget_Animation_Duration|gtk-enable-animations|AnimationsEnabled|ClientAreaAnimation/i.test(masked)) {
     add('missing-reduced-motion','P1',4,lineOf(text,motion.index),motion.text,'Provide a reduced-motion path when animation or transitions exist.');
   }
   const colorLiterals = [
     ...masked.matchAll(/#[0-9a-fA-F]{3,8}\b|\bColor\(\s*0x[0-9a-fA-F]{6,8}\s*\)|\bColor32::from_rgb(?:a_(?:unmultiplied|premultiplied))?\s*\(|\bColor\.FromA?Rgb\s*\(/g),
   ];
   const tokenRefs = (
-    masked.match(/var\(|token|theme\.|Theme\.of\b|MaterialTheme\.colorScheme|Color\(\s*["']|Color\.accentColor\b|semantic/gi) || []
+    masked.match(/var\(|token|theme\.|Theme\.of\b|MaterialTheme\.colorScheme|Color\(\s*["']|Color\.accentColor\b|\{(?:Static|Dynamic|Theme)Resource\b|@define-color\b|\bPalette\.|\$(?:primary|surface|accent|background)\b|semantic/gi) || []
   ).length;
   if (colorLiterals.length >= 6 && colorLiterals.length > tokenRefs * 2) {
     add('hardcoded-color-literals', 'P2', 2, lineOf(text, colorLiterals[0].index), `${colorLiterals.length} hardcoded color literals`, 'Move recurring colors into semantic tokens and verify contrast roles.');

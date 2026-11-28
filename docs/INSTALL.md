@@ -31,11 +31,13 @@ node "$HOME/Pixelcraft/bin/pixelcraft.mjs" add all --agent claude --global
 node "$HOME/Pixelcraft/bin/pixelcraft.mjs" add all --agent all --dry-run
 node "$HOME/Pixelcraft/bin/pixelcraft.mjs" add all --agent claude --force
 
-# List skills, verify installed skills, remove skills, generate router block, or run checks
+# List skills, verify installed skills, remove skills, generate router block, install hooks, or verify UI
 node "$HOME/Pixelcraft/bin/pixelcraft.mjs" list
 node "$HOME/Pixelcraft/bin/pixelcraft.mjs" doctor
 node "$HOME/Pixelcraft/bin/pixelcraft.mjs" remove pixelcraft-game-ui --agent claude
 node "$HOME/Pixelcraft/bin/pixelcraft.mjs" init-router --dir . --write AGENTS.md
+node "$HOME/Pixelcraft/bin/pixelcraft.mjs" init-hook --agent all --dir . --dry-run
+node "$HOME/Pixelcraft/bin/pixelcraft.mjs" verify --target src
 node "$HOME/Pixelcraft/bin/pixelcraft.mjs" check src --fail-on p0
 ```
 

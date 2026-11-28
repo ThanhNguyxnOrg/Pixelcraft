@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 if (process.argv.includes('--help') || process.argv.includes('-h')) {
-  console.log('Usage: node scripts/test-verify-loop.mjs\n\nTests verify-loop.mjs, pixelcraft-stop-hook.mjs, hooks/hooks.json, and pixelcraft verify / init-hook.');
+  console.log('Usage: node scripts/test-verify-loop.mjs\n\nTests cross-stack verify-loop.mjs, multi-agent pixelcraft-stop-hook.mjs, hooks/hooks.json, and pixelcraft verify / init-hook.');
   process.exit(0);
 }
 
@@ -46,7 +46,6 @@ try {
   fs.mkdirSync(path.join(projDir, '.pixelcraft'), { recursive: true });
   fs.mkdirSync(path.join(projDir, 'src'), { recursive: true });
 
-  // Incomplete direction.md (missing Logo-Swap Proof & Taboos) + declared font Fraunces never used + box-soup violating Mode 2
   fs.writeFileSync(path.join(projDir, '.pixelcraft/direction.md'), `# Visual Direction
 Containment Strategy: Mode 2 — Typographic Hairlines & Index Rules (zero floating cards).
 Signature Element: Editorial margin index rule.
@@ -166,14 +165,119 @@ export function Page() {
   assert.equal(JSON.parse(pendingAllowed.stdout).verdict, 'PASS_STATIC_PENDING_RENDERED');
   console.log('ok 3 - verify-loop.mjs enforces exit 2 on PENDING_RENDERED_ENV and exit 0 with --allow-not-checked');
 
-  // 4. pixelcraft-stop-hook.mjs: silent non-UI passthrough, block JSON on failure, maxAutoRetries cap, and clean pass reset
+  // 4. Cross-stack verify-loop.mjs: SwiftUI / Compose / XAML native semantic tokens, auto-platform detection, TUI --tui-cmd/--expect-json, and directory-level Email/PDF dispatch
+  const nativeDirection = `# Visual Direction
+Containment Strategy: Mode 2 — Typographic Hairlines & Index Rules.
+Signature Element: Monospace reconciliation rail.
+Logo-Swap Proof:
+1. Hairline grouped rows with zero nested cards.
+2. Live double-entry settlement ledger.
+3. Accounting domain vocabulary.
+Project Taboos: Use hairline dividers instead of nested cards.
+Display font: IBM Plex Sans
+Primary accent: #C4451C
+`;
+
+  // 4a. SwiftUI app with Color("BrandAccent") & Font.custom("IBM Plex Sans", size: 17, relativeTo: .body)
+  const swiftProj = path.join(tmp, 'swift-proj');
+  fs.mkdirSync(path.join(swiftProj, '.pixelcraft'), { recursive: true });
+  fs.mkdirSync(path.join(swiftProj, 'Sources'), { recursive: true });
+  fs.writeFileSync(path.join(swiftProj, 'Package.swift'), '// swift-tools-version: 5.9\n');
+  fs.writeFileSync(path.join(swiftProj, '.pixelcraft/direction.md'), nativeDirection);
+  fs.writeFileSync(path.join(swiftProj, 'Sources/LedgerView.swift'), `import SwiftUI
+struct LedgerView: View {
+  var body: some View {
+    Text("Settled")
+      .font(.custom("IBM Plex Sans", size: 17, relativeTo: .body))
+      .foregroundStyle(Color("BrandAccent"))
+  }
+}
+`);
+  const swiftRes = runNode(verifyLoop, ['--target', 'Sources', '--json'], { cwd: swiftProj });
+  assert.equal(swiftRes.status, 0, `SwiftUI semantic token project must pass: ${swiftRes.stdout}`);
+  const swiftJson = JSON.parse(swiftRes.stdout);
+  assert.equal(swiftJson.platform, 'mobile');
+  assert.equal(swiftJson.directionConformance.status, 'pass');
+
+  // 4b. Jetpack Compose app with 0xFFC4451C & MaterialTheme.colorScheme.primary & snake_case R.font.ibm_plex_sans
+  const composeProj = path.join(tmp, 'compose-proj');
+  fs.mkdirSync(path.join(composeProj, '.pixelcraft'), { recursive: true });
+  fs.mkdirSync(path.join(composeProj, 'app'), { recursive: true });
+  fs.writeFileSync(path.join(composeProj, '.pixelcraft/direction.md'), nativeDirection);
+  fs.writeFileSync(path.join(composeProj, 'app/LedgerScreen.kt'), `package app
+val fontRes = R.font.ibm_plex_sans
+val accent = Color(0xFFC4451C)
+val surface = MaterialTheme.colorScheme.surface
+Text("Ledger", fontSize = 16.sp, color = accent)
+`);
+  const composeRes = runNode(verifyLoop, ['--target', 'app', '--json'], { cwd: composeProj });
+  assert.equal(composeRes.status, 0, `Compose native project must pass: ${composeRes.stdout}`);
+  assert.equal(JSON.parse(composeRes.stdout).platform, 'mobile');
+
+  // 4c. XAML Desktop app with {StaticResource BrandAccentBrush}
+  const xamlProj = path.join(tmp, 'xaml-proj');
+  fs.mkdirSync(path.join(xamlProj, '.pixelcraft'), { recursive: true });
+  fs.mkdirSync(path.join(xamlProj, 'Views'), { recursive: true });
+  fs.writeFileSync(path.join(xamlProj, '.pixelcraft/direction.md'), nativeDirection);
+  fs.writeFileSync(path.join(xamlProj, 'Views/MainWindow.axaml'), `<Window xmlns="https://github.com/avaloniaui">
+  <TextBlock FontFamily="IBM Plex Sans" Foreground="{StaticResource BrandAccentBrush}" Text="Ledger" />
+</Window>
+`);
+  const xamlRes = runNode(verifyLoop, ['--target', 'Views', '--json'], { cwd: xamlProj });
+  assert.equal(xamlRes.status, 0, `XAML native desktop project must pass: ${xamlRes.stdout}`);
+  assert.equal(JSON.parse(xamlRes.stdout).platform, 'desktop');
+
+  // 4d. TUI verification via --tui-cmd + --expect-json (fail on prose, pass on clean JSON)
+  const tuiProj = path.join(tmp, 'tui-proj');
+  fs.mkdirSync(path.join(tuiProj, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(tuiProj, 'Cargo.toml'), '[dependencies]\nratatui = "0.29"\n');
+  fs.writeFileSync(path.join(tuiProj, 'src/main.rs'), 'fn main() { let _no_color = std::env::var("NO_COLOR"); }\n');
+  const tuiFail = runNode(verifyLoop, ['--target', 'src', '--tui-cmd', `${process.execPath} -e "console.log('not json')"`, '--expect-json', '--json'], { cwd: tuiProj });
+  assert.equal(tuiFail.status, 1, 'non-JSON stdout with --expect-json must block');
+  const tuiFailJson = JSON.parse(tuiFail.stdout);
+  assert.equal(tuiFailJson.platform, 'tui');
+  assert.equal(tuiFailJson.platformChecks[0].tool, 'check-tui');
+  assert.equal(tuiFailJson.platformChecks[0].status, 'fail');
+
+  const tuiPass = runNode(verifyLoop, ['--target', 'src', '--tui-cmd', `${process.execPath} -e "console.log(JSON.stringify({ok:true}))"`, '--expect-json', '--json'], { cwd: tuiProj });
+  assert.equal(tuiPass.status, 0, `valid JSON stdout with --expect-json must pass: ${tuiPass.stdout}`);
+  assert.equal(JSON.parse(tuiPass.stdout).platformChecks[0].status, 'pass');
+
+  // 4e. Directory-level Email & PDF auto-dispatch
+  const docEmailDir = path.join(tmp, 'dir-dispatch');
+  fs.mkdirSync(path.join(docEmailDir, 'emails'), { recursive: true });
+  fs.mkdirSync(path.join(docEmailDir, 'docs'), { recursive: true });
+  fs.writeFileSync(path.join(docEmailDir, 'emails/bad.html'), '<html><body><div style="display:flex"><img src="a.webp"></div></body></html>\n');
+  const emailDirRes = runNode(verifyLoop, ['--target', 'emails', '--platform', 'email', '--json'], { cwd: docEmailDir });
+  assert.equal(emailDirRes.status, 1, 'directory-level email dispatch must catch Outlook flex + missing alt + WebP');
+  assert.ok(JSON.parse(emailDirRes.stdout).platformChecks.some((c) => c.tool === 'check-email' && c.status === 'fail'));
+
+  fs.writeFileSync(path.join(docEmailDir, 'docs/report.pdf'), Buffer.from('%PDF-1.7\n1 0 obj << /Type /Page /StructTreeRoot 2 0 R /MarkInfo << /Marked true >> /ViewerPreferences << /DisplayDocTitle true >> /Lang (en) /Title (Report) /FontFile2 3 0 R >> endobj\n%%EOF\n', 'latin1'));
+  const pdfDirRes = runNode(verifyLoop, ['--target', 'docs', '--platform', 'document', '--json'], { cwd: docEmailDir });
+  assert.equal(pdfDirRes.status, 0, `directory-level PDF dispatch should pass clean PDF: ${pdfDirRes.stdout}`);
+  assert.ok(JSON.parse(pdfDirRes.stdout).platformChecks.some((c) => c.tool === 'check-pdf' && c.status === 'pass'));
+  console.log('ok 4 - verify-loop.mjs handles cross-stack native tokens (SwiftUI/Compose/XAML), auto-platform detection, TUI --tui-cmd/--expect-json, and directory-level Email/PDF dispatch');
+
+  // 5. pixelcraft-stop-hook.mjs across ALL host protocols: claude, cursor, gemini, copilot, codex, droid, cline, kiro, windsurf, git
   const nonUiDir = path.join(tmp, 'non-ui-repo');
   fs.mkdirSync(nonUiDir, { recursive: true });
-  const nonUiRes = runNode(stopHook, [], {
+  const nonUiClaude = runNode(stopHook, ['--host', 'claude'], {
     input: JSON.stringify({ cwd: nonUiDir, stop_hook_active: false, session_id: 's0' }),
   });
-  assert.equal(nonUiRes.status, 0);
-  assert.equal(nonUiRes.stdout.trim(), '', 'non-UI repo without .pixelcraft manifest must exit silently');
+  assert.equal(nonUiClaude.status, 0);
+  assert.equal(nonUiClaude.stdout.trim(), '', 'non-UI repo on claude must exit silently');
+
+  const nonUiCline = runNode(stopHook, ['--host', 'cline'], {
+    input: JSON.stringify({ workspaceRoots: [nonUiDir], taskId: 't0', hookName: 'TaskComplete' }),
+  });
+  assert.equal(nonUiCline.status, 0);
+  assert.deepEqual(JSON.parse(nonUiCline.stdout), { cancel: false }, 'non-UI repo on cline must emit {"cancel":false}');
+
+  const nonUiCursor = runNode(stopHook, ['--host', 'cursor'], {
+    input: JSON.stringify({ workspace_roots: [nonUiDir], conversation_id: 'c0', status: 'completed' }),
+  });
+  assert.equal(nonUiCursor.status, 0);
+  assert.deepEqual(JSON.parse(nonUiCursor.stdout), {}, 'non-UI repo on cursor must emit {}');
 
   const hookProj = path.join(tmp, 'hook-proj');
   fs.mkdirSync(path.join(hookProj, '.pixelcraft'), { recursive: true });
@@ -182,9 +286,10 @@ export function Page() {
     target: 'src',
     maxAutoRetries: 2,
   }));
-  fs.writeFileSync(path.join(hookProj, 'src/Bad.tsx'), `export const Bad = () => <main><h1>Hi</h1><h3>Skip</h3></main>;\n`);
+  fs.writeFileSync(path.join(hookProj, 'src/Bad.tsx'), 'export const Bad = () => <main><h1>Hi</h1><h3>Skip</h3></main>;\n');
 
-  const hookBlock1 = runNode(stopHook, [], {
+  // 5a. Claude / Codex / Copilot / Droid standard Stop block JSON + maxAutoRetries cap
+  const hookBlock1 = runNode(stopHook, ['--host', 'claude'], {
     input: JSON.stringify({ cwd: hookProj, stop_hook_active: false, session_id: 'sess-1' }),
   });
   assert.equal(hookBlock1.status, 0);
@@ -193,59 +298,179 @@ export function Page() {
   assert.match(blockJson1.reason, /heading-level-skip/);
   assert.match(blockJson1.reason, /attempt 1\/2/);
 
-  const hookBlock2 = runNode(stopHook, [], {
+  const hookBlock2 = runNode(stopHook, ['--host', 'claude'], {
     input: JSON.stringify({ cwd: hookProj, stop_hook_active: true, session_id: 'sess-1' }),
   });
   assert.equal(hookBlock2.status, 0);
-  const blockJson2 = JSON.parse(hookBlock2.stdout);
-  assert.equal(blockJson2.decision, 'block');
-  assert.match(blockJson2.reason, /attempt 2\/2/);
+  assert.match(JSON.parse(hookBlock2.stdout).reason, /attempt 2\/2/);
 
-  // 3rd cycle with stop_hook_active=true exceeds maxAutoRetries=2 -> must allow stop (no infinite loop!)
-  const hookStopCap = runNode(stopHook, [], {
+  const hookStopCap = runNode(stopHook, ['--host', 'claude'], {
     input: JSON.stringify({ cwd: hookProj, stop_hook_active: true, session_id: 'sess-1' }),
   });
   assert.equal(hookStopCap.status, 0);
   assert.equal(hookStopCap.stdout.trim(), '', 'must allow stop once maxAutoRetries cap is reached');
   assert.match(hookStopCap.stderr, /maxAutoRetries/);
 
-  // Fix source -> stop hook passes silently and removes .stop-hook-state.json
-  fs.writeFileSync(path.join(hookProj, 'src/Bad.tsx'), `export const Good = () => <main><h1>Hi</h1><h2>Section</h2></main>;\n`);
-  const hookPass = runNode(stopHook, [], {
+  // 5b. Cursor auto-detect (workspace_roots + conversation_id) -> followup_message + aborted passthrough
+  const cursorBlock = runNode(stopHook, ['--dry-run'], {
+    input: JSON.stringify({ workspace_roots: [hookProj], conversation_id: 'cur-1', status: 'completed', loop_count: 0 }),
+  });
+  assert.equal(cursorBlock.status, 0);
+  assert.match(JSON.parse(cursorBlock.stdout).followup_message, /heading-level-skip/);
+
+  const cursorAborted = runNode(stopHook, ['--host', 'cursor', '--dry-run'], {
+    input: JSON.stringify({ workspace_roots: [hookProj], conversation_id: 'cur-1', status: 'aborted' }),
+  });
+  assert.equal(cursorAborted.status, 0);
+  assert.deepEqual(JSON.parse(cursorAborted.stdout), {});
+
+  // 5c. Gemini CLI AfterAgent -> decision: "deny" + systemMessage
+  const geminiBlock = runNode(stopHook, ['--dry-run'], {
+    input: JSON.stringify({ cwd: hookProj, session_id: 'gem-1', hook_event_name: 'AfterAgent' }),
+  });
+  assert.equal(geminiBlock.status, 0);
+  const gemOut = JSON.parse(geminiBlock.stdout);
+  assert.equal(gemOut.decision, 'deny');
+  assert.match(gemOut.systemMessage, /heading-level-skip/);
+
+  // 5d. GitHub Copilot (camelCase sessionId) -> decision: "block"
+  const copilotBlock = runNode(stopHook, ['--dry-run'], {
+    input: JSON.stringify({ cwd: hookProj, sessionId: 'cop-1' }),
+  });
+  assert.equal(copilotBlock.status, 0);
+  assert.equal(JSON.parse(copilotBlock.stdout).decision, 'block');
+
+  // 5e. Cline auto-detect (workspaceRoots + taskId + hookName) -> cancel: true
+  const clineBlock = runNode(stopHook, ['--dry-run'], {
+    input: JSON.stringify({ workspaceRoots: [hookProj], taskId: 'cl-1', hookName: 'TaskComplete' }),
+  });
+  assert.equal(clineBlock.status, 0);
+  const clineOut = JSON.parse(clineBlock.stdout);
+  assert.equal(clineOut.cancel, true);
+  assert.match(clineOut.errorMessage, /heading-level-skip/);
+
+  // 5f. Kiro & Windsurf -> exit 2 + stderr diagnostic
+  for (const host of ['kiro', 'windsurf']) {
+    const res = runNode(stopHook, ['--host', host, '--dry-run'], {
+      input: JSON.stringify({ cwd: hookProj, session_id: `${host}-1` }),
+    });
+    assert.equal(res.status, 2, `${host} must exit 2 on block`);
+    assert.match(res.stderr, /heading-level-skip/);
+  }
+
+  // 5g. Universal Git pre-commit -> exit 1 + stderr diagnostic
+  const gitBlock = runNode(stopHook, ['--host', 'git', '--cwd', hookProj]);
+  assert.equal(gitBlock.status, 1, 'git pre-commit hook must exit 1 on blocking defect');
+  assert.match(gitBlock.stderr, /pre-commit verification BLOCKED/);
+
+  // Fix source -> clean pass across claude, cline, cursor, git and clears state
+  fs.writeFileSync(path.join(hookProj, 'src/Bad.tsx'), 'export const Good = () => <main><h1>Hi</h1><h2>Section</h2></main>;\n');
+  const hookPass = runNode(stopHook, ['--host', 'claude'], {
     input: JSON.stringify({ cwd: hookProj, stop_hook_active: false, session_id: 'sess-2' }),
   });
   assert.equal(hookPass.status, 0);
   assert.equal(hookPass.stdout.trim(), '');
   assert.equal(fs.existsSync(path.join(hookProj, '.pixelcraft/.stop-hook-state.json')), false);
-  console.log('ok 4 - pixelcraft-stop-hook.mjs stays silent on non-UI repos, blocks failing UI repos, enforces maxAutoRetries, and clears state on pass');
 
-  // 5. pixelcraft init-hook --dry-run and safe merge into .claude/settings.json
-  const hookInstallDir = path.join(tmp, 'init-hook-repo');
-  fs.mkdirSync(path.join(hookInstallDir, '.claude'), { recursive: true });
-  fs.writeFileSync(path.join(hookInstallDir, '.claude/settings.json'), JSON.stringify({
+  const gitPass = runNode(stopHook, ['--host', 'git', '--cwd', hookProj]);
+  assert.equal(gitPass.status, 0);
+  console.log('ok 5 - pixelcraft-stop-hook.mjs enforces native protocols across claude, cursor, gemini, copilot, codex, droid, cline, kiro, windsurf, and git');
+
+  // 6. pixelcraft init-hook across ALL 14 agents + git + auto-detect + safe merge + idempotency
+  const hookAllDir = path.join(tmp, 'init-hook-all');
+  fs.mkdirSync(path.join(hookAllDir, '.claude'), { recursive: true });
+  fs.mkdirSync(path.join(hookAllDir, '.git/hooks'), { recursive: true });
+  fs.writeFileSync(path.join(hookAllDir, '.claude/settings.json'), JSON.stringify({
     permissions: { allow: ['Bash(npm test)'] },
     hooks: { PreToolUse: [{ matcher: 'Edit', hooks: [] }] },
   }, null, 2));
+  fs.writeFileSync(path.join(hookAllDir, '.git/hooks/pre-commit'), '#!/usr/bin/env bash\necho "existing pre-commit"\n');
 
-  const dryHook = runNode(cliBin, ['init-hook', '--agent', 'claude', '--dir', hookInstallDir, '--dry-run']);
-  assert.equal(dryHook.status, 0, dryHook.stderr);
-  assert.match(dryHook.stdout, /dry-run: added Pixelcraft Claude Code Stop hook/);
+  const dryAll = runNode(cliBin, ['init-hook', '--agent', 'all', '--dir', hookAllDir, '--dry-run']);
+  assert.equal(dryAll.status, 0, dryAll.stderr);
+  assert.match(dryAll.stdout, /dry-run: added Pixelcraft Claude Code Stop hook/);
+  assert.match(dryAll.stdout, /dry-run: added Pixelcraft Cursor stop hook/);
+  assert.match(dryAll.stdout, /dry-run: added Pixelcraft Gemini CLI AfterAgent hook/);
+  assert.match(dryAll.stdout, /dry-run: added Pixelcraft GitHub Copilot agentStop hook/);
+  assert.match(dryAll.stdout, /dry-run: added Pixelcraft Codex Stop hook/);
+  assert.match(dryAll.stdout, /dry-run: added Pixelcraft Factory Droid Stop hook/);
+  assert.match(dryAll.stdout, /dry-run: added Pixelcraft Kiro Stop hook/);
+  assert.match(dryAll.stdout, /dry-run: added Pixelcraft Windsurf post_cascade_response hook/);
+  assert.match(dryAll.stdout, /dry-run: added Pixelcraft Cline TaskComplete hook/);
+  assert.match(dryAll.stdout, /dry-run: added Pixelcraft Git pre-commit hook/);
+  assert.equal(fs.existsSync(path.join(hookAllDir, '.cursor/hooks.json')), false, 'dry-run must not write files');
 
-  const realHook = runNode(cliBin, ['init-hook', '--agent', 'claude', '--dir', hookInstallDir]);
-  assert.equal(realHook.status, 0, realHook.stderr);
-  const settingsAfter = JSON.parse(fs.readFileSync(path.join(hookInstallDir, '.claude/settings.json'), 'utf8'));
-  assert.deepEqual(settingsAfter.permissions, { allow: ['Bash(npm test)'] }, 'must preserve existing permissions');
-  assert.equal(settingsAfter.hooks.PreToolUse.length, 1, 'must preserve existing non-Stop hooks');
-  assert.equal(settingsAfter.hooks.Stop.length, 1, 'must install Stop hook');
-  assert.match(settingsAfter.hooks.Stop[0].hooks[0].command, /pixelcraft-stop-hook\.mjs/);
+  const realAll = runNode(cliBin, ['init-hook', '--agent', 'all', '--dir', hookAllDir]);
+  assert.equal(realAll.status, 0, realAll.stderr);
+
+  // Validate EVERY generated host config schema
+  const claudeCfg = JSON.parse(fs.readFileSync(path.join(hookAllDir, '.claude/settings.json'), 'utf8'));
+  assert.deepEqual(claudeCfg.permissions, { allow: ['Bash(npm test)'] });
+  assert.equal(claudeCfg.hooks.PreToolUse.length, 1);
+  assert.match(claudeCfg.hooks.Stop[0].hooks[0].command, /--host claude/);
+
+  const cursorCfg = JSON.parse(fs.readFileSync(path.join(hookAllDir, '.cursor/hooks.json'), 'utf8'));
+  assert.equal(cursorCfg.version, 1);
+  assert.equal(cursorCfg.hooks.stop[0].loop_limit, 3);
+  assert.match(cursorCfg.hooks.stop[0].command, /--host cursor/);
+
+  const geminiCfg = JSON.parse(fs.readFileSync(path.join(hookAllDir, '.gemini/settings.json'), 'utf8'));
+  assert.equal(geminiCfg.hooks.AfterAgent[0].hooks[0].timeout, 60000);
+  assert.match(geminiCfg.hooks.AfterAgent[0].hooks[0].command, /--host gemini/);
+
+  const copilotCfg = JSON.parse(fs.readFileSync(path.join(hookAllDir, '.github/hooks/pixelcraft.json'), 'utf8'));
+  assert.equal(copilotCfg.version, 1);
+  assert.match(copilotCfg.hooks.agentStop[0].bash, /--host copilot/);
+
+  const codexCfg = JSON.parse(fs.readFileSync(path.join(hookAllDir, '.codex/hooks.json'), 'utf8'));
+  assert.match(codexCfg.hooks.Stop[0].hooks[0].command, /--host codex/);
+
+  const droidCfg = JSON.parse(fs.readFileSync(path.join(hookAllDir, '.factory/hooks.json'), 'utf8'));
+  assert.match(droidCfg.Stop[0].hooks[0].command, /--host droid/);
+
+  const kiroCfg = JSON.parse(fs.readFileSync(path.join(hookAllDir, '.kiro/hooks/pixelcraft-verify.json'), 'utf8'));
+  assert.equal(kiroCfg.version, 'v1');
+  assert.equal(kiroCfg.hooks[0].trigger, 'Stop');
+  assert.match(kiroCfg.hooks[0].action.command, /--host kiro/);
+
+  const windsurfCfg = JSON.parse(fs.readFileSync(path.join(hookAllDir, '.windsurf/hooks.json'), 'utf8'));
+  assert.match(windsurfCfg.hooks.post_cascade_response[0].command, /--host windsurf/);
+
+  const clineScript = fs.readFileSync(path.join(hookAllDir, '.clinerules/hooks/TaskComplete'), 'utf8');
+  assert.match(clineScript, /^#!\/usr\/bin\/env bash/);
+  assert.match(clineScript, /--host cline/);
+
+  const gitHookContent = fs.readFileSync(path.join(hookAllDir, '.git/hooks/pre-commit'), 'utf8');
+  assert.ok(gitHookContent.includes('existing pre-commit'), 'git hook must preserve existing user pre-commit commands');
+  assert.match(gitHookContent, /--host git/);
 
   // Idempotent second run without --force
-  const repeatHook = runNode(cliBin, ['init-hook', '--agent', 'claude', '--dir', hookInstallDir]);
-  assert.equal(repeatHook.status, 0);
-  assert.match(repeatHook.stdout, /skipped existing Pixelcraft Stop hook/);
-  console.log('ok 5 - pixelcraft init-hook supports --dry-run, safely merges into .claude/settings.json, and is idempotent');
+  const repeatAll = runNode(cliBin, ['init-hook', '--agent', 'all', '--dir', hookAllDir]);
+  assert.equal(repeatAll.status, 0);
+  assert.match(repeatAll.stdout, /skipped existing Pixelcraft Claude Code Stop hook/);
+  assert.match(repeatAll.stdout, /skipped existing Pixelcraft Cursor stop hook/);
+  assert.match(repeatAll.stdout, /skipped existing Pixelcraft Git pre-commit hook/);
 
-  console.log('verify-loop and stop-hook tests passed');
+  // Auto-detect when --agent omitted (detects .cursor + .gemini without defaulting to claude!)
+  const autoDetectDir = path.join(tmp, 'init-hook-auto');
+  fs.mkdirSync(path.join(autoDetectDir, '.cursor'), { recursive: true });
+  fs.mkdirSync(path.join(autoDetectDir, '.gemini'), { recursive: true });
+  const autoRes = runNode(cliBin, ['init-hook', '--dir', autoDetectDir]);
+  assert.equal(autoRes.status, 0, autoRes.stderr);
+  assert.equal(fs.existsSync(path.join(autoDetectDir, '.cursor/hooks.json')), true);
+  assert.equal(fs.existsSync(path.join(autoDetectDir, '.gemini/settings.json')), true);
+  assert.equal(fs.existsSync(path.join(autoDetectDir, '.claude/settings.json')), false, 'omitting --agent must not hardcode claude');
+
+  // Non-native-hook agents (opencode, roo, devin, antigravity) install git fallback cleanly without throwing
+  const fallbackDir = path.join(tmp, 'init-hook-fallback');
+  fs.mkdirSync(path.join(fallbackDir, '.git/hooks'), { recursive: true });
+  const fallbackRes = runNode(cliBin, ['init-hook', '--agent', 'opencode,roo,devin,antigravity', '--dir', fallbackDir]);
+  assert.equal(fallbackRes.status, 0, fallbackRes.stderr);
+  assert.equal(fs.existsSync(path.join(fallbackDir, '.git/hooks/pre-commit')), true);
+  assert.match(fallbackRes.stdout, /init-router/);
+  console.log('ok 6 - pixelcraft init-hook configures all 9 native agent hooks + universal git pre-commit, supports auto-detect and router-fallback hosts, preserves existing files, and is idempotent');
+
+  console.log('verify-loop and multi-agent stop-hook tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

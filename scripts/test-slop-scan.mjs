@@ -630,6 +630,128 @@ struct DynamicFontView: View {
 `);
   assert.deepEqual(runPath(wave4GoodTsx).findings, [], `clean Wave 4 component should have zero findings: ${JSON.stringify(runPath(wave4GoodTsx).findings)}`);
   console.log('ok 14 - all 11 Wave 4 anti-slop, anti-boxiness, and heading-hierarchy guards catch real defects with clean negative controls');
+
+  // 15. Wave 4.5 Cross-Stack Anti-Boxiness, Anti-Slop & Native Floor Guards (Compose, Flutter, SwiftUI, XAML, Streamlit, Ratatui, Godot, Qt, CLI/TUI)
+  const ktSlop = path.join(tmp, 'ComposeSlop.kt');
+  fs.writeFileSync(ktSlop, `import androidx.compose.material3.*
+@Composable fun Slop() {
+  Card(modifier = Modifier.blur(12.dp)) {
+    ElevatedCard(modifier = Modifier.blur(10.dp)) {
+      Icon(Icons.Default.AutoAwesome, contentDescription = null)
+    }
+  }
+  Box(modifier = Modifier.blur(8.dp)) {}
+  Box(modifier = Modifier.blur(6.dp)) {}
+  val spec = spring<Float>(dampingRatio = Spring.DampingRatioHighBouncy)
+}
+`);
+  const ktSlopRules = new Set(runPath(ktSlop).findings.map((f) => f.rule));
+  for (const r of ['nested-card-box-soup', 'sparkle-ai-cliche', 'glass-blur-overload', 'bounce-elastic-easing']) {
+    assert.ok(ktSlopRules.has(r), `Compose missing '${r}' in ${JSON.stringify([...ktSlopRules])}`);
+  }
+
+  const dartSlop = path.join(tmp, 'flutter_slop.dart');
+  fs.writeFileSync(dartSlop, `Widget build(BuildContext context) {
+  return Column(children: [
+    Card(child: Card(child: Icon(Icons.auto_awesome))),
+    BackdropFilter(filter: f, child: a),
+    BackdropFilter(filter: f, child: b),
+    BackdropFilter(filter: f, child: c),
+    BackdropFilter(filter: f, child: d),
+    AnimatedOpacity(curve: Curves.bounceOut, opacity: 1, duration: d),
+  ]);
+}
+`);
+  const dartSlopRules = new Set(runPath(dartSlop).findings.map((f) => f.rule));
+  for (const r of ['nested-card-box-soup', 'sparkle-ai-cliche', 'glass-blur-overload', 'bounce-elastic-easing']) {
+    assert.ok(dartSlopRules.has(r), `Flutter missing '${r}' in ${JSON.stringify([...dartSlopRules])}`);
+  }
+
+  const swiftSlop = path.join(tmp, 'SwiftSlop.swift');
+  fs.writeFileSync(swiftSlop, `import SwiftUI
+struct SwiftSlop: View {
+  @Environment(\\.accessibilityReduceMotion) var reduceMotion
+  var body: some View {
+    GroupBox {
+      GroupBox {
+        Image(systemName: "sparkles")
+      }
+    }
+    .background(.ultraThinMaterial)
+    .background(.ultraThinMaterial)
+    .background(.thinMaterial)
+    .background(.thinMaterial)
+    .animation(reduceMotion ? nil : .spring(bounce: 0.7), value: flag)
+  }
+}
+`);
+  const swiftSlopRules = new Set(runPath(swiftSlop).findings.map((f) => f.rule));
+  for (const r of ['nested-card-box-soup', 'sparkle-ai-cliche', 'glass-blur-overload', 'bounce-elastic-easing']) {
+    assert.ok(swiftSlopRules.has(r), `SwiftUI missing '${r}' in ${JSON.stringify([...swiftSlopRules])}`);
+  }
+
+  const xamlSlop = path.join(tmp, 'MainView.axaml');
+  fs.writeFileSync(xamlSlop, `<Grid>
+  <Border CornerRadius="12">
+    <Border CornerRadius="8">
+      <TextBlock Text="Nested" Foreground="{StaticResource BrandInk}" />
+    </Border>
+  </Border>
+  <AcrylicBrush /><AcrylicBrush /><AcrylicBrush /><AcrylicBrush />
+</Grid>
+`);
+  const xamlRules = new Set(runPath(xamlSlop).findings.map((f) => f.rule));
+  assert.ok(xamlRules.has('nested-card-box-soup'), `XAML missing nested-card-box-soup: ${[...xamlRules]}`);
+  assert.ok(xamlRules.has('glass-blur-overload'), `XAML missing glass-blur-overload: ${[...xamlRules]}`);
+
+  const pySlop = path.join(tmp, 'dashboard_slop.py');
+  fs.writeFileSync(pySlop, `import customtkinter as ctk
+import streamlit as st
+with st.container(border=True):
+    with st.container(border=True):
+        st.markdown(f"<b>{user_name}</b>", unsafe_allow_html=True)
+print("\\x1b[31mError\\x1b[0m")
+font.setPixelSize(14)
+`);
+  const pySlopRules = new Set(runPath(pySlop).findings.map((f) => f.rule));
+  for (const r of ['lazy-diy-antipattern', 'nested-card-box-soup', 'streamlit-unsafe-html-interpolation', 'tui-ansi-without-nocolor', 'qt-fixed-pixel-font']) {
+    assert.ok(pySlopRules.has(r), `Python missing '${r}' in ${JSON.stringify([...pySlopRules])}`);
+  }
+
+  const pyClean = path.join(tmp, 'dashboard_clean.py');
+  fs.writeFileSync(pyClean, `import html, os, sys
+import streamlit as st
+st.markdown(f"<b>{html.escape(user_name)}</b>", unsafe_allow_html=True)
+use_color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+if use_color:
+    print("\\x1b[32mOK\\x1b[0m")
+font.setPointSize(11)
+`);
+  assert.deepEqual(runPath(pyClean).findings, [], `clean Python app should have zero findings: ${JSON.stringify(runPath(pyClean).findings)}`);
+
+  const rsTuiSlop = path.join(tmp, 'tui_slop.rs');
+  fs.writeFileSync(rsTuiSlop, `fn render() {
+  let _a = Block::bordered();
+  let _b = Block::bordered();
+  let _c = Block::bordered();
+  let _d = Block::bordered();
+  println!("\\x1b[33mwarn\\x1b[0m");
+}
+`);
+  const rsTuiRules = new Set(runPath(rsTuiSlop).findings.map((f) => f.rule));
+  assert.ok(rsTuiRules.has('nested-card-box-soup'), `Ratatui missing box-soup: ${[...rsTuiRules]}`);
+  assert.ok(rsTuiRules.has('tui-ansi-without-nocolor'), `Rust CLI missing tui-ansi-without-nocolor: ${[...rsTuiRules]}`);
+
+  const gdSlop = path.join(tmp, 'menu_slop.gd');
+  fs.writeFileSync(gdSlop, `func open():
+\ttween.set_trans(Tween.TRANS_ELASTIC)
+`);
+  assert.deepEqual(runPath(gdSlop).findings.map((f) => f.rule), ['bounce-elastic-easing']);
+
+  const qmlSlop = path.join(tmp, 'Header.qml');
+  fs.writeFileSync(qmlSlop, `Text { font.pixelSize: 16 }\n`);
+  assert.deepEqual(runPath(qmlSlop).findings.map((f) => f.rule), ['qt-fixed-pixel-font']);
+  console.log('ok 15 - cross-stack anti-boxiness/anti-slop and native floor guards (Compose, Flutter, SwiftUI, XAML, Streamlit, Ratatui, Godot, Qt, CLI/TUI) catch defects with clean negative controls');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
