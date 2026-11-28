@@ -22,7 +22,7 @@ Evidence: validation and checkout research, WCAG redundant-entry/accessible-auth
 ## Input semantics and mobile adaptation
 
 - Use correct autocomplete/input purpose tokens (web examples: `name`, `email`, `tel`, `url`, `postal-code`, payment fields, and `autocomplete="username webauthn"` for passkey conditional UI; or native content-type/autofill equivalents), input types/modes, virtual keyboard layout, `enterkeyhint` (`search`, `send`, `next`, `done`, `go`), capitalization/autocorrect settings, and paste behavior.
-- **Trim accidental leading and trailing spaces** introduced by IMEs, mobile autocorrect, or clipboard paste before validation and submission so `" user@example.com "` does not fail erroneously.
+- **Trim accidental leading and trailing spaces on non-secret structured fields** (such as email, URL, postal code, coupon, or verification code) introduced by IMEs, mobile autocorrect, or clipboard paste before validation and submission so `" user@example.com "` does not fail erroneously. **Never trim passwords, passphrases, or opaque secrets**—preserve every character verbatim so leading or trailing spaces in existing credentials never break sign-in.
 - **Disable spellcheck on non-prose identifiers**: turn off spellcheck/autocorrect on email addresses, usernames, verification codes, API keys, URLs, and postal codes (e.g., `spellcheck="false"` on web; `.autocorrectionDisabled()` on SwiftUI; `InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS` on Android).
 - **Never silently block keystrokes in numeric or formatted fields**: allow typing and pasting freely, then show clear inline guidance if invalid characters remain. Silently swallowing keys looks like a broken keyboard and breaks IME/assistive input.
 - **No `autofocus` on touch/mobile devices**: auto-focusing an input on load pops the virtual keyboard over half the viewport, hides page headings/context, and disorients screen-reader users (reserve auto-focus for dedicated desktop-only single-task dialogs or command palettes).
@@ -46,13 +46,13 @@ Do not validate required empty fields aggressively before the user has had a cha
 
 Pattern: `<exact failure cause>` + `<what was preserved>` + `<how to fix>`.
 
-Use **adaptive validation error messages** tailored to the exact failure cause rather than collapsing every failure into `"Invalid input"`:
+Use **adaptive validation error messages** tailored to the exact failure cause rather than collapsing every failure into `"Invalid input"` (while guarding against account-existence enumeration on public/sensitive auth flows):
 
 | Input failure | Generic (avoid) | Adaptive cause-specific message (use) |
 |---|---|---|
 | Email missing `@` | “Invalid email.” | “Add an `@` symbol to your email address (for example, `name@domain.com`).” |
 | Email invalid domain | “Invalid email.” | “Check the domain after `@`—`gmial` looks incomplete or misspelled.” |
-| Email already registered | “Invalid email.” | “An account with `name@domain.com` already exists. Sign in or reset your password.” |
+| Account signup / recovery (sensitive public flow) | “Invalid email.” / “Email already exists.” (leaks account membership) | “If this email can be registered or already has an account, we sent next steps to your inbox.” (Deliver sign-in/reset guidance via the existing email channel; reserve explicit “already registered” wording only for internal/non-sensitive flows where membership disclosure is explicitly acceptable.) |
 | Card expiry malformed | “Invalid input.” | “Enter the expiry month as two digits, for example `09`. Your other payment details are unchanged.” |
 | Numeric field has letters | *(silently blocks keys)* | “Enter digits only for routing number (9 digits). Your other entries are preserved.” |
 

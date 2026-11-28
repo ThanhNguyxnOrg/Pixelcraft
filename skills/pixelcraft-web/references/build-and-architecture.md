@@ -175,7 +175,7 @@ Measure production performance **after** analytics, GTM, ad pixels, A/B testing,
 |---|---|---|
 | Content-hashed build assets (`/_next/static/*`, `/assets/*.[hash].*`, subset `.woff2`) | `public, max-age=31536000, immutable` | Safe 1-year browser + CDN edge caching; filename changes on rebuild |
 | Public SSG/ISR HTML & public JSON feeds | `public, max-age=0, s-maxage=60, stale-while-revalidate=86400` | Instant CDN edge response with background revalidation |
-| Authenticated, user-specific, checkout, or tenant-scoped HTML/API | `private, no-store` (+ `Vary: Cookie, Authorization` if shared proxy exists) | Prevents catastrophic cross-tenant/session cache poisoning at CDN edge |
+| Authenticated, user-specific, checkout, tenant-scoped, or any sensitive/token-bearing HTML/API (including unauthenticated password-reset, magic-link, or invite/verification responses) | `private, no-store` (+ `Vary: Cookie, Authorization` if shared proxy exists) | Prevents cross-tenant/session cache poisoning and caching of sensitive PII or one-time tokens at shared proxies and browsers |
 
 Ship these baseline HTTP security headers on every HTML response (via edge middleware, CDN rules, or reverse proxy) alongside **isolated PR preview deployments** and a tested **instant rollback plan** (previous immutable artifact alias or CDN/edge deployment promotion):
 
@@ -189,11 +189,11 @@ Ship these baseline HTTP security headers on every HTML response (via edge middl
 
 - **`bfcache` (Back/Forward Cache) eligibility**: instant browser back/forward restores cut navigation latency to near zero and protect LCP/INP.
   - Register **zero `unload` listeners** anywhere in app or third-party code—use **`pagehide`** and **`visibilitychange`** (with `navigator.sendBeacon`) instead, and send `Permissions-Policy: unload=()` where compatible.
-  - Reserve **`Cache-Control: no-store`** strictly for sensitive authenticated/checkout/financial pages; use `no-cache` or `max-age=0` on ordinary public/content pages so `bfcache` stays eligible.
+  - Use **`Cache-Control: no-store`** for **all sensitive responses**—including authenticated, checkout, financial, PII-bearing, and unauthenticated token-bearing pages such as password-reset or magic-link flows (OWASP); use `no-cache` or `max-age=0` on ordinary non-sensitive public/content pages so `bfcache` stays eligible.
   - Close open `WebSocket`s, `IndexedDB` transactions, Web Locks, and broadcast/media streams in `pagehide`, and reconnect/refresh stale UI in `pageshow` when **`event.persisted === true`**.
   - Verify in **Chrome DevTools → Application → Back/forward cache → Test back/forward cache** (`rendered`).
 - **Zero DevTools Console warnings or errors**: production and preview builds must emit **0** uncaught errors, React/Vue/Svelte hydration mismatches, deprecation warnings, duplicate-key warnings, CSP violations, or missing-asset `404`s during normal navigation and primary flows.
-- **Unused dependencies & dead-code cleanup**: run **`knip`** or **`depcheck`** (or the active backend/frontend language's dead-code analyzer) before release to purge unused packages, orphan modules, and unreferenced exports.
+- **Unused dependencies & dead-code cleanup**: run **`knip`** or **`depcheck`** (or the active backend/frontend language's dead-code analyzer) before release to purge unused packages, orphan internal modules, and unreferenced internal exports while preserving supported public API exports consumed outside the repository.
 - **Avoid tree-shaking-hostile barrel icon imports**: never pull an entire icon suite into the initial bundle through unoptimized barrel re-exports (`import * as Icons` or framework bundlers that fail to tree-shake a massive barrel). Prefer direct icon imports (`lucide-react/icons/...`), compiler `optimizePackageImports` rules, or a static SVG symbol sprite.
 - **`< 500 ms` mutation round-trips with optimistic/pending feedback**: engineer common create/update/toggle mutations to complete in **`< 500 ms`** at p75, acknowledge every trigger visually within `<= 100 ms` via optimistic UI or localized pending indicators, and roll back cleanly with preserved input if the server rejects.
 
@@ -211,10 +211,10 @@ Ship these baseline HTTP security headers on every HTML response (via edge middl
 | Use `oxc` and `build.rolldownOptions` on Vite 8+ | Copy legacy `esbuild` / `optimizeDeps.esbuildOptions` snippets into Vite 8 configs |
 | Mark `react` / `react-dom` as `singleton: true` in Module Federation | Load duplicate React runtimes across host and remote containers |
 | Use `pagehide` / `visibilitychange`, `Permissions-Policy: unload=()`, `max-age=0`/`no-cache` on ordinary routes, and restore on `pageshow` (`event.persisted`) | Attach `unload` listeners or broadcast `Cache-Control: no-store` globally, killing `bfcache` |
-| Keep DevTools Console at `0` warnings/errors, prune dead code/deps with `knip`/`depcheck`, and use tree-shakeable icon imports | Ship hydration warnings, stale packages, or barrel icon imports that bloat initial JS |
+| Keep DevTools Console at `0` warnings/errors, prune dead internal code/deps with `knip`/`depcheck` (preserving supported public exports), and use tree-shakeable icon imports | Ship hydration warnings, stale packages, or barrel icon imports that bloat initial JS |
 | Target `< 500 ms` p75 mutation round-trips with immediate (`<= 100 ms`) optimistic/pending feedback and safe rollback | Leave buttons unresponsive during multi-second network mutations |
 | Gate 3rd-party pixels/chat behind Zaraz/Partytown, click-to-load facades, and fixed Consent Mode v2 UI | Load GTM, Intercom, and YouTube iframes synchronously on `<head>` or push layout down with a late cookie bar |
-| Serve `immutable` cache headers on hashed assets, `private, no-store` on auth routes, CSP/HSTS/`nosniff`, PR previews, and a rollback plan | Cache personalized responses at the CDN edge or ship production changes without preview isolation and rollback |
+| Serve `immutable` cache headers on hashed assets, `private, no-store` on all sensitive/auth/token-bearing responses, CSP/HSTS/`nosniff`, PR previews, and a rollback plan | Cache personalized or token-bearing responses at the CDN edge or ship production changes without preview isolation and rollback |
 | Ship a tested legacy `301` redirect map, `/llms.txt`, and `1200×630` HTTPS PNG/JPEG `og:image` tags | Drop old indexed URLs to `404` on redesign or use relative/WebP/SVG `og:image` URLs that break in Zalo/Slack |
 | Persist offline state in IndexedDB/Cache API and use Serwist/Workbox | Store state in Service Worker module globals that vanish when the worker sleeps |
 | Match rendering strategy (SSG/ISR/Islands/SSR/SPA) and initial JS+CSS budget (`<= 150–700 KB` by class) to route interactivity | Ship a `3.1 MB` showcase-bloated SPA bundle for a content/marketing site |

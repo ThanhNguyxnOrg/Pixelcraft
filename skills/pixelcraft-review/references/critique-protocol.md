@@ -76,7 +76,7 @@ Classify every comment:
 
 ## Hybrid Weighted 100-Point Studio Rubric (with Hard-Floor Lock)
 
-Score full reviews and pre-release evaluations across five weighted pillars (computed and enforced alongside `.pixelcraft/acceptance.json` via `node scripts/check-acceptance.mjs`):
+Score full reviews and pre-release evaluations across five weighted pillars (computed and enforced alongside `.pixelcraft/acceptance.json` via `node scripts/check-acceptance.mjs .pixelcraft/acceptance.json --require-rubric`):
 
 | Pillar | Weight | Scope evaluated |
 |---|---:|---|
