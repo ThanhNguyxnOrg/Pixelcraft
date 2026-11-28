@@ -273,15 +273,15 @@ function runContractChecks() {
     record('check-email', 'static', () => {
       const html = path.join(tmp, 'mail.html');
       const txt = path.join(tmp, 'mail.txt');
-      fs.writeFileSync(html, '<!doctype html><html lang="en"><head><title>Receipt</title></head><body><table role="presentation"><tr><td>Order confirmed at <a href="https://example.com/1">portal</a>.</td></tr></table></body></html>');
+      fs.writeFileSync(html, '<!doctype html><html lang="en"><head><title>Receipt</title></head><body><div role="article" lang="en" dir="ltr"><table role="presentation"><tr><td>Order confirmed at <a href="https://example.com/1">billing portal</a>.</td></tr></table></div></body></html>');
       fs.writeFileSync(txt, 'Order confirmed: https://example.com/1\n');
       const ok = runNode('skills/pixelcraft-visual-qa/scripts/check-email.mjs', [html, '--plaintext', txt, '--json']);
       expect(ok.status === 0 && JSON.parse(ok.stdout).pass === true, 'valid email should pass');
       const bad = path.join(tmp, 'bad-mail.html');
-      fs.writeFileSync(bad, '<html><body><div style="display: flex"><img src="a.png"></div></body></html>');
+      fs.writeFileSync(bad, '<html><body><div style="display: flex"><img src="a.webp"><svg></svg></div></body></html>');
       const fail = runNode('skills/pixelcraft-visual-qa/scripts/check-email.mjs', [bad, '--json']);
       expect(fail.status === 1, 'unsafe email should fail');
-      return 'clean email + plaintext PASS; Outlook-unsafe CSS + missing alt FAIL';
+      return 'clean email + plaintext PASS; Outlook CSS + WebP + inline SVG + missing body lang/dir FAIL';
     });
 
     // 6. check-tui contract
@@ -300,14 +300,14 @@ function runContractChecks() {
     // 7. check-pdf contract
     record('check-pdf', 'static', () => {
       const good = path.join(tmp, 'ok.pdf');
-      fs.writeFileSync(good, Buffer.from('%PDF-1.7\n1 0 obj << /Type /Page /StructTreeRoot 2 0 R /MarkInfo << /Marked true >> /Lang (en) /Title (Invoice) /FontFile2 3 0 R >> endobj\n%%EOF\n', 'latin1'));
+      fs.writeFileSync(good, Buffer.from('%PDF-1.7\n1 0 obj << /Type /Page /StructTreeRoot 2 0 R /MarkInfo << /Marked true >> /ViewerPreferences << /DisplayDocTitle true >> /Lang (en) /Title (Invoice) /FontFile2 3 0 R >> endobj\n%%EOF\n', 'latin1'));
       const ok = runNode('skills/pixelcraft-visual-qa/scripts/check-pdf.mjs', [good, '--json']);
       expect(ok.status === 0 && JSON.parse(ok.stdout).pass === true, 'tagged PDF should pass');
       const bad = path.join(tmp, 'bad.pdf');
       fs.writeFileSync(bad, Buffer.from('%PDF-1.4\n1 0 obj << /Type /Page >> endobj\n%%EOF\n', 'latin1'));
       const fail = runNode('skills/pixelcraft-visual-qa/scripts/check-pdf.mjs', [bad, '--json']);
       expect(fail.status === 1, 'untagged PDF should fail');
-      return 'tagged PDF with embedded font PASS; untagged PDF FAIL';
+      return 'tagged PDF with DisplayDocTitle & embedded font PASS; untagged PDF FAIL';
     });
 
     // 8. check-acceptance contract
@@ -336,6 +336,17 @@ function runContractChecks() {
       const clean = runNode('skills/pixelcraft-review/scripts/check-acceptance.mjs', [accFile, '--json']);
       expect(clean.status === 0 && JSON.parse(clean.stdout).grade === 'PASS_STUDIO_10K_20K', 'completed checklist should exit 0 PASS_STUDIO_10K_20K');
       return '14-platform checklist init=FAIL(exit 1) -> Rule #0.3 verified -> PASS_STUDIO_10K_20K(exit 0)';
+    });
+
+    // 9. verify-loop contract
+    record('verify-loop', 'static', () => {
+      const cleanHtml = path.join(root, 'skills/pixelcraft-review/scripts/fixtures/clean.html');
+      const ok = runNode('skills/pixelcraft-visual-qa/scripts/verify-loop.mjs', ['--target', cleanHtml, '--no-history', '--json']);
+      expect(ok.status === 0 && JSON.parse(ok.stdout).verdict === 'PASS', 'clean target should exit 0 PASS');
+      const slopHtml = path.join(root, 'skills/pixelcraft-review/scripts/fixtures/slop.html');
+      const blocked = runNode('skills/pixelcraft-visual-qa/scripts/verify-loop.mjs', ['--target', slopHtml, '--no-history', '--json']);
+      expect(blocked.status === 1 && JSON.parse(blocked.stdout).verdict === 'BLOCKED_FIX_AND_RERUN', 'slop target must exit 1 BLOCKED_FIX_AND_RERUN');
+      return 'clean target PASS (exit 0); slop target BLOCKED_FIX_AND_RERUN (exit 1)';
     });
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

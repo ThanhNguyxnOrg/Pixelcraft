@@ -81,17 +81,19 @@ try {
   assert.equal(failJson.failedPairs, 1);
   console.log('ok 2 - check-contrast.mjs computes exact WCAG 2.2 + APCA Lc for hex/rgb/oklch/DTCG tokens and modes');
 
-  // 3. check-email.mjs: clean HTML + plaintext passes; Outlook CSS, Gmail >102KB, missing alt/role/lang/title, empty plaintext fail
+  // 3. check-email.mjs: clean HTML + plaintext passes; Outlook CSS, Gmail >102KB, missing body lang/dir, bare link text, WebP/AVIF, inline SVG, empty plaintext fail
   const goodEmail = path.join(tmp, 'good-email.html');
   const goodText = path.join(tmp, 'good-email.txt');
   fs.writeFileSync(goodEmail, `<!doctype html>
 <html lang="en">
 <head><title>Invoice #4821</title></head>
 <body>
-  <table role="presentation" width="600" cellpadding="0" cellspacing="0">
-    <tr><td><img src="https://example.com/logo.png" alt="Northwind Billing" width="120" height="32"></td></tr>
-    <tr><td>Invoice #4821 for USD 42.00 is ready. View details at <a href="https://example.com/inv/4821">billing portal</a>.</td></tr>
-  </table>
+  <div role="article" aria-roledescription="email" lang="en" dir="ltr">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0">
+      <tr><td><img src="https://example.com/logo.png" alt="Northwind Billing" width="120" height="32"></td></tr>
+      <tr><td>Invoice #4821 for USD 42.00 is ready. View details at <a href="https://example.com/inv/4821">billing portal</a>.</td></tr>
+    </table>
+  </div>
 </body>
 </html>
 `);
@@ -106,13 +108,17 @@ try {
   const badEmail = path.join(tmp, 'bad-email.html');
   const emptyText = path.join(tmp, 'empty-email.txt');
   fs.writeFileSync(badEmail, `<html><head><style>.wrap { display: flex; color: var(--brand); } .grid { display: grid; position: fixed; }</style></head>
-<body><table><tr><td><img src="x.png"></td></tr></table>${' '.repeat(105 * 1024)}</body></html>`);
+<body><table><tr><td><img src="x.webp"><svg width="16" height="16"></svg><a href="https://example.com/x">Click here</a></td></tr></table>${' '.repeat(105 * 1024)}</body></html>`);
   fs.writeFileSync(emptyText, '   \n');
   const emailFail = runScript('check-email.mjs', [badEmail, '--plaintext', emptyText, '--json']);
   assert.equal(emailFail.status, 1, 'bad email must fail');
   const emailFailJson = JSON.parse(emailFail.stdout);
   const emailRules = new Set(emailFailJson.findings.map((f) => f.rule));
-  for (const expected of ['gmail-clip-risk', 'missing-lang', 'missing-title', 'outlook-unsafe-css', 'img-missing-alt', 'layout-table-missing-role', 'plaintext-empty']) {
+  for (const expected of [
+    'gmail-clip-risk', 'missing-lang', 'missing-body-lang', 'missing-body-dir',
+    'missing-title', 'outlook-unsafe-css', 'img-missing-alt', 'email-webp-avif-image',
+    'email-inline-svg', 'non-descriptive-link-text', 'layout-table-missing-role', 'plaintext-empty',
+  ]) {
     assert.ok(emailRules.has(expected), `missing email finding '${expected}': ${[...emailRules]}`);
   }
 
@@ -126,7 +132,7 @@ try {
   <title>Spring Release</title>
   <style>@layer base { .btn { color: #111111; } } ${'/*p*/'.repeat(3500)}</style>
 </head>
-<body>
+<body lang="en" dir="ltr">
   <div style="display:none;max-height:0;overflow:hidden;">Preview copy &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
   <table role="presentation" width="600">
     <tr><td>Xin chao {{customer_name}}, <a href="https://example.com/buy"><img src="https://example.com/cta.png" alt=""></a></td></tr>
@@ -145,9 +151,9 @@ try {
   const headerPass = runScript('check-email.mjs', [goodEmail, '--plaintext', goodText, '--headers', goodHeaders, '--json']);
   assert.equal(headerPass.status, 0, headerPass.stderr || headerPass.stdout);
   assert.equal(JSON.parse(headerPass.stdout).headersStatus, 'pass');
-  console.log('ok 3 - check-email.mjs catches Gmail 102KB/>16KB style/@layer, Outlook CSS, image-only CTAs, merge tags, RFC 8058 headers, and plaintext gaps');
+  console.log('ok 3 - check-email.mjs catches Gmail 102KB/>16KB style/@layer, body lang/dir, bare links, WebP/AVIF, inline SVG, Outlook CSS, image-only CTAs, merge tags, RFC 8058 headers, and plaintext gaps');
 
-  // 4. check-tui.mjs: clean capture & live NO_COLOR command pass; ZWJ/VS16/NFD grapheme width exact; ANSI/overflow/6-step teardown fail
+  // 4. check-tui.mjs: clean capture & live NO_COLOR command pass; ZWJ/VS16/NFD grapheme width exact; ANSI/overflow/6-step teardown fail; --expect-json JSON/NDJSON check
   const goodTui = path.join(tmp, 'good-tui.txt');
   // Family ZWJ emoji (2 cols) + Warning VS16 (2 cols) + NFD Vietnamese "Tiếng Việt" (10 cols) + CJK "日本" (4 cols)
   const graphemeLine = '👨‍👩‍👧‍👦 ⚠️ Tie\u0302\u0301ng Vie\u0323\u0302t 日本';
@@ -174,6 +180,28 @@ try {
   assert.equal(tuiCmdJson.label, 'rendered');
   assert.equal(tuiCmdJson.pass, true);
 
+  // --expect-json valid JSON, valid NDJSON/JSONL, and polluted prose stdout failure
+  const tuiJsonOk = runScript('check-tui.mjs', [
+    '--expect-json', '--json', '--', process.execPath, '-e',
+    'console.log(JSON.stringify({ ok: true, count: 3 })); console.error("hint on stderr");',
+  ]);
+  assert.equal(tuiJsonOk.status, 0, tuiJsonOk.stdout || tuiJsonOk.stderr);
+  assert.equal(JSON.parse(tuiJsonOk.stdout).jsonFormat, 'json');
+
+  const tuiNdjsonOk = runScript('check-tui.mjs', [
+    '--expect-json', '--json', '--', process.execPath, '-e',
+    'console.log(JSON.stringify({ event: "start" })); console.log(JSON.stringify({ event: "done" }));',
+  ]);
+  assert.equal(tuiNdjsonOk.status, 0, tuiNdjsonOk.stdout || tuiNdjsonOk.stderr);
+  assert.equal(JSON.parse(tuiNdjsonOk.stdout).jsonFormat, 'ndjson');
+
+  const tuiJsonBad = runScript('check-tui.mjs', [
+    '--expect-json', '--json', '--', process.execPath, '-e',
+    'console.log("Fetching data...\\n{\\"ok\\":true}");',
+  ]);
+  assert.equal(tuiJsonBad.status, 1, 'prose leaked onto stdout under --expect-json must fail');
+  assert.ok(JSON.parse(tuiJsonBad.stdout).findings.some((f) => f.rule === 'invalid-json-stdout'));
+
   const tuiFailAnsiWidth = runScript('check-tui.mjs', [
     '--cols', '40', '--json', '--', process.execPath, '-e',
     'process.stdout.write("\\x1b[?1049h\\x1b[?2004h\\x1b[?1006h\\x1b[>1u\\x1b[31m" + "X".repeat(55) + "\\x1b[0m\\n"); process.exit(1);',
@@ -188,19 +216,20 @@ try {
   assert.match(teardownMsgs, /2004h/, 'should report unclosed bracketed paste ?2004h');
   assert.match(teardownMsgs, /1006h/, 'should report unclosed mouse tracking ?1006h');
   assert.match(teardownMsgs, /Kitty keyboard/, 'should report unclosed Kitty keyboard push');
-  console.log('ok 4 - check-tui.mjs validates UAX #29 grapheme widths (ZWJ/VS16/NFD/CJK), NO_COLOR, 6-step teardown leaks, and exit status');
+  console.log('ok 4 - check-tui.mjs validates UAX #29 grapheme widths, --expect-json JSON/NDJSON stdout, NO_COLOR, 6-step teardown leaks, and exit status');
 
-  // 5. check-pdf.mjs: valid tagged PDF passes; subset font missing /ToUnicode fails; --prepress checks /TrimBox /BleedBox /OutputIntents
+  // 5. check-pdf.mjs: valid tagged PDF passes; missing DisplayDocTitle fails; PDF/UA-2/WTPDF/Artifact markers exposed; subset font missing /ToUnicode fails; --prepress checks /TrimBox /BleedBox /OutputIntents
   const goodPdf = path.join(tmp, 'tagged.pdf');
   fs.writeFileSync(goodPdf, Buffer.from(
-    '%PDF-1.7\n'
-    + '1 0 obj << /Type /Catalog /Pages 2 0 R /StructTreeRoot 5 0 R /MarkInfo << /Marked true >> /Lang (en-US) >> endobj\n'
+    '%PDF-2.0\n'
+    + '1 0 obj << /Type /Catalog /Pages 2 0 R /StructTreeRoot 5 0 R /MarkInfo << /Marked true >> /ViewerPreferences << /DisplayDocTitle true >> /Lang (en-US) >> endobj\n'
     + '2 0 obj << /Type /Pages /Count 2 /Kids [3 0 R 4 0 R] >> endobj\n'
     + '3 0 obj << /Type /Page /Parent 2 0 R >> endobj\n'
     + '4 0 obj << /Type /Page /Parent 2 0 R >> endobj\n'
-    + '5 0 obj << /Type /StructTreeRoot >> endobj\n'
+    + '5 0 obj << /Type /StructTreeRoot /K [/Artifact /Artifact] >> endobj\n'
     + '6 0 obj << /Title (Quarterly Statement) >> endobj\n'
     + '7 0 obj << /Type /FontDescriptor /FontFile2 8 0 R >> endobj\n'
+    + '8 0 obj << /Metadata (pdfuaid:part>2< wtpdf) >> endobj\n'
     + '%%EOF\n',
     'latin1',
   ));
@@ -211,13 +240,18 @@ try {
   assert.equal(pdfPassJson.validHeader, true);
   assert.equal(pdfPassJson.pageCount, 2);
   assert.equal(pdfPassJson.markers.structTreeRoot, true);
+  assert.equal(pdfPassJson.markers.displayDocTitle, true);
+  assert.equal(pdfPassJson.markers.pdfUa2, true);
+  assert.equal(pdfPassJson.markers.wtpdf, true);
+  assert.equal(pdfPassJson.markers.artifactMarkers, 2);
   assert.equal(pdfPassJson.markers.embeddedFonts, true);
+  assert.match(pdfPassJson.matterhornManualAuditNote, /Matterhorn/i);
   assert.equal(pdfPassJson.pass, true);
 
   const subsetNoUnicodePdf = path.join(tmp, 'subset-no-unicode.pdf');
   fs.writeFileSync(subsetNoUnicodePdf, Buffer.from(
     '%PDF-1.7\n'
-    + '1 0 obj << /Type /Catalog /StructTreeRoot 2 0 R /MarkInfo << /Marked true >> /Lang (vi-VN) /Title (Bao Cao) >> endobj\n'
+    + '1 0 obj << /Type /Catalog /StructTreeRoot 2 0 R /MarkInfo << /Marked true >> /ViewerPreferences << /DisplayDocTitle true >> /Lang (vi-VN) /Title (Bao Cao) >> endobj\n'
     + '3 0 obj << /Type /Page >> endobj\n'
     + '4 0 obj << /Type /Font /Subtype /Type0 /BaseFont /ABCDEF+BeVietnamPro /Encoding /Identity-H /FontFile2 5 0 R >> endobj\n'
     + '%%EOF\n',
@@ -237,7 +271,7 @@ try {
   const prepressPassPdf = path.join(tmp, 'prepress-ok.pdf');
   fs.writeFileSync(prepressPassPdf, Buffer.from(
     '%PDF-1.7\n'
-    + '1 0 obj << /Type /Catalog /StructTreeRoot 2 0 R /MarkInfo << /Marked true >> /Lang (en) /Title (Brochure) /OutputIntents [9 0 R] >> endobj\n'
+    + '1 0 obj << /Type /Catalog /StructTreeRoot 2 0 R /MarkInfo << /Marked true >> /ViewerPreferences << /DisplayDocTitle true >> /Lang (en) /Title (Brochure) /OutputIntents [9 0 R] >> endobj\n'
     + '3 0 obj << /Type /Page /TrimBox [0 0 595 842] /BleedBox [-8.5 -8.5 603.5 850.5] >> endobj\n'
     + '4 0 obj << /Type /Font /Subtype /Type0 /BaseFont /ABCDEF+Fraunces /ToUnicode 6 0 R /FontFile2 7 0 R >> endobj\n'
     + '%%EOF\n',
@@ -249,9 +283,9 @@ try {
   const untaggedPdf = path.join(tmp, 'untagged.pdf');
   fs.writeFileSync(untaggedPdf, Buffer.from('%PDF-1.4\n1 0 obj << /Type /Page >> endobj\n%%EOF\n', 'latin1'));
   const pdfFail = runScript('check-pdf.mjs', [untaggedPdf, '--json']);
-  assert.equal(pdfFail.status, 1, 'untagged PDF without fonts/lang/title must fail');
+  assert.equal(pdfFail.status, 1, 'untagged PDF without fonts/lang/title/DisplayDocTitle must fail');
   const pdfFailRules = new Set(JSON.parse(pdfFail.stdout).findings.map((f) => f.rule));
-  for (const expected of ['missing-struct-tree', 'missing-mark-info', 'missing-pdf-lang', 'missing-pdf-title', 'unembedded-fonts']) {
+  for (const expected of ['missing-struct-tree', 'missing-mark-info', 'missing-pdf-lang', 'missing-pdf-title', 'missing-display-doc-title', 'unembedded-fonts']) {
     assert.ok(pdfFailRules.has(expected), `missing PDF finding '${expected}': ${[...pdfFailRules]}`);
   }
 
@@ -260,7 +294,7 @@ try {
   const fakePdfRes = runScript('check-pdf.mjs', [fakePdf, '--json']);
   assert.equal(fakePdfRes.status, 1);
   assert.equal(JSON.parse(fakePdfRes.stdout).findings[0].rule, 'invalid-pdf-header');
-  console.log('ok 5 - check-pdf.mjs validates %PDF header, PDF/UA markers, embedded fonts, /ToUnicode CMap, and --prepress PDF/X gates');
+  console.log('ok 5 - check-pdf.mjs validates %PDF header, PDF/UA-2/WTPDF/DisplayDocTitle/Artifact markers, embedded fonts, /ToUnicode CMap, and --prepress PDF/X gates');
 
   // 6. check-acceptance.mjs: all 14 platforms initialize cleanly, pending/static-on-rendered fail (Rule #0.3), PASS_STUDIO_10K_20K & EXCEEDS_STUDIO pass
   const acceptanceCli = path.join(root, 'skills/pixelcraft-review/scripts/check-acceptance.mjs');

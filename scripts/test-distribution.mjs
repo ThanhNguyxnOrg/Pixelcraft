@@ -124,6 +124,8 @@ for (const expected of [
   'plugin.json',
   'gemini-extension.json',
   'GEMINI.md',
+  'hooks/hooks.json',
+  'scripts/pixelcraft-stop-hook.mjs',
   'scripts/build-skill-zips.mjs',
   '.claude-plugin/marketplace.json',
   '.claude-plugin/plugin.json',

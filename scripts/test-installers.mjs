@@ -147,7 +147,7 @@ try {
     assert.match(checkMjml.stderr, /check-email\.mjs/);
 
     const samplePdf = path.join(nodeProject, 'doc.pdf');
-    fs.writeFileSync(samplePdf, Buffer.from('%PDF-1.7\n1 0 obj << /Type /Page /StructTreeRoot 2 0 R /MarkInfo << /Marked true >> /Lang (en) /Title (Test) /FontFile2 3 0 R >> endobj\n%%EOF\n', 'latin1'));
+    fs.writeFileSync(samplePdf, Buffer.from('%PDF-1.7\n1 0 obj << /Type /Page /StructTreeRoot 2 0 R /MarkInfo << /Marked true >> /ViewerPreferences << /DisplayDocTitle true >> /Lang (en) /Title (Test) /FontFile2 3 0 R >> endobj\n%%EOF\n', 'latin1'));
     const checkPdf = run(process.execPath, [cli, 'check', samplePdf, '--json'], nodeProject);
     assert.equal(JSON.parse(checkPdf).pass, true);
     console.log('ok - CLI doctor, remove, init-router, and check subcommands work cleanly');

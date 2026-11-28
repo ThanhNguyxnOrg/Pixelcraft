@@ -474,6 +474,162 @@ input::placeholder { font-size: 13px; }
 `);
   assert.deepEqual(runPath(wave3GoodTsx).findings, [], `clean Wave 3 component should have zero findings: ${JSON.stringify(runPath(wave3GoodTsx).findings)}`);
   console.log('ok 12 - mobile-input-zoom-risk, div-as-link-or-button, disabled-button-tooltip, alert-with-aria-live, and bfcache-unload-listener catch real defects with zero false positives');
+
+  // 13. Wave 4 +6 Non-Web Native guards: SwiftUI fixed font, RN allowFontScaling=false, Electron unsafe webPreferences, Tauri unsafe config, Android edge-to-edge optout & deprecated onBackPressed
+  const swiftFixedBad = path.join(tmp, 'FixedFontView.swift');
+  fs.writeFileSync(swiftFixedBad, `import SwiftUI
+struct FixedFontView: View {
+  var body: some View {
+    Text("Invoice").font(.system(size: 16))
+    Text("Code").font(Font.custom("IBM Plex", fixedSize: 14))
+  }
+}
+`);
+  assert.deepEqual(runPath(swiftFixedBad).findings.map((f) => f.rule), ['swiftui-fixed-size-font', 'swiftui-fixed-size-font']);
+
+  const swiftDynamicGood = path.join(tmp, 'DynamicFontView.swift');
+  fs.writeFileSync(swiftDynamicGood, `import SwiftUI
+struct DynamicFontView: View {
+  @ScaledMetric var titleSize: CGFloat = 18
+  var body: some View {
+    Text("Invoice").font(.body)
+    Text("Code").font(.custom("IBM Plex", size: 14, relativeTo: .body))
+  }
+}
+`);
+  assert.deepEqual(runPath(swiftDynamicGood).findings, [], 'SwiftUI Dynamic Type fonts must pass');
+
+  const rnBad = path.join(tmp, 'Badge.tsx');
+  fs.writeFileSync(rnBad, `export const Badge = () => <Text allowFontScaling={false}>Status</Text>;\n`);
+  assert.deepEqual(runPath(rnBad).findings.map((f) => f.rule), ['rn-allow-font-scaling-false']);
+
+  const electronBad = path.join(tmp, 'main.mjs');
+  fs.writeFileSync(electronBad, `const win = new BrowserWindow({
+  webPreferences: {
+    nodeIntegration: true,
+    contextIsolation: false,
+    sandbox: false,
+  },
+});
+`);
+  assert.deepEqual(
+    runPath(electronBad).findings.map((f) => f.rule),
+    ['electron-unsafe-webpreferences', 'electron-unsafe-webpreferences', 'electron-unsafe-webpreferences'],
+  );
+
+  const electronGood = path.join(tmp, 'main-safe.mjs');
+  fs.writeFileSync(electronGood, `const win = new BrowserWindow({
+  webPreferences: {
+    nodeIntegration: false,
+    contextIsolation: true,
+    sandbox: true,
+  },
+});
+`);
+  assert.deepEqual(runPath(electronGood).findings, [], 'hardened Electron webPreferences must pass');
+
+  const tauriDir = path.join(tmp, 'tauri-app');
+  fs.mkdirSync(path.join(tauriDir, 'capabilities'), { recursive: true });
+  const tauriConf = path.join(tauriDir, 'tauri.conf.json');
+  fs.writeFileSync(tauriConf, JSON.stringify({
+    app: {
+      withGlobalTauri: true,
+      security: {
+        csp: null,
+        dangerousDisableAssetCspModification: true,
+      },
+    },
+  }, null, 2));
+  const tauriCap = path.join(tauriDir, 'capabilities/default.json');
+  fs.writeFileSync(tauriCap, JSON.stringify({
+    identifier: 'default',
+    windows: ['*'],
+    permissions: ['core:default'],
+  }, null, 2));
+  const tauriFindings = runPath(tauriDir).findings.map((f) => f.rule);
+  assert.ok(tauriFindings.filter((r) => r === 'tauri-unsafe-security-config').length >= 4,
+    `expected >=4 tauri-unsafe-security-config hits, got ${JSON.stringify(tauriFindings)}`);
+
+  const androidXmlBad = path.join(tmp, 'themes.xml');
+  fs.writeFileSync(androidXmlBad, `<resources><style name="Theme.App"><item name="android:windowOptOutEdgeToEdgeEnforcement">true</item></style></resources>\n`);
+  assert.deepEqual(runPath(androidXmlBad).findings.map((f) => f.rule), ['android-edge-to-edge-optout']);
+
+  const androidKtBad = path.join(tmp, 'MainActivity.kt');
+  fs.writeFileSync(androidKtBad, `class MainActivity : ComponentActivity() {
+  override fun onBackPressed() {
+    super.onBackPressed()
+  }
+}
+`);
+  assert.deepEqual(runPath(androidKtBad).findings.map((f) => f.rule), ['android-deprecated-onbackpressed']);
+  console.log('ok 13 - Wave 4 non-web native guards (SwiftUI, RN, Electron, Tauri, Android 16 edge-to-edge & onBackPressed) work with zero false positives');
+
+  // 14. Wave 4 +11 Anti-Slop, Anti-Boxiness & Structural Quality guards + positive-paired fixes
+  const wave4BadTsx = path.join(tmp, 'Wave4Slop.tsx');
+  fs.writeFileSync(wave4BadTsx, `export function Wave4Slop() {
+  return (
+    <main>
+      <h1>Workspace</h1>
+      <h3>Skipped h2</h3>
+      <Card>
+        <Card>Nested box soup</Card>
+      </Card>
+      <div className="border shadow-xl p-4">Ghost card</div>
+      <div className="backdrop-blur-md">1</div>
+      <div className="backdrop-blur-md">2</div>
+      <div className="backdrop-blur-md">3</div>
+      <div className="backdrop-blur-md">4</div>
+      <span className="uppercase tracking-wider text-xs">Section 1</span>
+      <span className="uppercase tracking-wider text-xs">Section 2</span>
+      <span className="uppercase tracking-wider text-xs">Section 3</span>
+      <span className="uppercase tracking-wider text-xs">Section 4</span>
+      <button className="animate-bounce">✨ Generate</button>
+      <span className="animate-ping">Idle</span>
+      <p className="uppercase">Stop guessing. Start shipping fast — built with clarity — tuned for focus — designed for speed — ready today.</p>
+      <p className="text-justify">Justified paragraph without hyphenation creates awkward rivers.</p>
+    </main>
+  );
+}
+`);
+  const wave4Rules = new Set(runPath(wave4BadTsx).findings.map((f) => f.rule));
+  for (const expected of [
+    'heading-level-skip',
+    'nested-card-box-soup',
+    'hairline-border-plus-wide-shadow',
+    'glass-blur-overload',
+    'eyebrow-label-spam',
+    'bounce-elastic-easing',
+    'sparkle-ai-cliche',
+    'decorative-pulsing-dot',
+    'not-this-that-ai-copy',
+    'justified-or-allcaps-prose',
+    'em-dash-overuse',
+  ]) {
+    assert.ok(wave4Rules.has(expected), `missing Wave 4 rule '${expected}' in ${JSON.stringify([...wave4Rules])}`);
+  }
+
+  const wave4BadCss = path.join(tmp, 'bounce.css');
+  fs.writeFileSync(wave4BadCss, `.btn { transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+`);
+  assert.deepEqual(runPath(wave4BadCss).findings.map((f) => f.rule), ['bounce-elastic-easing']);
+
+  const wave4GoodTsx = path.join(tmp, 'Wave4Clean.tsx');
+  fs.writeFileSync(wave4GoodTsx, `export function Wave4Clean() {
+  return (
+    <main>
+      <h1>Ledger</h1>
+      <h2>Monthly Reconciliation</h2>
+      <p className="text-xs tracking-[0.06em] uppercase">Ledger · Q4 · 14 accounts</p>
+      <span data-live className="animate-ping motion-reduce:animate-none" aria-label="Live telemetry" />
+      <dialog className="border shadow-xl">Overlay dialog</dialog>
+      <p className="text-justify hyphens-auto">Clean hyphenated editorial copy without excessive punctuation.</p>
+    </main>
+  );
+}
+`);
+  assert.deepEqual(runPath(wave4GoodTsx).findings, [], `clean Wave 4 component should have zero findings: ${JSON.stringify(runPath(wave4GoodTsx).findings)}`);
+  console.log('ok 14 - all 11 Wave 4 anti-slop, anti-boxiness, and heading-hierarchy guards catch real defects with clean negative controls');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
