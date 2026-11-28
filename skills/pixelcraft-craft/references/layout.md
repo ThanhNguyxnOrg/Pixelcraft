@@ -8,6 +8,26 @@
 - Equal left/right content edges are often more important than identical internal column widths.
 - Cards are one containment tool, not a page structure. Consider tables, lists, editorial columns, comparison matrices, timelines, canvases, toolbars, inspectors, and spatial regions.
 
+## Anti-boxiness separation craft across stacks
+
+Execute the Containment Mode committed in `.pixelcraft/direction.md` (`pixelcraft-direction`) instead of wrapping every block in rounded bordered boxes:
+
+| Containment mode | Craft execution ("Do") | Box-soup violation ("Instead of") |
+|---|---|---|
+| **Mode 1: Open Canvas & Whitespace Proximity** | Use `2×–3×` outer-vs-inner spacing ratios, shared vertical edges, and decisive scale contrast to group items without borders or fills | Drawing thin gray outlines or white cards around static copy blocks |
+| **Mode 2: Typographic Hairlines & Index Rules** | Separate rows, specs, and KPIs with `1px` structural hairlines, tabular numerals, and aligned metadata rails (`border-block-end`, `HorizontalDivider`, `QFrame::HLine`, `1`-cell TUI rules) | Padded rounded boxes around every row, table, or metric readout |
+| **Mode 3: Full-Bleed Tonal & Material Field Shifts** | Shift background luminance/material edge-to-edge across major bands while keeping inner prose constrained (`45–75ch`) | Stacking floating bordered cards inside every tonal section |
+| **Mode 4: Asymmetric Split / Sticky Specimen** | Anchor one dominant real artifact/canvas beside a quiet narrative or control track (CSS sticky/split, `NavigationSplitView`, `QSplitter`, desktop inspector) | Shrinking the core artifact into a small thumbnail card inside a symmetrical grid |
+| **Mode 5: Selective Bounded Containers** | Reserve bounded cards strictly for discrete clickable, draggable, or side-by-side comparable items; pick **either** a crisp `1px` border **or** directional elevation | Card-in-card nesting (`nested-card-box-soup`), boxed static prose/KPIs, or `1px` border + wide blurry drop shadow ("ghost card") |
+
+Cross-stack separation idioms:
+- **Web:** alternate semantic `<section>` bands using whitespace, `1px` CSS Grid/Subgrid rules, or full-bleed surface tokens; vary container archetypes across adjacent sections.
+- **Mobile:** prefer edge-to-edge native lists with hairline dividers and full-bleed media headers; never waste `32–48px` of `390px` horizontal width on nested bordered card wrappers.
+- **Desktop:** separate regions with native split panes, source-list sidebars, inspector rails, and `1px` window dividers rather than floating web-style dashboard cards.
+- **TUI:** use column alignment, bold/dim/reverse weight, `1`-cell horizontal rules, and 2-column whitespace gutters rather than double-nested box borders that starve `80×24` terminals.
+- **Documents / Slides:** use typographic grids, generous margins, hairline tables, and full-bleed figures rather than tinted boxes around every bullet list or callout.
+- **Dashboards / Data Apps:** align KPI strips on a single hairline-divided rail above a dominant primary chart/table canvas rather than dropping every metric into its own shadowed tile.
+
 ## Grids and rhythm
 
 - Define a small spacing base (commonly 4 or 8 in screen UI) and semantic multipliers; dense expert tools may use a smaller rhythm but need stronger alignment discipline.

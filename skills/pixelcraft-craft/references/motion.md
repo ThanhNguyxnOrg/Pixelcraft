@@ -46,6 +46,11 @@ Overlays and interactive surfaces must preserve spatial causality and dismiss wi
 | **In-place icon swap cross-fade** | When an icon toggles state in place (copy → check, play → pause, show → hide, sort), cross-fade outgoing and incoming icons over **`150–200ms`** using opacity + slight **`scale` (`0.85 ↔ 1.0`)** + subtle **`blur(1–2px)`** inside one fixed bounding box | Overlap both icons in the same layout cell so button dimensions never shift. Fall back to instant swap or opacity-only crossfade under Reduced Motion. |
 | **Spinner anti-flicker** | (1) Wait **`150–300ms`** before showing a spinner so fast responses never flash; (2) once shown, hold for a **`300–500ms` minimum** before clearing so the indicator never blinks for a single frame; (3) **preserve button label & width** so entering/leaving loading causes zero horizontal layout jump | Keep the label in flow at `opacity: 0` (or reserve exact `min-width` / grid overlay slot) while centering the spinner over it; disable duplicate submission while maintaining accessible busy state (`aria-busy` / native status announcement). |
 
+### Positive-paired motion refusals ("Do X instead of Y")
+
+- **Crisp utilitarian easing over bounce/elastic overshoot:** use critically-damped springs (`ζ ≥ 0.85`) or brisk `ease-out` on utilitarian buttons, menus, forms, tabs, and dialogs—instead of `animate-bounce` or rubbery overshoot `cubic-bezier` curves (`bounce-elastic-easing`) that make operational software feel toy-like and slow down targeting. Reserve playful bounce strictly for explicit `Play` / game-juice moments when the direction calls for it.
+- **Verified live telemetry over decorative pulsing dots:** reserve pulsing indicator dots (`animate-ping` / animated beacons) strictly for real, live-connected telemetry (active WebSocket stream, active recording/call, live sensor feed) paired with accessible status text—instead of attaching pulsing dots to static hero badges, `"New"` / `"v2.0"` pills, or marketing status chips (`decorative-pulsing-dot`).
+
 ## Interruptible motion, Apple Gesture Physics & choreography discipline
 
 Every gesture-driven or multi-step transition must stay physically coherent and responsive on every frame:

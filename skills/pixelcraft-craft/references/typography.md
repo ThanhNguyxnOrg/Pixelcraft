@@ -47,6 +47,14 @@ Choose a typographic voice from the direction: editorial, instrumental, humanist
 - **Unified icon & glyph language:** match icon stroke weight, cap/join geometry, corner radius, and `1cap`/optical sizing to the active typeface—never mix rounded cartoon icons, sharp hairline technical glyphs, and solid fills across the same toolbar or navigation chrome.
 - **Optical size & tracking:** use `opsz` when available; avoid tracked-out lowercase; restrict subtle negative tracking (`-0.02em` to `-0.04em`) to large Latin display headlines—never body copy or scripts with combining marks/shaping. Preserve hanging punctuation and orphan/widow control where supported.
 
+### Positive-paired typography & microcopy refusals ("Do X instead of Y")
+
+- **Ragged-end or properly hyphenated prose:** set UI body prose ragged-end (`text-align: start`)—or pair `text-align: justify` strictly with `hyphens: auto` and a valid document `lang`—instead of unhyphenated justified paragraphs that tear open whitespace rivers (`justified-or-allcaps-prose`).
+- **Sentence case for prose blocks:** render multi-sentence descriptions and body paragraphs in natural sentence case instead of all-caps body blocks; reserve tracked uppercase strictly for short metadata tags or codes (`<= 4` words).
+- **Heading hierarchy over eyebrow spam:** let heading scale, weight, and spacing rhythm introduce sections instead of stacking uppercase eyebrow labels above `>40%` of sections (`eyebrow-label-spam`); keep eyebrows only where they carry real taxonomic or sequence metadata.
+- **Sequential semantic headings:** keep document outline levels sequential (`h1 → h2 → h3`) and adjust visual scale via CSS classes/tokens instead of skipping levels (`heading-level-skip`).
+- **Direct sentences over punctuation/antithesis tics:** break complex UI copy with crisp periods, commas, colons, or structured lists instead of heavy em-dash chains (`>= 4` em-dashes in short UI copy, `em-dash-overuse`) or repetitive `"Stop X. Start Y."` / `"Not X. Y."` antithesis formulas (`not-this-that-ai-copy`).
+
 ## B6 — Cross-platform tabular numerals (`tnum`) & true minus (`U+2212`)
 
 Proportional digits (`1` narrower than `8`) make live counters, timers, prices, progress readouts, scrubbers, and table columns jitter horizontally on every tick or row scan, while ASCII hyphen-minus (`-`, `U+002D`) sits too low and narrow beside `+`:

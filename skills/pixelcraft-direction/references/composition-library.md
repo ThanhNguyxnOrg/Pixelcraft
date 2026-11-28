@@ -11,6 +11,33 @@ Use this library when choosing the structural idea for a direction. It distills 
 5. For Operate surfaces, prefer familiar structure with one precise deviation. For Persuade/Experience, composition may carry more authorship if usability remains visible.
 6. Never clone a specific site's arrangement, artwork, copy cadence, or interaction sequence. Extract the transferable mechanism only.
 
+## Mandatory 5-Mode Containment Strategy
+
+Wrapping every heading, paragraph, metric, and list item in rounded bordered cards creates instant "box-soup" sameness across domains. To eliminate square-card monotony **without dictating one aesthetic**, every `.pixelcraft/direction.md` MUST choose **ONE primary separation method** from these five modes (and declare explicitly what stays unboxed):
+
+| Mode | Primary separation mechanism | Concrete structural rules | Forbidden collapse |
+|---|---|---|---|
+| **Mode 1: Open Canvas & Whitespace Proximity** | Scale contrast, generous negative space, and shared alignment grid | Zero boxes around content blocks; use `2×–3×` outer-vs-inner spacing ratios and decisive typographic scale to signal group membership | Dropping borders back onto prose blocks or equal-height 3-card feature grids |
+| **Mode 2: Typographic Hairlines & Index Rules** | Crisp `1px` horizontal/vertical rules, metadata rails, aligned columns, and tabular numerals | Zero floating cards; structure sections like ledgers, specifications, schedules, or catalogs where alignment and hairline dividers carry every boundary | Turning ruled rows into padded rounded pills or adding outer card shells around tables |
+| **Mode 3: Full-Bleed Tonal & Material Field Shifts** | Edge-to-edge surface luminance/material shifts and full-bleed real media or specimens | Alternate distinct surface tones or edge-to-edge real artifacts across sections without floating bordered frames; keep inner text measure constrained | Floating identical white/dark cards on top of every tonal band |
+| **Mode 4: Asymmetric Split / Sticky Specimen / Object-Led** | One dominant domain artifact anchored beside quiet narrative, specification, or control tracks | Lock the real product/specimen/instrument as the spatial anchor while prose, metadata, or controls travel beside it via sticky/split geometry | Shrinking the domain artifact into a small thumbnail inside a centered card |
+| **Mode 5: Selective Bounded Containers** | Explicit bounded containers **strictly** for discrete interactive or comparable items | Permit cards/tiles **ONLY** when each item is independently clickable, draggable, selectable, or compared side-by-side (e.g., product catalog items, Kanban tasks, media tiles). **Hard-ban card-in-card nesting** and **hard-ban boxed wrappers around static prose, section intros, or single KPIs** | Card-inside-card nesting, wrapping static headings/paragraphs in cards, or combining a `1px` border + wide blurry shadow ("ghost card") |
+
+Pair the chosen Containment Mode with a **Rhythm & Pacing Map** in `.pixelcraft/direction.md` proving that **no two adjacent sections or screens share the same container archetype**.
+
+## Cross-Platform Anti-Boxiness Matrix
+
+Translate anti-boxiness idiomatically into the active rendering surface instead of copying web spacing rules onto native, terminal, or paged media:
+
+| Surface | Do (anti-boxy idiomatic separation) | Don't (box-soup collapse) |
+|---|---|---|
+| **Web** | Semantic `<section>` bands with Mode 1–4 separation (whitespace, `1px` hairlines, full-bleed tonal shifts, sticky split specimens); CSS Subgrid alignment; reserve bordered cards strictly for Mode 5 clickable/comparable items | Hero + 3 rounded-square icon cards + boxed testimonials + card-in-card pricing wrappers + `border` + `shadow-xl` double-framing |
+| **Mobile** | Edge-to-edge native lists with hairline separators (`List`, `LazyColumn`), full-bleed hero/media headers, native split/sheet transitions, and inset-grouped lists strictly where platform-idiomatic (e.g., iOS Settings) | Stacking bordered shadow cards inside padded containers on `390px` screens, wasting `32–48px` of precious horizontal width and nesting cards inside cards |
+| **Desktop** | Native split views (`NavigationSplitView`, `QSplitter`, panes), source-list sidebars, inspector rails, `1px` structural dividers, and tonal toolbar-vs-canvas separation | Stuffing a web-style floating 3-column card grid inside a native desktop window |
+| **TUI** | Aligned columnar grids, typographic emphasis (bold/dim/reverse), `1`-cell horizontal rules, and 2-column whitespace gutters preserving usable character width at `80×24` | Drawing nested double-line ASCII/Unicode boxes around every widget, status item, and list row until half the terminal columns are border glyphs |
+| **Slides / Documents** | Strong typographic grids, generous page margins, hairline-ruled tables, full-bleed figure/photo plates, and one crisp focal point per slide | Boxing every bullet list, metric, and quote into tinted PowerPoint rectangles with drop shadows |
+| **Dashboards / Data Apps** | Aligned KPI metric rails separated by hairlines or whitespace above one dominant live chart/table canvas, paired with a quiet docked filter strip | Wrapping every individual KPI number, filter dropdown, and mini-chart in its own rounded white/dark drop-shadowed card |
+
 ## Composition families
 
 | Family | Use when | Structural rules | Web implementation notes | Native/mobile equivalent | Caveats and slop risk |

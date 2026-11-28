@@ -13,9 +13,10 @@ Use this structure for substantial UI creation or review. Compress it for tiny c
 ### Implemented & deliverable artifacts
 - <user-visible change, files/surface affected, and required deliverable capture/profiler/proof paths>
 
-### Executed scans & checklist gate (`Scan-Until-Clean`)
+### Executed scans & verify gate (`pixelcraft verify`)
 | Gate / Scanner / Checklist | Command or checklist walked | Repair rounds | Final result |
 |---|---|---|---|
+| Mandatory verify loop & conformance | `pixelcraft verify` (`verify-loop.mjs`: `.pixelcraft/direction.md` & `.pixelcraft/tokens.json` conformance + `.pixelcraft/.verify-history.json` monotonic accept) | <0..N> | `PASS` (`exit 0`) / `PENDING_RENDERED_ENV` (`exit 2`) *(never submit on `exit 1`)* |
 | Slop & floor static scan | `node .../slop-scan.mjs <target> --fail-on p2` | <0..N> | `exit 0` (score <N>, 0 P0–P2) |
 | Surface / token / build / audit checks | `<check-contrast / check-email / check-tui / check-pdf / compiler / dep-audit / tests>` | <0..N> | `exit 0` / `<not-checked reason>` |
 | Checklist walk | `floor.md` (`A1–A8`) + `pixelcraft-<platform>` Pre-submit + `polish.md` (`B1–B6`) | <0..N> | `<all applicable rows passed>` |
@@ -29,6 +30,9 @@ Use this structure for substantial UI creation or review. Compress it for tiny c
 | 2–5. Navigation, Input/IME, Focus, States | rendered/not-checked/waived | <task path, IME, interruption, state captures> | <pass/not-checked/waived> |
 | 6–8. A11y/SR, Text scale/i18n, Performance | rendered/not-checked/waived | <assistive tool, 200% scale/locale, profiler budget> | <pass/not-checked/waived> |
 | 9–12. Safe geometry, Captures, Privacy, Idiom | rendered/static/not-checked/waived | <safe areas, deliverables, audit/licenses/warranty> | <pass/not-checked/waived> |
+
+### Reflexion lessons memory (`.pixelcraft/lessons.md`)
+- <appended `"Failure -> Positive Rule"` entries, or "no new recurring UI defects">
 
 ### Not checked / waived
 - `<label>` <item> — concrete reason, user sign-off (if `waived`), consequence, and next command.

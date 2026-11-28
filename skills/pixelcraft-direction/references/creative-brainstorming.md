@@ -2,37 +2,50 @@
 
 Use this protocol inside `pixelcraft-direction` whenever visual direction or workspace structure is undecided (greenfield products, new flagship surfaces, major redesigns, or brainstorming sessions). Its goal is to force genuine structural and craft divergence before a single line of UI code is written.
 
-## 1. The 3-Tier Ambition Pitch
+## 0. Productive Friction Pause (before sketching or coding)
 
-Pitch **3 contrasting directions** spanning three ambition tiers—never three color/font reskins of the same layout. Every tier must differ across **IA / interaction structure**, **visual posture**, AND **technical craft ambition**:
+Before generating wireframes or writing UI code on greenfield or redesign work, stop for a deliberate **Productive Friction Pause** so the session anchors in real subject matter instead of modal templates:
 
-| Tier | Intent | Structural & craft posture | Best fit when |
+1. **Read `.pixelcraft/lessons.md`** (when present) and carry forward any relevant `"Failure -> Positive Rule"` lessons from earlier builds.
+2. **Anchor three concrete domain facts:** (a) the physical/operational material users touch daily (real data, forms, specimens, documents, prices, errors), (b) the **local and cultural copy voice** (exact regional phrasing, units, terminology, formality—never exported Silicon Valley marketing speak), and (c) the **core functional tension** the product resolves (e.g., speed vs auditability, exploration vs precision, glanceability vs depth).
+3. **Break single-reference fixation:** never anchor ideation on a single reference screenshot or one "favorite" site. If the user provides one inspiration link, extract only its transferable mechanism (`references/reference-analysis.md`) and pair it with at least two contrasting non-UI domain artifacts before sketching.
+
+## 1. Verbalized Tail Sampling & The 3-Tier Ambition Pitch
+
+Single-shot "pick the best design" prompting collapses to the highest-probability generic layout. Instead, run **Verbalized Tail Sampling**: explicitly verbalize **3–4 genuinely divergent candidates** (up to 5 on open flagship surfaces), assigning each a rough conventional-model probability and **deliberately reaching into low-probability tail directions (`p < 0.15`)** before scoring or committing. Never default to the highest-probability candidate without comparing it against tail alternatives.
+
+Span three ambition tiers AND distinct Containment Modes (`references/composition-library.md`)—never three color/font reskins of the same layout. Every candidate must differ across **Containment Mode**, **IA / interaction structure**, **visual posture**, AND **technical craft ambition**:
+
+| Tier & tail target | Intent | Structural & craft posture | Best fit when |
 |---|---|---|---|
-| **1. Pragmatic High-Craft** | Zero-friction operational clarity with sharp subject-specific polish | Familiar platform-idiomatic IA; disciplined typography, spacing rhythm, and one restrained signature detail; lightweight CSS/native primitives | High-frequency Operate tools, tight timelines, brownfield extensions where predictability outranks spectacle |
-| **2. Editorial / Domain-Object Signature** | Memorable identity rooted directly in the real artifact or workflow of the domain | Asymmetric or object-led composition derived from domain material (ledger, instrument panel, folio, specimen index, workbench); distinctive typographic hierarchy + purposeful spatial motion | Flagship consumer apps, developer tools, Persuade/Read surfaces, category-defining redesigns |
-| **3. Bold Experimental** | High-conviction, unmistakable interaction model pushing the surface's craft ceiling | Non-template spatial/canvas/timeline/split-instrument architecture; bespoke interactive signature (e.g., authored state-machine motion, interactive specimen manipulation, shader/WebGPU/3D or live publication layout) while keeping the accessibility floor intact | Launches, creative studios, Experience/Play surfaces, or users explicitly asking to stand far apart from competitors |
+| **1. Pragmatic High-Craft** *(mid-tail, `p ≈ 0.20–0.35`)* | Zero-friction operational clarity with sharp subject-specific polish | Familiar platform-idiomatic IA; non-boxy separation (whitespace or hairline rules), disciplined typography, and one restrained signature detail; lightweight CSS/native primitives | High-frequency Operate tools, tight timelines, brownfield extensions where predictability outranks spectacle |
+| **2. Editorial / Domain-Object Signature** *(low-probability tail, `p < 0.15`)* | Memorable identity rooted directly in the real artifact or workflow of the domain | Asymmetric split, tonal field shift, or object-led composition derived from domain material (ledger, instrument panel, folio, specimen index, workbench); distinctive typographic hierarchy + purposeful spatial motion | Flagship consumer apps, developer tools, Persuade/Read surfaces, category-defining redesigns |
+| **3. Bold Experimental** *(deep tail, `p < 0.08`)* | High-conviction, unmistakable interaction model pushing the surface's craft ceiling | Non-template spatial/canvas/timeline/split-instrument architecture; bespoke interactive signature (e.g., authored state-machine motion, interactive specimen manipulation, shader/WebGPU/3D or live publication layout) while keeping the accessibility floor intact | Launches, creative studios, Experience/Play surfaces, or users explicitly asking to stand far apart from competitors |
 
-Every direction must remain **honestly buildable** and **floor-compliant** (accessibility, localization, states, responsiveness). "Experimental" never excuses broken keyboard navigation, illegible contrast, or fake data.
+When pitching 4 candidates, include **two distinct low-probability tail candidates** using different Containment Modes (e.g., one Typographic Hairline Index and one Full-Bleed Tonal or Asymmetric Object-Led candidate). Every direction must remain **honestly buildable** and **floor-compliant** (accessibility, localization, states, responsiveness). "Experimental" never excuses broken keyboard navigation, illegible contrast, or fake data.
 
 ## 2. Ideation Operators (use at least two before sketching)
 
 Do not brainstorm from generic mood words ("minimal", "sleek", "modern"). Apply concrete operators to the real brief and material:
 
-1. **Domain-Object Transfer:** inspect the physical or mental artifact practitioners already trust in this domain (flight strip, oscilloscope, field notebook, mixing console, archival ledger, architectural section cut, botanical plate, dispatch board) and translate its *information structure and controls*—not kitschy skeuomorphism—into the interface.
-2. **Constraint Inversion:** identify the #1 annoying convention in this category (e.g., hiding prices behind modals, forcing a 5-step wizard before showing output, burying primary actions in top-right menus) and invert it into the core interaction model.
-3. **Anti-Reference Extraction:** name **3 specific tropes** that competitors and default AI outputs fall back on for this prompt (e.g., centered eyebrow+H1+2-CTA hero, 3 tinted-icon feature cards, fake `+24.5%` KPI sparkline banner) and write an explicit structural inversion for each.
-4. **Real-Material Anchor:** start from the ugliest or most authentic piece of real data in the brief (a dense table row, a real product photo, a real CLI error output, a real headline/price) and build the first screen around making *that* material unmistakable.
+1. **Ordinary Domain-Native Persona Operator:** frame aesthetic, hierarchy, and density judgments through an **ordinary practitioner working in the domain** (e.g., a precision machinist logging micrometer tolerances with oily hands, an independent bookshop archivist shelving out-of-print editions, a municipal bus dispatcher managing storm delays, a night-shift clinic nurse recording patient handoffs) rather than celebrity designer clichés ("what would a famous minimalist designer do?"). Ask what that practitioner trusts, hates, ignores, and checks first.
+2. **Domain-Object Transfer:** inspect the physical or mental artifact practitioners already trust in this domain (flight strip, oscilloscope, field notebook, mixing console, archival ledger, architectural section cut, botanical plate, dispatch board) and translate its *information structure and controls*—not kitschy skeuomorphism—into the interface.
+3. **Constraint Inversion:** identify the #1 annoying convention in this category (e.g., hiding prices behind modals, forcing a 5-step wizard before showing output, burying primary actions in top-right menus) and invert it into the core interaction model.
+4. **Anti-Reference Extraction:** name **3 specific tropes** that competitors and default AI outputs fall back on for this prompt (e.g., centered eyebrow+H1+2-CTA hero, 3 tinted-icon feature cards, fake `+24.5%` KPI sparkline banner) and write an explicit `"Do X instead of Y"` structural inversion for each.
+5. **Real-Material Anchor:** start from the ugliest or most authentic piece of real data in the brief (a dense table row, a real product photo, a real CLI error output, a real headline/price) and build the first screen around making *that* material unmistakable.
 
 ## 3. Structural Proof Before Code
 
-Vague prose collapses back into hero-plus-3-cards the moment coding starts. Every pitched direction MUST include two concrete proofs **before** selection:
+Vague prose collapses back into hero-plus-3-cards the moment coding starts. Every pitched direction MUST include three concrete proofs **before** selection:
 
-1. **Compact ASCII layout skeleton** (desktop + narrow/mobile adaptation note) showing exact region geometry, focal anchor, navigation shape, and where the signature element lives.
-2. **Real-copy headline / primary action draft** written in concrete domain language (no lorem ipsum, no `"Supercharge your workflow"`, no `"Get Started"` + `"Learn More"` defaults).
+1. **Declared Containment Mode (`Mode 1–5`)** (`references/composition-library.md`) naming how groups separate without box-soup.
+2. **Compact ASCII layout skeleton** (desktop + narrow/mobile adaptation note) showing exact region geometry, focal anchor, navigation shape, and where the signature element lives.
+3. **Real-copy headline / primary action draft** written in concrete local/domain language (no lorem ipsum, no `"Stop X. Start Y."` clichés, no `"Supercharge your workflow"`, no `"Get Started"` + `"Learn More"` defaults).
 
 Example structural proof fragment:
 
 ```text
+Containment Mode: Mode 4 (Asymmetric Split / Sticky Specimen) + Mode 2 hairline instrument rail — zero floating cards
 +------------------------------------------------------------------+
 | [Mark] Field Ledger   Routes | Calibration | Exports    [Cmd+K]  |
 +----------------------+-------------------------------------------+
@@ -55,9 +68,9 @@ DO NOT write implementation code until the user approves a direction.
 
 Present the top **2–3 contrasting directions** clearly:
 
-1. Show each direction's ambition tier, anti-references inverted, ASCII structural skeleton, real-copy lead draft, signature element, and stack/library impact.
+1. Show each direction's ambition tier, tail-probability class, **Containment Mode**, domain-native persona lens, anti-references inverted (`"Do X instead of Y"`), ASCII structural skeleton, real-copy lead draft, signature element, and stack/library impact.
 2. Mark one pick clearly as **(Recommended)** with evidence-backed trade-offs (never "because it looks cleaner").
-3. Ask the user to approve one direction, request a deliberate hybrid (written explicitly into the direction card), or redirect.
+3. Ask the user to approve one direction, request a deliberate hybrid (written explicitly into `.pixelcraft/direction.md`), or redirect.
 
 **Only bypass this `<HARD-GATE>` when:**
 - the user explicitly instructs you to decide and build directly without pausing, OR

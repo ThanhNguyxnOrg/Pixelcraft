@@ -12,48 +12,46 @@ Divergence is a procedure, not a mood. Never ask for “the best design” in on
 
 ## References
 
-- Read [references/creative-brainstorming.md](references/creative-brainstorming.md) before pitching directions on any greenfield, redesign, or undecided surface (3-Tier Ambition Pitch, Ideation Operators, ASCII structural proof, Design Approval `<HARD-GATE>`, and feedback loop to `pixelcraft-plan`).
+- Read [references/creative-brainstorming.md](references/creative-brainstorming.md) before pitching directions on any greenfield, redesign, or undecided surface (Productive Friction Pause, Verbalized Tail Sampling, 3-Tier Ambition Pitch, Ideation Operators including Ordinary Domain-Native Persona, ASCII structural proof, Design Approval `<HARD-GATE>`, and feedback loop to `pixelcraft-plan`).
 - Read [references/movements.md](references/movements.md) when selecting or translating a design movement/aesthetic.
-- Read [references/composition-library.md](references/composition-library.md) when choosing the structural composition/grid or when hero-plus-cards feels like the default answer.
+- Read [references/composition-library.md](references/composition-library.md) when choosing the Mandatory 5-Mode Containment Strategy, Cross-Platform Anti-Boxiness Matrix, or structural composition/grid so hero-plus-cards never becomes the default answer.
 - Read [references/slop-fingerprints.md](references/slop-fingerprints.md) before proposing directions and again before finalizing one.
-- Read [references/direction-card.md](references/direction-card.md) whenever writing the committed direction.
+- Read [references/direction-card.md](references/direction-card.md) whenever writing the committed `.pixelcraft/direction.md` contract (Containment Strategy, Signature Element, Logo-Swap Proof, Rhythm & Pacing Map, Positive-Paired Taboos).
 - Read [references/direction-scoring.md](references/direction-scoring.md) before comparing or selecting directions.
-- Read [references/repetition-history.md](references/repetition-history.md) before generating candidates and when writing the final repetition check.
+- Read [references/repetition-history.md](references/repetition-history.md) before generating candidates (`.pixelcraft/history.json` + Reflexion `.pixelcraft/lessons.md`) and when writing the final repetition check.
 - Read [references/motion-identity.md](references/motion-identity.md) when defining a consistent motion language.
 - Read [references/reference-analysis.md](references/reference-analysis.md) when researching visual examples and transferring patterns with provenance and evidence labels.
 - Read [references/wildcards.md](references/wildcards.md) when catalog directions feel repetitive, insufficiently subject-derived, or too safe.
 
-## 1. Extract brief and material first
+## 1. Extract brief, real material, and Productive Friction Pause
 
-Before ideation, record:
+Before ideation, run a **Productive Friction Pause** on greenfield or redesign work: read `.pixelcraft/lessons.md` when present so prior `"Failure -> Positive Rule"` lessons constrain the session from Stage 1, anchor real domain materials, local/cultural copy voice, and the core functional tension of the product, and **never fixate on a single reference screenshot**. Record:
 
 | Field | Required content |
 |---|---|
 | subject | what the thing actually is, in domain vocabulary |
 | audience | who uses/reads it, expertise, locale/language scope, accessibility needs |
-| job | primary job-to-be-done and success signal |
+| job | primary job-to-be-done, core functional tension, and success signal |
 | mode | Persuade, Operate, Read, Experience, Play, Communicate, or hybrid |
-| material | real copy, data, images, products, brand assets, screenshots, terminology |
-| constraints | platform, input modality, viewport/window, performance, legal, existing tokens/components, user anti-goals/hate-list |
+| material | real copy, local/cultural voice, data, images, products, brand assets, screenshots, terminology |
+| constraints | platform, input modality, viewport/window, performance, legal, existing tokens/components, user anti-goals/hate-list, active `.pixelcraft/lessons.md` rules |
 | absence | what is unknown or missing; mark it instead of inventing proof |
 
 Use real material as a constraint. If the subject is absent from the visual concept, the direction is decoration.
 
-## 2. Verbalized-sampling & 3-tier creative brainstorming
+## 2. Verbalized Tail Sampling & 3-tier creative brainstorming
 
-Generate 3–5 directions using [references/creative-brainstorming.md](references/creative-brainstorming.md) (3-Tier Ambition Pitch + Ideation Operators: Domain-Object Transfer, Constraint Inversion, Anti-Reference Extraction, Real-Material Anchor). Assign each a rough probability that a conventional model would choose it; do not treat probability as quality. At least one direction must have low conventional probability but high brief fit.
+When visual direction is undecided, use [references/creative-brainstorming.md](references/creative-brainstorming.md) to run **Verbalized Tail Sampling**: verbalize **3–4 genuinely divergent candidates** (up to 5 on open flagship briefs) deliberately reaching into **low-probability tail directions** before committing, rather than picking the highest-probability modal default. Tag each candidate with its rough conventional-model probability (forcing at least two candidates into the low-probability tail, `p < 0.15`, with high brief fit). Apply at least two Ideation Operators, including the **Ordinary Domain-Native Persona Operator** (judging through an ordinary daily domain practitioner—such as a precision machinist logging tolerances or an independent bookshop archivist—rather than celebrity designer clichés).
 
-Every pair of directions must differ on at least three axes:
+Every candidate must commit to ONE primary separation method from the **Mandatory 5-Mode Containment Strategy** (`references/composition-library.md`) to prevent box-soup and square-card sameness without hardcoding one aesthetic:
 
-1. composition/grid & IA structure;
-2. typography/voice;
-3. color posture;
-4. material/texture/depth;
-5. motion behavior;
-6. imagery/iconography;
-7. density/information structure & technical craft ambition.
+1. **Mode 1 — Open Canvas & Whitespace Proximity:** zero boxes; separate regions with scale contrast, negative space, and alignment grid.
+2. **Mode 2 — Typographic Hairlines & Index Rules:** `1px` rules, metadata rails, aligned columns, and tabular numerals; zero floating cards.
+3. **Mode 3 — Full-Bleed Tonal & Material Field Shifts:** edge-to-edge surface tones and full-bleed real media/specimens.
+4. **Mode 4 — Asymmetric Split / Sticky Specimen / Object-Led:** dominant domain artifact anchored beside quiet narrative or control tracks.
+5. **Mode 5 — Selective Bounded Containers:** strict—ONLY for discrete clickable, draggable, or side-by-side comparable items; hard-ban card-in-card nesting and boxed wrappers around static prose or KPIs.
 
-Do not create false diversity by changing only hue or font. Reject near-duplicates and regenerate. Every pitched direction MUST include a compact **ASCII structural skeleton** and a **real-copy headline/primary action draft**.
+Every pair of candidates must differ on Containment Mode plus at least three axes: composition/grid & IA structure, typography/voice, color posture, material/texture/depth, motion behavior, imagery/iconography, or density & craft ambition. Do not create false diversity by swapping only hue or font. Reject near-duplicates and regenerate. Every pitched direction MUST include a compact **ASCII structural skeleton**, its **Containment Mode**, and a **real-copy headline/primary action draft**.
 
 ## 3. Score before choosing
 
@@ -76,45 +74,50 @@ Score each direction 0–4 across all 12 criteria defined in `references/directi
 
 Apply mode weights from `references/direction-scoring.md`. Hard floor/legal/truth failures are disqualifying regardless of total. Log why every losing direction lost using criterion names; “less pretty” is not a reason.
 
-## 4. Design Approval `<HARD-GATE>` & commit to one direction
+## 4. Design Approval `<HARD-GATE>` & commit to `.pixelcraft/direction.md`
 
-On **greenfield products, new multi-screen features, or undecided redesigns**, present the top 2–3 contrasting directions—each with its ambition tier, ASCII structural skeleton, real-copy lead draft, signature element, and stack/library impact, leading with your `(Recommended)` choice—and **wait for explicit user approval before entering Build**. Only bypass this `<HARD-GATE>` when the user explicitly tells you to decide and build directly, or when an already-approved design fixes the direction.
+On **greenfield products, new multi-screen features, or undecided redesigns**, present the top 2–3 contrasting directions—each with its ambition tier, tail-probability class, Containment Mode, ASCII structural skeleton, real-copy lead draft, signature element, and stack/library impact, leading with your `(Recommended)` choice—and **wait for explicit user approval before entering Build**. Only bypass this `<HARD-GATE>` when the user explicitly tells you to decide and build directly, or when an already-approved design fixes the direction.
 
 If the approved direction requires upgrading the renderer, runtime, or library (e.g., Rive, WebGPU, Typst, Tauri, or native desktop/mobile), reopen and update `.pixelcraft/plan.md` via `pixelcraft-plan` before coding.
 
-Write the committed direction card (`references/direction-card.md`) including: concept, ASCII structural skeleton, real-copy lead draft, composition/grid, type roles & script fallback, color posture/semantic roles, material/depth rules, motion + reduced-motion equivalent, imagery/icon provenance, one subject-derived signature element, explicit taboos, and floor validation plan. Spend boldness in one primary place; keep everything around the signature disciplined for the mode.
+Write the committed direction card to **`.pixelcraft/direction.md`** (`references/direction-card.md`, or inline in the plan/report if unwritable). The contract MUST include: concept, **Containment Strategy (Modes 1–5)**, ASCII structural skeleton, real-copy lead draft, composition/grid, **Rhythm & Pacing Map** (proving no two adjacent sections or screens share the same container archetype), typography/color/material/motion/imagery specs, one subject-derived **Signature Element**, **Logo-Swap Proof** (3 concrete brand-unique invariants that break if the logo is swapped to a competitor), **Positive-Paired Project Taboos (`"Do X instead of Y"`)**, and floor validation plan. `pixelcraft verify` (`verify-loop.mjs`) checks built code against `.pixelcraft/direction.md` and `.pixelcraft/tokens.json` during Phase 5.
 
 ## 5. Signature element
 
 Define exactly one memorable element unless the brief is explicitly maximalist. It must be derived from subject or material, repeatable without decoration spam, implementable in the target surface, legible/accessible without relying on motion or color alone, and quiet/removable in dense Operate contexts. Valid: measurement-scale nav for a precision instrument; botanical plate index for a seed archive. Invalid: random gradient blob, generic 3D shape, oversized italic word, glass card, animated grid background.
 
-## 6. Repetition history
+## 6. Repetition history & Reflexion failure memory
 
-Use `.pixelcraft/history.json` in the user's project when writable. Never commit it for the user unless asked. The canonical schema, normalization rules, recall procedure, and privacy limits live in `references/repetition-history.md`. Before proposing directions, inspect prior entries and penalize repeats of the same movement, composition family, color posture, type pairing, signature shape, or copy formula across unrelated surfaces.
+Maintain two lightweight project memory files under `.pixelcraft/` when writable (never commit them unless the user asks):
 
-## 7. Slop scan
+- **`.pixelcraft/history.json`** (`references/repetition-history.md`): inspect prior entries before proposing directions and penalize repeats of the same movement, containment mode, composition family, color posture, type pairing, signature shape, or copy formula across unrelated surfaces.
+- **`.pixelcraft/lessons.md`** (`references/repetition-history.md`): concise Reflexion log of resolved recurring UI defects formatted strictly as `"Failure -> Positive Rule"`. Read it at Stage 1 of subsequent tasks and append verified new lessons on completion so resolved mistakes never recur.
 
-Reject or explicitly redesign any direction whose identity depends on a fingerprint in `references/slop-fingerprints.md`—including cream+serif+terracotta neo-slop, Inter/Geist-only defaults, indigo-purple-pink mesh gradients, border-beam cards, centered eyebrow+H1+2-CTA hero + 3 tinted-`40×40`-icon cards, pulsing `animate-ping` status pills, fake sparklines/`+24.5%` KPI deltas, emoji-as-icons, default shadcn zinc skins, generic AI marketing clichés (`next-gen`, `effortless`, `empower`, `streamline`, `reimagine`, `unleash`, `supercharge`), or implementation laziness stubs. A fingerprint may be used only when the user/project already owns it or the brief makes it semantically necessary; record the waiver.
+## 7. Slop scan & positive-paired refusals
+
+Reject or explicitly redesign any direction whose identity depends on a fingerprint in `references/slop-fingerprints.md`—including cream+serif+terracotta neo-slop, box-soup card-in-card nesting, hairline border + wide soft shadow ghost cards, Inter/Geist-only defaults, indigo-purple-pink mesh gradients, border-beam cards, centered eyebrow+H1+2-CTA hero + 3 tinted-`40×40`-icon cards, eyebrow label spam (`>40%` of sections), sparkle AI icon clichés, pulsing `animate-ping` status pills, bounce/elastic overshoot on utilitarian controls, `backdrop-blur` overload (`>= 4` glass panels/view), fake sparklines/`+24.5%` KPI deltas, emoji-as-icons, default shadcn zinc skins, `"Stop X. Start Y."` / `"Not X. Y."` antithesis copy, heavy em-dash chains, generic AI clichés (`next-gen`, `effortless`, `empower`, `streamline`, `reimagine`, `unleash`, `supercharge`), or implementation stubs. Always express project taboos as **`"Do X instead of Y"` positive pairs** so banning one cliché never rebounds into neo-slop. A fingerprint may be used only when the user/project already owns it or the brief makes it semantically necessary; record the waiver.
 
 ## Iron Laws & Rationalization Table
 
-- **IRON LAW 1:** Never pitch 3 color/font swaps of the same wireframe; every option must differ on IA/structure, visual posture, and craft ambition—proven by an ASCII skeleton and real-copy lead draft.
-- **IRON LAW 2:** Never enter Build on undecided greenfield or redesign scope without passing the **Design Approval `<HARD-GATE>`** (unless explicitly instructed to decide and build directly).
+- **IRON LAW 1:** Never pitch 3 color/font swaps of the same wireframe; every option must differ on Containment Mode, IA/structure, visual posture, and craft ambition—proven by an ASCII skeleton and real-copy lead draft.
+- **IRON LAW 2:** Never enter Build on undecided greenfield or redesign scope without passing the **Productive Friction Pause** and **Design Approval `<HARD-GATE>`** (unless explicitly instructed to decide and build directly).
 - **IRON LAW 3:** Never assign a 3 or 4 score without citing concrete structural/material evidence.
+- **IRON LAW 4:** Never write bare negative taboos ("no cards", "no SaaS blue") without a positive replacement (`"Do X instead of Y"`) and a **Logo-Swap Proof** of 3 brand-unique invariants.
 
 | Agent rationalization | Reality & required action |
 |---|---|
-| "I'll pick one strong direction myself and start coding to save time." | Unapproved guesses waste implementation work and collapse to model defaults. Pitch 2–3 contrasting directions with ASCII skeletons and get sign-off first. |
-| "I described the layout in prose; an ASCII skeleton is overkill." | Prose lets implementation quietly revert to hero+3-cards. Draw the ASCII skeleton and real-copy lead before committing. |
-| "All three directions use the same layout, just light/dark/accent swaps." | Color swaps are not divergence. Apply Domain-Object Transfer, Constraint Inversion, and Anti-Reference Extraction to change structure. |
+| "I'll pick one strong direction myself and start coding to save time." | Unapproved guesses collapse to modal defaults. Run the Productive Friction Pause, verbalize 3–4 tail candidates with ASCII skeletons, and get sign-off first. |
+| "I described the layout in prose; an ASCII skeleton and Containment Mode are overkill." | Prose quietly reverts to hero+3-cards during Build. Lock Containment Mode (1–5), ASCII skeleton, and Rhythm & Pacing Map in `.pixelcraft/direction.md`. |
+| "I banned generic blue SaaS, so cream+serif+terracotta is safe." | Unpaired negative bans rebound straight into neo-slop. Write positive-paired taboos (`"Do X instead of Y"`) derived from real domain material and verify with the 3-point Logo-Swap Proof. |
+| "All three directions use the same layout, just light/dark/accent swaps." | Color swaps are not divergence. Apply Verbalized Tail Sampling + Ordinary Domain-Native Persona, Domain-Object Transfer, Constraint Inversion, and Anti-Reference Extraction to change structure. |
 | "This direction fits best, so I'll give it straight 4s." | Unsubstantiated 4s mask bias and floor risks. Cite concrete evidence for every 3–4 score and every 0–2 risk. |
 
 ## Pre-submit checklist
 
-- [ ] Real brief material, user anti-goals/hate-list, and missing provenance inventoried before ideation.
-- [ ] 3–5 genuinely divergent directions generated across the 3-Tier Ambition Pitch using at least two Ideation Operators (not hue/font swaps).
-- [ ] Every pitched direction includes a compact **ASCII structural skeleton** and **real-copy headline/primary action draft**.
+- [ ] **Productive Friction Pause** completed: `.pixelcraft/lessons.md` read (when present), real brief material, local/cultural copy voice, functional tension, anti-goals, and missing provenance inventoried with zero single-screenshot fixation.
+- [ ] **Verbalized Tail Sampling** generated 3–4+ genuinely divergent directions (at least two in the low-probability tail) across distinct Containment Modes using at least two Ideation Operators (including Ordinary Domain-Native Persona where helpful).
+- [ ] Every pitched direction includes its **Containment Mode (1–5)**, compact **ASCII structural skeleton**, and **real-copy headline/primary action draft**.
 - [ ] All 12 criteria scored with concrete evidence notes for **high scores (3–4)** as well as low/uncertain scores (0–2); losing directions logged by criterion name.
 - [ ] `.pixelcraft/history.json` checked and `references/slop-fingerprints.md` cleared (or user brand waiver recorded).
 - [ ] **Design Approval `<HARD-GATE>`** satisfied (or explicit user bypass recorded) and `.pixelcraft/plan.md` updated if the winning concept upgrades the stack/renderer.
-- [ ] Committed direction card complete with one subject-derived signature element and explicit taboos.
+- [ ] Committed **`.pixelcraft/direction.md`** complete with **Containment Strategy (Modes 1–5)**, one subject-derived **Signature Element**, **3-point Logo-Swap Proof**, **Rhythm & Pacing Map** (no adjacent repeated container archetypes), and **Positive-Paired Project Taboos (`"Do X instead of Y"`)**.
