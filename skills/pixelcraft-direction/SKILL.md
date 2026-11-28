@@ -13,6 +13,7 @@ Divergence is a procedure, not a mood. Never ask for “the best design” in on
 ## References
 
 - Read [references/creative-brainstorming.md](references/creative-brainstorming.md) before pitching directions on any greenfield, redesign, or undecided surface (Productive Friction Pause, Verbalized Tail Sampling, 3-Tier Ambition Pitch, Ideation Operators including Ordinary Domain-Native Persona, ASCII structural proof, Design Approval `<HARD-GATE>`, and feedback loop to `pixelcraft-plan`).
+- Read [references/mockup-first-generation.md](references/mockup-first-generation.md) when `.pixelcraft/plan.md` selects the **Mockup-First** workflow track (14-surface suitability & orthographic framing matrix, 3-tier multi-agent capability detection, 6-part anti-slop prompt contract, multi-screen style locking, 1-edit preservation audit, and visual approval `<HARD-GATE>` before `pixelcraft-handoff` `image-to-code`).
 - Read [references/movements.md](references/movements.md) when selecting or translating a design movement/aesthetic.
 - Read [references/composition-library.md](references/composition-library.md) when choosing the Mandatory 5-Mode Containment Strategy, Cross-Platform Anti-Boxiness Matrix, or structural composition/grid so hero-plus-cards never becomes the default answer.
 - Read [references/slop-fingerprints.md](references/slop-fingerprints.md) before proposing directions and again before finalizing one.
@@ -76,7 +77,7 @@ Apply mode weights from `references/direction-scoring.md`. Hard floor/legal/trut
 
 ## 4. Design Approval `<HARD-GATE>` & commit to `.pixelcraft/direction.md`
 
-On **greenfield products, new multi-screen features, or undecided redesigns**, present the top 2–3 contrasting directions—each with its ambition tier, tail-probability class, Containment Mode, ASCII structural skeleton, real-copy lead draft, signature element, and stack/library impact, leading with your `(Recommended)` choice—and **wait for explicit user approval before entering Build**. Only bypass this `<HARD-GATE>` when the user explicitly tells you to decide and build directly, or when an already-approved design fixes the direction.
+On **greenfield products, new multi-screen features, or undecided redesigns**, present the top 2–3 contrasting directions—each with its ambition tier, tail-probability class, Containment Mode, ASCII structural skeleton, real-copy lead draft, signature element, and stack/library impact (plus **flat orthographic UI mockup images**—or Tier-2 prompt contracts—when `.pixelcraft/plan.md` selects `Mockup-First` on a visual-suitable surface via `references/mockup-first-generation.md`), leading with your `(Recommended)` choice—and **wait for explicit user approval before entering Build**. Only bypass this `<HARD-GATE>` when the user explicitly tells you to decide and build directly, or when an already-approved design fixes the direction. When a visual mockup is approved, route straight into `pixelcraft-handoff` (`image-to-code.md`).
 
 If the approved direction requires upgrading the renderer, runtime, or library (e.g., Rive, WebGPU, Typst, Tauri, or native desktop/mobile), reopen and update `.pixelcraft/plan.md` via `pixelcraft-plan` before coding.
 

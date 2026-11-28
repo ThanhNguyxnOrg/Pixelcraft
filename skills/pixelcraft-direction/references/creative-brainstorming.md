@@ -69,8 +69,9 @@ DO NOT write implementation code until the user approves a direction.
 Present the top **2–3 contrasting directions** clearly:
 
 1. Show each direction's ambition tier, tail-probability class, **Containment Mode**, domain-native persona lens, anti-references inverted (`"Do X instead of Y"`), ASCII structural skeleton, real-copy lead draft, signature element, and stack/library impact.
-2. Mark one pick clearly as **(Recommended)** with evidence-backed trade-offs (never "because it looks cleaner").
-3. Ask the user to approve one direction, request a deliberate hybrid (written explicitly into `.pixelcraft/direction.md`), or redirect.
+2. When `.pixelcraft/plan.md` selects **`Mockup-First`** on a visual-suitable surface (never raster PNGs for TUI/Voice), also generate **flat orthographic UI mockups** (or export Tier-2 prompt contracts when no image tool is connected) using [mockup-first-generation.md](mockup-first-generation.md) so the user compares visual candidates directly before `pixelcraft-handoff` (`image-to-code.md`).
+3. Mark one pick clearly as **(Recommended)** with evidence-backed trade-offs (never "because it looks cleaner").
+4. Ask the user to approve one direction/mockup, request a deliberate hybrid (written explicitly into `.pixelcraft/direction.md`), refine via 1-change-at-a-time edits, or switch tracks.
 
 **Only bypass this `<HARD-GATE>` when:**
 - the user explicitly instructs you to decide and build directly without pausing, OR

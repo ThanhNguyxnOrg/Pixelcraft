@@ -31,8 +31,9 @@ Prefer machine-readable design metadata over eyeballing screenshots whenever too
 | **Figma Code Connect** | Consume component imports/props directly from `*.figma.tsx`/`.ts`/`.swift`/`.kt` bindings; never re-implement a Code-Connected primitive as raw markup. | Verified component API reuse (`static`) |
 | **Figma Variables REST API** | Pull collection/mode JSON via `GET /v1/files/:file_key/variables/local` into DTCG / Resolver files (`pixelcraft-tokens`) rather than hand-transcribing hex codes. | Canonical mode/token parity across light, dark, brand, and density |
 | **Penpot & Tokens Studio** | Export W3C DTCG JSON / CSS tokens directly from Penpot Design Tokens or Tokens Studio Git sync; inspect flex/grid layout properties rather than absolute x/y coordinates. | Open-format tokens and semantic layout intent |
+| **Hybrid AI Design Exports (Stitch `PNG + DESIGN.md`, Figma Make)** | Read semantic tokens, hierarchy, and copy from structured metadata while routing the visual screen(s) through [image-to-code.md](image-to-code.md) to strip AI slop, merge motifs, and wire real cross-route state. | Fast multi-screen draft paired with production architecture |
 
-Treat any auto-generated HTML/CSS snippet emitted by Figma MCP or Dev Mode as a **structural reference**, never final production code—refactor into the repository's real components, semantic tokens, routing, and accessibility primitives.
+**Hybrid Anti-Rigidity Guard:** Structured metadata improves visual accuracy, but directly mapping raw bounding-box `x`/`y`/`width`/`height` coordinates or auto-generated pixel styles into layout code destroys responsiveness and maintainability across every stack. Extract **semantic flow containers, tokens, vector assets, and component intent** from metadata—never literal absolute coordinates—and refactor every generated snippet into the repository's native components, semantic tokens, routing, and accessibility primitives.
 
 ## 2. Inventory implementation before generation
 
