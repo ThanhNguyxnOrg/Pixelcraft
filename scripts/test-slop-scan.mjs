@@ -419,12 +419,30 @@ input::placeholder { font-size: 13px; }
 @media (min-width: 768px) {
   input { font-size: 14px; }
 }
+@media (min-width: 400px) {
+  input { font-size: 14px; }
+}
+@media (min-width: 400px), (min-width: 1024px) {
+  select { font-size: 13px; }
+}
+@media (min-width: 768px) and (pointer: coarse) {
+  textarea { font-size: 14px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  input { font-size: 14px; }
+}
+@media (min-width: 48rem) {
+  input { font-size: 14px; }
+}
 `);
   const zoomCssRes = runPath(wave3BadCss);
   assert.deepEqual(zoomCssRes.findings.map(({ rule, line }) => [rule, line]), [
     ['mobile-input-zoom-risk', 1],
     ['mobile-input-zoom-risk', 2],
-  ], `expected only mobile editable fields <16px: ${JSON.stringify(zoomCssRes.findings)}`);
+    ['mobile-input-zoom-risk', 9],
+    ['mobile-input-zoom-risk', 12],
+    ['mobile-input-zoom-risk', 15],
+  ], `expected only mobile-reachable editable fields <16px: ${JSON.stringify(zoomCssRes.findings)}`);
 
   const wave3BadTsx = path.join(tmp, 'Wave3Bad.tsx');
   fs.writeFileSync(wave3BadTsx, `export function Wave3Bad({ open, save }: { open: () => void; save: () => void }) {
@@ -434,6 +452,9 @@ input::placeholder { font-size: 13px; }
       <div role="alert" aria-live="assertive">Payment failed</div>
       <div onClick={open}>Clickable div</div>
       <span onClick={open}>Clickable span</span>
+      <div role="button" onClick={open}>Role-only div</div>
+      <div role="button" tabIndex={0} onClick={open}>No-keydown div</div>
+      <div tabIndex={0} onClick={open}>Tabindex-only div</div>
       <button disabled title="Complete required fields first">Submit</button>
       <input aria-label="Phone" className="text-sm px-3" />
     </div>
@@ -448,8 +469,11 @@ input::placeholder { font-size: 13px; }
       ['alert-with-aria-live', 5],
       ['div-as-link-or-button', 6],
       ['div-as-link-or-button', 7],
-      ['disabled-button-tooltip', 8],
-      ['mobile-input-zoom-risk', 9],
+      ['div-as-link-or-button', 8],
+      ['div-as-link-or-button', 9],
+      ['div-as-link-or-button', 10],
+      ['disabled-button-tooltip', 11],
+      ['mobile-input-zoom-risk', 12],
     ],
     `unexpected Wave 3 findings: ${JSON.stringify(wave3BadRes.findings)}`,
   );
@@ -463,6 +487,7 @@ input::placeholder { font-size: 13px; }
       <div role="alert">Payment failed</div>
       <div role="status" aria-live="polite">Saved</div>
       <div role="button" tabIndex={0} onClick={open} onKeyDown={open}>Accessible composite</div>
+      <div aria-hidden="true" onClick={open}>Backdrop</div>
       <div onClick={(e) => e.stopPropagation()}>Modal surface</div>
       <button aria-disabled="true" title="Complete required fields first">Submit</button>
       <button disabled={false} title="Save changes">Save</button>

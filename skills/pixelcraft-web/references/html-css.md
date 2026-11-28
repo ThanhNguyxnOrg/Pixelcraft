@@ -194,7 +194,7 @@ Order `<head>` elements by browser preload-scanner priority so critical metadata
 
 | Tier | Element class | Rule |
 |---:|---|---|
-| 1 | Pragma & core meta | `<meta charset="utf-8">` within the **first 1024 bytes**, followed immediately by `<meta name="viewport">`, `<base>`, and CSP `<meta http-equiv>` |
+| 1 | Pragma & core meta | `<meta charset="utf-8">` within the **first 1024 bytes**, followed immediately by `<meta name="viewport">`, then CSP `<meta http-equiv="Content-Security-Policy">` **before** `<base>` (prefer HTTP response header delivery for CSP; a meta `base-uri 'self'` cannot restrict an already-parsed `<base>`) |
 | 2 | Document title | `<title>` |
 | 3 | Critical origins & LCP preload | `<link rel="preconnect" crossorigin>` for critical origins and `<link rel="preload" fetchpriority="high">` for hero LCP image/font |
 | 4 | Async scripts | `<script async>` (only when genuinely independent of DOM/CSS) |

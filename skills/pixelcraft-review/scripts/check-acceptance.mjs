@@ -322,7 +322,7 @@ function evaluateRubric(rubricObj, requireRubric, issues, counts) {
     return null;
   }
 
-  let weightedTotal = 0;
+  let weightedBasisPoints = 0;
   let allValid = true;
   const pillars = {};
 
@@ -339,17 +339,23 @@ function evaluateRubric(rubricObj, requireRubric, issues, counts) {
       });
       continue;
     }
-    weightedTotal += (score * pillar.weight) / 100;
+    weightedBasisPoints += score * pillar.weight;
     pillars[pillar.key] = { weight: pillar.weight, score };
   }
 
   if (!allValid) {
-    return { weightedScore: null, band: 'INVALID', pillars };
+    return { weightedScore: null, rawWeightedScore: null, band: 'INVALID', pillars };
   }
 
-  const weightedScore = Math.round(weightedTotal * 10) / 10;
-  const band = weightedScore >= 90 ? 'STUDIO_10K_PLUS' : weightedScore >= 70 ? 'GOOD' : 'AMATEUR';
-  if (weightedScore < 90) {
+  const rawWeightedScore = Number((weightedBasisPoints / 100).toFixed(6));
+  const roundedOneDecimal = Math.round(rawWeightedScore * 10) / 10;
+  const band = rawWeightedScore >= 90 ? 'STUDIO_10K_PLUS' : rawWeightedScore >= 70 ? 'GOOD' : 'AMATEUR';
+  const crossesBoundary = (rawWeightedScore < 90 && roundedOneDecimal >= 90)
+    || (rawWeightedScore < 70 && roundedOneDecimal >= 70);
+  const weightedScore = crossesBoundary
+    ? Math.floor(rawWeightedScore * 100) / 100
+    : roundedOneDecimal;
+  if (rawWeightedScore < 90) {
     counts.failed += 1;
     issues.push({
       id: 'rubric',
@@ -357,7 +363,7 @@ function evaluateRubric(rubricObj, requireRubric, issues, counts) {
       message: `Weighted rubric score ${weightedScore}/100 (${band}) is below the >=90 Studio $10k+ threshold; improve weak pillars and re-score.`,
     });
   }
-  return { weightedScore, band, pillars };
+  return { weightedScore, rawWeightedScore, band, pillars };
 }
 
 function validateSection(sectionObj, expectedItems, sectionName, allowNotApplicable, issues, counts) {

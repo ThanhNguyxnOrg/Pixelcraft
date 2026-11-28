@@ -409,6 +409,24 @@ try {
   assert.equal(goodBelowJson.rubric.band, 'GOOD');
   assert.ok(goodBelowJson.issues.some((i) => i.rule === 'rubric-below-studio-bar'));
 
+  // Boundary precision: 89/90/91/90/90 = 89.95 must NOT round up to 90.0 and pass STUDIO_10K_PLUS
+  manifest.rubric = {
+    visualAndMotion: 89,
+    uxAndResponsive: 90,
+    performanceAndA11y: 91,
+    codeQuality: 90,
+    seoSecurityContent: 90,
+  };
+  fs.writeFileSync(accPath, JSON.stringify(manifest, null, 2));
+  const boundaryBelow90 = runAcc([accPath, '--require-rubric', '--json']);
+  assert.equal(boundaryBelow90.status, 1, 'raw weighted total 89.95 must fail >=90 Studio bar without rounding up');
+  const boundaryJson = JSON.parse(boundaryBelow90.stdout);
+  assert.equal(boundaryJson.grade, 'FAIL');
+  assert.equal(boundaryJson.rubric.rawWeightedScore, 89.95);
+  assert.equal(boundaryJson.rubric.weightedScore, 89.95);
+  assert.equal(boundaryJson.rubric.band, 'GOOD');
+  assert.ok(boundaryJson.issues.some((i) => i.rule === 'rubric-below-studio-bar'));
+
   // Weighted score >= 90 (94.0, STUDIO_10K_PLUS) WITH a Rule #0.3 hard-floor failure must STILL FAIL!
   manifest.rubric = {
     visualAndMotion: 94,

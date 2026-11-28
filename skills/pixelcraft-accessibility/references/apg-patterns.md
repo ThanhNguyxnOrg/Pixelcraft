@@ -43,16 +43,23 @@ Automated accessibility scanners routinely report `0` issues on interfaces that 
 - **Pre-mount live regions before text changes:** live regions (`role="status"` / `aria-live="polite"` on web; persistent announcement nodes in cross-platform UI trees) **MUST already be mounted in the DOM/tree *before* message text is injected or updated**. Conditionally mounting container + message together (e.g., `{count && <div role="status">{count} results</div>}`) stays completely silent in screen readers while automated scanners report `0` issues.
 - **Hide visually with clip-based `sr-only`, never `display: none` or `hidden`:** hiding a live region with `display: none`, `visibility: hidden`, or the HTML `hidden` attribute removes it from the accessibility tree so updates are never announced.
 - **Never combine `aria-live` with `role="alert"` (web):** `role="alert"` already implies `aria-live="assertive"` and `aria-atomic="true"`; adding an explicit `aria-live` attribute alongside `role="alert"` causes double-speaking in iOS VoiceOver.
-- **Progressively enhance with `document.ariaNotify()` (Baseline 2026, web):** on web runtimes supporting `document.ariaNotify(message, { priority })`, prefer it for imperative status announcements to avoid DOM-mutation timing bugs, while keeping a pre-mounted live-region fallback for older browsers and assistive technologies:
+- **Progressively enhance with `document.ariaNotify()` (Baseline 2026, web):** on web runtimes supporting `document.ariaNotify(message, { priority })`, **never treat method presence (`typeof document.ariaNotify === 'function'`) alone as proof of delivery**—if a `Permissions-Policy` blocks `aria-notify`, the method still exists while silently discarding announcements. Check policy allowance where exposed (or retain the pre-mounted live-region path whenever `ariaNotify` is unsupported or blocked), **always require a pre-mounted `fallbackRegion`** so announcements are never silently dropped, and guard against double-speaking:
 
 ```js
-// Web progressive enhancement: ariaNotify (Baseline 2026) + pre-mounted live-region fallback
-function announceStatus(message, { priority = 'normal', fallbackRegion } = {}) {
-  if (typeof document.ariaNotify === 'function') {
+// Web progressive enhancement: ariaNotify (Baseline 2026) + required pre-mounted live-region fallback
+function announceStatus(message, fallbackRegion, { priority = 'normal' } = {}) {
+  const policy = document.permissionsPolicy ?? document.featurePolicy;
+  const ariaNotifyAllowed = typeof document.ariaNotify === 'function'
+    && (policy && typeof policy.allowsFeature === 'function'
+      ? policy.allowsFeature('aria-notify')
+      : false);
+  if (ariaNotifyAllowed) {
     document.ariaNotify(message, { priority });
     return;
   }
-  if (!fallbackRegion) return;
+  if (!fallbackRegion) {
+    throw new Error('announceStatus requires a pre-mounted live-region fallback element.');
+  }
   fallbackRegion.textContent = '';
   requestAnimationFrame(() => { fallbackRegion.textContent = message; });
 }
@@ -73,7 +80,7 @@ function announceStatus(message, { priority = 'normal', fallbackRegion } = {}) {
 - **Semantic HTML traps (web translations):**
   - Always use real `<a href="...">` for navigation links and real `<img>` (with meaningful or empty `alt=""`) for images—never click-handled `<div>`/`<span>` links or CSS `background-image` for meaningful visual content.
   - Never add `role="grid"` to a data `<table>` solely to make rows clickable—`role="grid"` forces 2D spreadsheet arrow-key interaction and breaks standard table reading; instead place a real link/button inside the primary cell (or use a stretched-link pattern).
-  - Never wrap `<figure>` inside `<a>` (breaks phrasing/grouping semantics across browsers and screen readers); place the link on the title, image, or inside `<figcaption>`.
+  - Never nest interactive descendants (`<button>`, `<a>`, `<input>`, `<select>`, `<summary>`, media `controls`) inside an `<a>` or `<button>`, and never wrap flow elements like `<figure>` inside `<a>` when `<a>` sits in a phrasing-only context (e.g., inside `<p>`). In a valid flow-content container (e.g., `<div><a href="..."><figure>...</figure></a></div>`), wrapping a non-interactive `<figure>` is valid HTML when the link text remains concise and free of nested interactive controls; when a card has multiple interactive actions, place the link on the primary heading or use a stretched-link pattern instead.
   - Watch CSS `display: flex`, `display: grid`, or `display: contents` on `<table>`, `<tr>`, `<td>`, `<th>`, or lists (`<ul>`/`<ol>`), which strips native table/list semantics in Safari/WebKit's accessibility tree; preserve native table `display` values or verify WebKit AX roles explicitly.
 
 ## Implementation checklist

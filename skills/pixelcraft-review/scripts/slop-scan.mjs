@@ -460,9 +460,53 @@ function visibleReplacement(decls, outline) {
   });
 }
 
+function parseCssLengthPx(rawVal, unit) {
+  const n = Number(rawVal);
+  if (!Number.isFinite(n)) return null;
+  const u = (unit || '').toLowerCase();
+  if (u === 'px') return n;
+  if (u === 'em' || u === 'rem') return n * 16;
+  if (u === 'pt') return n * (4 / 3);
+  return null;
+}
+
+function isDesktopMediaBranch(branch) {
+  const b = branch.trim();
+  if (!b) return false;
+  if (/\bnot\b/i.test(b)) return false;
+  if (/\b(?:pointer\s*:\s*coarse|any-pointer\s*:\s*coarse|hover\s*:\s*none|any-hover\s*:\s*none)\b/i.test(b)) {
+    return false;
+  }
+  if (/\b(?:hover\s*:\s*hover|pointer\s*:\s*fine)\b/i.test(b)) return true;
+
+  let minWidthPx = null;
+  let strictGt = false;
+  const patterns = [
+    { re: /\bmin-width\s*:\s*(\d+(?:\.\d+)?)(px|em|rem|pt)\b/gi, strict: false },
+    { re: /\bwidth\s*>=\s*(\d+(?:\.\d+)?)(px|em|rem|pt)\b/gi, strict: false },
+    { re: /\bwidth\s*>\s*(\d+(?:\.\d+)?)(px|em|rem|pt)\b/gi, strict: true },
+    { re: /(\d+(?:\.\d+)?)(px|em|rem|pt)\s*<=\s*width\b/gi, strict: false },
+    { re: /(\d+(?:\.\d+)?)(px|em|rem|pt)\s*<\s*width\b/gi, strict: true },
+  ];
+  for (const { re, strict } of patterns) {
+    let m;
+    while ((m = re.exec(b))) {
+      const px = parseCssLengthPx(m[1], m[2]);
+      if (px !== null && (minWidthPx === null || px > minWidthPx)) {
+        minWidthPx = px;
+        strictGt = strict;
+      }
+    }
+  }
+  return minWidthPx !== null && (strictGt ? minWidthPx >= 767 : minWidthPx >= 768);
+}
+
 function isDesktopMediaPrelude(prelude) {
-  return /^@media\b/i.test(prelude)
-    && (/\bmin-width\s*:/i.test(prelude) || /\bwidth\s*>=/i.test(prelude) || /\bhover\s*:\s*hover\b/i.test(prelude));
+  if (!/^@media\b/i.test(prelude)) return false;
+  const body = prelude.replace(/^@media\b/i, '').trim();
+  if (!body) return false;
+  const branches = body.split(',');
+  return branches.length > 0 && branches.every(isDesktopMediaBranch);
 }
 
 function scanRuleList(text, baseOffset, sourceText, visit, inherited, inDesktopMedia = false) {
@@ -1025,19 +1069,20 @@ function scanInteractiveMarkupGuards(masked, text, add) {
         'Remove aria-live from elements with role="alert"; pairing them causes double-speaking in iOS VoiceOver.');
     }
 
-    // 2. Clickable <div> or <span> without semantics or keyboard access
+    // 2. Clickable <div> or <span> without complete semantic role, focusability, and keyboard access
     if (tag === 'div' || tag === 'span') {
       const clickMatch = /\b(?:onClick|onclick|@click|v-on:click|on:click|x-on:click|phx-click|wire:click)\s*=\s*(\{[^}]*\}|"[^"]*"|'[^']*')/i.exec(raw);
       if (clickMatch) {
         const handlerBody = clickMatch[1] || '';
         const isStopPropOnly = /stopPropagation\s*\(\s*\)/.test(handlerBody) && !/[;{}]/.test(handlerBody.replace(/^\{\s*|\s*\}$/g, '').replace(/[a-zA-Z0-9_$.]+\.stopPropagation\s*\(\s*\)/, '').replace(/(?:\([^)]*\)|[a-zA-Z_$][a-zA-Z0-9_$]*)\s*=>\s*/, '').trim());
-        const hasSemantics = /\brole\s*=/i.test(raw)
-          || /\btabindex\s*=/i.test(raw)
-          || /\baria-hidden\s*=\s*(?:["']true["']|\{\s*true\s*\})/i.test(raw)
-          || /\b(?:onKeyDown|onKeyUp|onKeyPress|onkeydown|onkeyup|@keydown|v-on:keydown|on:keydown)\s*=/i.test(raw);
-        if (!hasSemantics && !isStopPropOnly) {
+        const isAriaHidden = /\baria-hidden\s*=\s*(?:["']true["']|\{\s*true\s*\})/i.test(raw);
+        const hasRole = /\brole\s*=\s*(?:["'][^"']+["']|\{[^}]+\})/i.test(raw);
+        const hasTabindex = /\btabindex\s*=\s*(?:["'][^"']+["']|\{[^}]+\})/i.test(raw);
+        const hasKeyHandler = /\b(?:onKeyDown|onKeyUp|onKeyPress|onkeydown|onkeyup|onkeypress|phx-keydown|wire:keydown)\s*=|(?:@|v-on:|on:|x-on:|\()key(?:down|up|press)(?:\.[a-z0-9_-]+)*\)?\s*=/i.test(raw);
+        const hasCompleteSemantics = isAriaHidden || (hasRole && hasTabindex && hasKeyHandler);
+        if (!hasCompleteSemantics && !isStopPropOnly) {
           add('div-as-link-or-button', 'P1', 4, lineOf(text, m.index), raw.replace(/\s+/g, ' '),
-            'Use a native <button type="button"> or <a href="..."> instead of a clickable <div>/<span> (or add role, tabIndex={0}, and Enter/Space keyboard support for composite widgets).');
+            'Use a native <button type="button"> or <a href="..."> instead of a clickable <div>/<span> (or provide role, tabIndex={0}, and Enter/Space keyboard support together for composite widgets).');
         }
       }
     }
