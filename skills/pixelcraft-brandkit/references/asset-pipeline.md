@@ -36,14 +36,41 @@ Modern Apple platforms require layered appearance-aware icons rather than a sing
 - **iOS 26 / macOS 26 Liquid Glass Icon Composer (`.icon` bundles):** author multi-layer `.icon` bundles via Apple **Icon Composer** (layered SVG/PNG foreground, specular glass material parameters, background fill) so the OS renders dynamic specular highlights, depth parallax, clear/tinted modes, and Reduce Transparency fallbacks automatically across iOS, iPadOS, macOS, and watchOS.
 - Keep critical artwork away from outer edges because platform masks and optical specular rims crop/refract near boundaries; verify Spotlight, Settings, Dock magnification, and small-size legibility.
 
-### Android adaptive icons
+### Android adaptive icons & Play Store icon
 
-Android adaptive icons use foreground/background layers and runtime masks. The canonical design canvas is **108×108dp**, with the inner **72×72dp** treated as the visible safe zone; outer regions can be cropped by masks. Current Android also supports monochrome themed icons. Test foreground/background separation, monochrome recognizability, round/squircle masks, scaling, and themed contrast. Verify current platform guidance before release because mask and themed-icon behavior evolves.
+Android adaptive icons use separate **foreground** and **background** layers (plus an optional `monochrome` layer for Material You themed icons) masked dynamically at runtime:
+
+- **Layered Adaptive Grid (`108dp`)**: author foreground and background layers on a **`108×108dp`** canvas (`72×72dp` masked viewport; outer `18dp` bleed per side absorbs parallax motion).
+- **Circular Safe Zone (`66dp` diameter) & mark scale (`>= 48dp`)**: keep every critical part of the mark strictly inside the centered **`66dp` diameter circular safe zone** (so no OEM circle, squircle, rounded-square, or teardrop mask clips strokes), while sizing the primary mark **`>= 48dp`** inside that `66dp` circle so it maintains visual weight on the launcher grid.
+- **Separate `512×512` Google Play Store Icon**: ship the **`512×512 px`** Play Store listing icon as a **separate** full-bleed opaque 32-bit PNG asset (never upload the unmasked `108dp` foreground layer or pre-baked rounded corners/drop shadows—Google Play applies rounding and elevation automatically).
+- Test foreground/background separation, monochrome themed legibility, and round/squircle/teardrop masks before release.
 
 ### Windows and Linux desktop
 
 - Windows: produce ICO/MSIX/Store assets according to target packaging. ICO commonly includes 16/24/32/48/256 px entries, but packaging requirements depend on installer/store target—verify current documentation instead of treating that list as law.
 - Linux/desktop: provide scalable SVG plus PNG sizes required by the shell/theme target.
+
+## BIMI `SVG Tiny PS` export specification
+
+Verified email sender avatars (BIMI — Brand Indicators for Message Identification) reject ordinary web SVGs. Export a dedicated **`SVG Tiny PS` (Portable/Secure)** master obeying every strict validator constraint:
+
+| Constraint | Required specification |
+|---|---|
+| Profile & root attributes | `version="1.2"`, **`baseProfile="tiny-ps"`**, `xmlns="http://www.w3.org/2000/svg"`, explicit square `viewBox` (`1:1` aspect ratio, e.g. `viewBox="0 0 100 100"`) |
+| Background | **Solid opaque background** (full-bleed `<rect>` fill; transparent canvases break across dark/light inbox avatars and circular masks) |
+| Brand metadata | Direct child **`<title>Exact Company Name</title>`** inside `<svg>` |
+| File size | Strictly **`< 32 KB`** (aim `< 10 KB` with clean vector geometry) |
+| Forbidden features | **Zero `<script>`**, **zero external references** (`xlink:href` / remote URLs / CSS imports), **zero embedded rasters** (`<image>`), **zero animations** (`<animate*>`), and **zero `<text>` elements** (**convert all brand lettering to vector `<path>` outlines**) |
+
+```xml
+<svg version="1.2" baseProfile="tiny-ps" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <title>Acme Corp</title>
+  <rect width="100" height="100" fill="#0f172a"/>
+  <path d="M50 22 L76 76 H63 L50 48 L37 76 H24 Z" fill="#f8fafc"/>
+</svg>
+```
+
+Keep key silhouette geometry centered with generous padding (`~66%` inner circle) because inbox providers crop BIMI icons into circles and squircles. Validate against the official BIMI RNC schema (`svg-tiny-ps`) before pairing with a VMC or CMC certificate (`pixelcraft-email`).
 
 ## SVG optimization and raster-to-vector tracing caveats
 

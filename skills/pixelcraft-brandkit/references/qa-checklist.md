@@ -73,8 +73,10 @@ Reject or revise if the output contains random floating icons, generic startup g
 - Is the mark appropriate, distinctive/memorable, and simple rather than overloaded with explanation?
 - Was the silhouette tested solid black at thumbnail size before detail was added?
 - Does the mark survive monochrome/reversed output and removal of gradients/texture?
-- Were rendered 16/32/64 px outputs inspected on light and dark backgrounds?
+- Were rendered 16/24/32/64 px outputs inspected on light and dark backgrounds?
 - Does the app/favicon/icon crop avoid nonessential text and preserve one focal metaphor?
+- For Android adaptive icons: does the layered **`108dp`** icon keep all critical geometry inside the **`66dp` diameter circular safe zone** (with core mark **`>= 48dp`** inside `66dp`), shipped separately from the **`512×512` Play Store** PNG?
+- For email avatar readiness (`BIMI`): does the exported **`SVG Tiny PS`** satisfy `baseProfile="tiny-ps"`, `1:1` square, solid opaque background, `<title>` company name, `< 32 KB`, outlined paths (zero `<text>`), and zero scripts/external refs/rasters/animations?
 - For a mascot: are personality adjectives explicit; does posture/expression match them; is the character consistent rather than redrawn per panel?
 - For pixel art: is every cell integer-aligned; are palette steps/curated colors deliberate; is there no blur, stray antialiasing, random noise, or accidental near-duplicate color?
 - Is there a sanctioned small-size reduction rather than a shrunken master file?
@@ -83,11 +85,11 @@ Reject or revise if the output contains random floating icons, generic startup g
 
 Pass the board only when every observable visual-system criterion holds:
 - **Exact grid geometry:** uniform gutters, aligned panel edges, and one clear anchor panel with deliberate density contrast across panels.
-- **Single-mark fidelity & optical reduction:** identical mark proportions repeated across panels, plus **dedicated `16 px` / `24 px` / `32 px` small-size optical reductions** (simplified stroke/counter geometry, never a shrunken hero lockup).
-- **Dual Screen <-> Print color master & contrast:** one dominant base, neutral ramp, and 1–2 repeating accents with `>= 4.5:1` text contrast and a **hand-tuned Screen (`OKLCH` + `sRGB HEX` + `Display-P3`) <-> Print (`CMYK` + `Pantone`) master table**.
+- **Single-mark fidelity, optical reduction & platform icons:** identical mark proportions repeated across panels, **dedicated `16 px` / `24 px` / `32 px` small-size optical reductions** (never a shrunken hero lockup), **Android `108dp`/`66dp` circular safe zone (`>= 48dp` mark) + separate `512×512` Play Store icon**, and **`BIMI` `SVG Tiny PS`** compliance when email brand avatars are in scope.
+- **Wide-Gamut Color Governance & contrast:** one dominant base, neutral ramp, and 1–2 repeating accents with `>= 4.5:1` text contrast across **OKLCH / sRGB**, **Display P3 (with explicit sRGB gamut-mapped fallback)**, and **CMYK (`100% K` body black, `TAC <= 300%` coated / `<= 240%` uncoated)** + Spot `Pantone`.
 - **Sparse, legible, domain-real text:** exact brand spelling, zero lorem ipsum, zero tiny unreadable copy, and zero generic AI tagline clichés.
 - **Multi-target tokens & license manifest:** DTCG `tokens.json` ready for CSS/Swift/Kotlin/Desktop export (`pixelcraft-tokens`) plus a **Commercial Font & Asset License Manifest** covering Webfont pageviews, Mobile App embedding, Server PDF generation, and Desktop redistribution.
 
 ## Delivery report
 
-Include: selected concept; rejected alternatives; actual output size; evidence label (`rendered`, `static`, `model-judgment`, `not-checked`, `waived`); Dual Screen/Print palette summary; `16/24/32 px` optical reduction status; Commercial License Manifest status; and multi-target DTCG token export readiness.
+Include: selected concept; rejected alternatives; actual output size; evidence label (`rendered`, `static`, `model-judgment`, `not-checked`, `waived`); Wide-Gamut OKLCH/sRGB/Display-P3/CMYK (`<= 300%` coated / `<= 240%` uncoated) palette summary; `16/24/32 px` optical reduction, Android `108dp`/`66dp` + `512×512` Play Store, and BIMI `SVG Tiny PS` status; Commercial License Manifest status; and multi-target DTCG token export readiness.

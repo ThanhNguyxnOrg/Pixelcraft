@@ -5,26 +5,30 @@
 Figma plugins split execution between a **main sandbox thread** (accessing the Figma document API, no browser DOM) and an optional **UI iframe** (`null` origin, no cookies or `localStorage`).
 
 - **Theme adaptation**: Pass `{ themeColors: true }` to `figma.showUI(...)` and style with Figma's native CSS custom properties (`--figma-color-bg`, `--figma-color-bg-secondary`, `--figma-color-text`, `--figma-color-border`, `--figma-color-bg-brand`, `--figma-color-text-onbrand`) so the plugin adapts automatically to Figma light and dark themes.
+- **Explicit `figma.commitUndo()` on plugin edits**: Figma's plugin runtime merges or skips clean undo boundaries on async/multi-step canvas mutations by default—call **`figma.commitUndo()`** explicitly at the end of every logical edit batch so `Cmd/Ctrl+Z` reverts the plugin change atomically in a single step.
 - **Mandatory dynamic page access**: Declare `"documentAccess": "dynamic-page"` in `manifest.json` and use **async** page/node APIs (`await figma.getNodeByIdAsync(id)`, `await figma.loadAllPagesAsync()`, `await figma.currentPage.loadAsync()`) instead of deprecated sync APIs.
-- **Network & storage boundaries**: Declare exact hosts in `manifest.json` `networkAccess.allowedDomains` (use `["none"]` if offline). Store persistent settings in `figma.clientStorage.getAsync/setAsync` rather than browser `localStorage` (which throws in the `null`-origin iframe). Validate every `postMessage` payload shape in both directions.
-- **Dev Mode & Code Connect**: For inspect/code-generation workflows, add `"dev"` to `editorType`, branch on `figma.mode === 'inspect'` or `figma.codegen.on('generate', ...)`, and use `@figma/code-connect` when mapping design-system components directly to repository code.
+- **Native Variables / DTCG & Code Connect**: read and bind native **Figma Variables** (`await figma.variables.getLocalVariablesAsync()`, `setBoundVariableForPaint`, DTCG-aligned collections/modes) rather than baking raw hex fills onto nodes, and wire **`@figma/code-connect`** alongside `"dev"` in `editorType` (`figma.mode === 'inspect'` / `figma.codegen.on('generate', ...)`) for design-system-to-code fidelity.
+- **Declared network domains & storage boundaries**: declare exact production hosts in `manifest.json` `networkAccess.allowedDomains` (use `["none"]` if offline) with a truthful `networkAccess.reasoning` string explaining why each domain is called. Store persistent settings in `figma.clientStorage.getAsync/setAsync` rather than browser `localStorage` (which throws in the `null`-origin iframe). Validate every `postMessage` payload shape in both directions.
+- **Diff-first AI plugin flows (`propose → preview diff → apply / revert`) + `Preserve Log`**: never silently overwrite layers, copy, or variables when running AI generation inside Figma. Always return a structured proposal (`nodeId`, before/after values, affected variable bindings), display a scannable preview diff, apply atomically followed by **`figma.commitUndo()`** (with a one-click **Revert** action), and keep a **`Preserve Log`** history list of runs, prompts, and applied/reverted diffs across iterations.
 
 ```ts
-// Figma plugin main controller (code.ts) — dynamic-page async safe
+// Figma plugin main controller (code.ts) — dynamic-page async + Variables + explicit commitUndo()
 figma.showUI(__html__, { width: 320, height: 420, themeColors: true });
 
 figma.ui.onmessage = async (msg: unknown) => {
   if (!msg || typeof msg !== 'object' || !('type' in msg)) return;
-  if (msg.type === 'inspect-selection') {
-    const selection = figma.currentPage.selection;
-    if (selection.length === 0) {
-      figma.ui.postMessage({ type: 'empty', reason: 'Select at least one layer.' });
-      return;
+  if (msg.type === 'apply-proposal' && 'changes' in msg && Array.isArray(msg.changes)) {
+    const applied: Array<{ id: string; before: string; after: string }> = [];
+    for (const change of msg.changes as Array<{ id: string; text: string }>) {
+      const node = await figma.getNodeByIdAsync(change.id);
+      if (node?.type === 'TEXT') {
+        await figma.loadFontAsync(node.fontName as FontName);
+        applied.push({ id: node.id, before: node.characters, after: change.text });
+        node.characters = change.text;
+      }
     }
-    const items = await Promise.all(
-      selection.map(async (node) => ({ id: node.id, name: node.name, kind: node.type })),
-    );
-    figma.ui.postMessage({ type: 'selection', items });
+    figma.commitUndo(); // mandatory so Cmd/Ctrl+Z reverts the full AI batch cleanly
+    figma.ui.postMessage({ type: 'applied', count: applied.length, logEntry: applied });
   }
 };
 ```
@@ -90,6 +94,9 @@ Office.onReady(async (info) => {
 
 | Do | Don't |
 |---|---|
+| Call `figma.commitUndo()` explicitly after every logical plugin mutation batch | Skip `figma.commitUndo()` and break user `Cmd/Ctrl+Z` undo history |
+| Bind native Figma Variables/DTCG + `@figma/code-connect` and declare exact `networkAccess.allowedDomains` + `reasoning` | Hardcode raw hex fills, request wildcard `["*"]` domains, or omit network reasoning |
+| Run AI plugin edits as `propose → preview diff → apply / revert` with a `Preserve Log` audit list | Silently overwrite canvas layers/copy on AI generation with no diff preview or history |
 | `figma.showUI(__html__, { themeColors: true })` + `--figma-color-*` | Hardcode white plugin backgrounds that blind users in Figma dark mode |
 | `"documentAccess": "dynamic-page"` + async `getNodeByIdAsync` | Call deprecated sync `figma.getNodeById` / `root.findAll` |
 | `figma.clientStorage` in Figma plugins & `useSyncedState` in Widgets | Call `window.localStorage` inside a `null`-origin Figma plugin iframe |
@@ -103,4 +110,4 @@ npm run build
 npx office-addin-manifest validate manifest.json
 ```
 
-Build and manifest validation are `static` evidence. Test Figma plugins/widgets inside real Figma Desktop + Browser (light/dark, empty selection, mixed selection, dynamic multi-page docs) and Office add-ins across Windows, macOS, and Office on the Web task panes (`rendered` evidence).
+Build and manifest validation (`documentAccess: "dynamic-page"`, exact `networkAccess.allowedDomains`, `figma.commitUndo()` call sites) are `static` evidence. Test Figma plugins/widgets inside real Figma Desktop + Browser (light/dark, empty selection, mixed selection, `Cmd/Ctrl+Z` undo after `figma.commitUndo()`, AI diff preview + revert + `Preserve Log`, dynamic multi-page docs) and Office add-ins across Windows, macOS, and Office on the Web task panes (`rendered` evidence).

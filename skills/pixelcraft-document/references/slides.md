@@ -7,12 +7,14 @@ Slides are performance aids viewed at distance. They are not dense reports paste
 | Concern | Practical rule |
 |---|---|
 | idea density | one claim/idea per slide; split sequences instead of shrinking everything |
-| type scale | **`>= 24pt` body floor for live room projection** (`>= 36–60pt` key claims/titles); step down to **`>= 18pt` strictly for dense read-alone leave-behind decks**—never drop below `18pt` for body or axis labels |
-| master slides | define reusable **Master Slide** layouts (`Title`, `Section`, `1-Col`, `2-Col Evidence`, `Stat/Quote`) for consistent margins, grid anchors, running footers, and slide numbers instead of nudging text boxes manually per slide |
+| type scale | **`>= 24pt` body recommended for live room projection** (`>= 36–60pt` key claims/titles); **`18pt` hard floor on `16:9`** (for dense read-alone leave-behind decks only—never drop below `18pt` for body or chart axis labels) |
+| unique slide titles | give **every slide a unique, descriptive slide title** (even when positioned off-slide on a full-bleed photo or single-metric slide) so screen-reader users navigating by slide outline never encounter duplicate or `"Untitled"` slides |
+| PowerPoint reading order | **PowerPoint Selection Pane reads BOTTOM-TO-TOP** (the bottom-most object in the Selection Pane is read **first** by screen readers and Tab order, while the Reading Order Pane shows top-to-bottom)—audit every slide's object order explicitly instead of assuming top-down layer order |
+| master slides | define reusable **Master Slide** layouts (`Title`, `Section`, `1-Col`, `2-Col Evidence`, `Stat/Quote`, `Full-Bleed`) for consistent margins, grid anchors, running footers, and slide numbers instead of nudging text boxes manually per slide |
 | safe area & frame | author `16:9` (`1920×1080` or `10" × 5.625"`) with pixel-snapped assets inside the central `90–95%` safe zone; keep total `.pptx`/`.pdf` deck size **`< 25–30 MB`** so email attachments and corporate upload portals never reject the file |
-| contrast & fonts | high contrast for washed-out venue projectors (`>= 7:1` preferred); embed licensed subsetted fonts or restrict editable `.pptx` decks to universal cross-OS fonts (`Aptos`/`Calibri`/`Arial`/`Segoe UI`) so line breaks never shift on the presenter laptop |
+| contrast, photo scrims & fonts | venue projectors wash out midtones—never place raw text directly over busy photography; place a **dark scrim + subtle blur** (or solid opaque band) behind text over background photos enforcing **`>= 4.5:1`** normal text contrast and **`>= 3:1`** for large text (`>= 18pt` or `14pt bold`, aiming `>= 7:1` for dimly calibrated rooms); embed licensed subsetted fonts or restrict editable `.pptx` decks to universal cross-OS fonts (`Aptos`/`Calibri`/`Arial`/`Segoe UI`) |
 | motion | transitions only when they explain sequence/object constancy; export both presenter build and flattened-step static handout PDF |
-| parity & accessibility | verify **`PPTX <-> PDF` visual parity** (convert `.pptx` via PowerPoint/LibreOffice to PDF and inspect every slide for reflow, font substitution, or clipped callouts), reading order, alt text, and color-independent chart labels |
+| parity & accessibility | verify **`PPTX <-> PDF` visual parity** (convert `.pptx` via PowerPoint/LibreOffice to PDF and inspect every slide for reflow, font substitution, or clipped callouts), Selection Pane bottom-to-top reading order, unique slide titles, alt text, and color-independent chart labels |
 
 Common slide sizes:
 
@@ -23,8 +25,9 @@ Common slide sizes:
 | vertical social video | 9:16, often 1080×1920 | platform UI overlays need separate safe-area review |
 | square embed | 1:1 | simplify hierarchy; avoid dense wide tables |
 
-## Keynote-style craft
+## Keynote-style craft & anti-boxiness slide pacing
 
+- **Anti-boxiness slide pacing**: **never repeat `"Title + 3 identical rounded boxes"`** across consecutive slides. Deliberately vary layout rhythm across the deck—alternating **(1) full-bleed visual** (with dark scrim + blur for legibility), **(2) single oversized claim or headline metric**, **(3) raw diagram, code, or product specimen**, and **(4) clean, unboxed comparison table**—so the audience tracks narrative shifts visually instead of glazing over identical card grids.
 - Open with context or a visual question, not a logo-only title repeated throughout.
 - Use scale contrast: large decisive statement/visual, restrained supporting text.
 - Prefer image/diagram + spoken explanation over bullet paragraphs.
@@ -187,6 +190,7 @@ Rules:
 ## Export and live verification
 
 - inspect slides at 100% authored frame and projected/scaled size (`rendered`);
+- verify every slide carries a **unique descriptive title** (even off-slide), **PowerPoint Selection Pane reads BOTTOM-TO-TOP**, and text over photos sits on a **dark scrim + subtle blur** (`>= 4.5:1` / `>= 3:1` for `>= 18pt` or `14pt bold`) (`rendered`/`static`);
 - test first/middle/last slides, overflow, long titles, missing images/fonts, offline assets, presenter notes, and laser/pointer contrast;
 - export PDF/PPTX/video using the real pipeline and inspect frame edges;
 - verify embedded fonts/licenses (`pdffonts`) where applicable;
@@ -195,4 +199,4 @@ Rules:
 
 ## Anti-slop warnings
 
-Reject bullet-only decks, gradient title templates with no content hierarchy, unreadable full-screen screenshots, decorative 3D transitions, six-column agenda fragments, tiny chart axes copied from dashboards, and logo watermarks consuming safe area. Distinctiveness should come from editorial clarity, image choice, scale, timing, and domain-specific visual evidence.
+Reject bullet-only decks, repetitive **"Title + 3 identical rounded boxes"** card grids across consecutive slides (alternate full-bleed visuals, single oversized claims/metrics, raw diagrams/specimens, and clean tables), raw un-scrimmed text over photos, gradient title templates with no content hierarchy, unreadable full-screen screenshots, decorative 3D transitions, six-column agenda fragments, tiny chart axes copied from dashboards, and logo watermarks consuming safe area. Distinctiveness should come from editorial clarity, image choice, scale, timing, and domain-specific visual evidence.

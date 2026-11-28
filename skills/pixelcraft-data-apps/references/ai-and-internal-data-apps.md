@@ -95,22 +95,40 @@ else:
 
 Coerce numeric filter inputs strictly before SQL formatting, verify source freshness, and avoid exporting private data or credentials in browser-side WASM builds.
 
+## Trust badges, query guardrails, and dashboard anti-boxiness
+
+Operational BI apps and internal tools lose credibility fast when users cannot tell who owns the dataset, whether rows were cut off, or why a filter emptied the screen:
+
+- **Freshness, Owner & Lineage Badge**: render a compact provenance header or expandable badge on every data region containing:
+  1. **Named dataset owner** (team/steward + escalation channel, e.g., `Owner: RevOps Data · #data-incidents`);
+  2. **Freshness SLA vs actual last refresh timestamp** (`Refreshed 2026-11-28 09:42 UTC · SLA 15m` — shifting into an explicit high-contrast stale banner whenever `now - last_refresh_utc > sla`);
+  3. **`dbt` / `OpenLineage` provenance** (model name, run ID / commit SHA, or upstream lineage link, e.g., `dbt: mart_orders_daily · OpenLineage run #8421`).
+- **Query Row-Limit & Cross-Filter Guardrails**:
+  - **Never silently truncate query results**: whenever a preview table or chart query caps output (`LIMIT 10000`), fetch or estimate total cardinality and display an explicit banner with a full-export route: **`"Showing 10,000 of 1.4M rows — export full CSV"`**.
+  - **Default single-direction cross-filtering + `"Clear All Filters"`**: flow filter selections predictably from top-level controls or summary charts down to detail tables (avoid opaque bidirectional cross-filter cycles where clicking two charts traps users in an unexplained empty screen), show active filter chips visibly, and pin a one-click **"Clear All Filters"** escape hatch.
+  - **Schema-drift alerts**: validate expected columns and dtypes against the query schema contract before rendering; when an upstream `dbt`/warehouse change renames or drops a column, show a structured **Schema Drift Alert** (naming the missing/changed field and dataset owner) instead of blank charts, `NaN` totals, or raw Python/SQL tracebacks.
+- **Dashboard Anti-Boxiness**: avoid the reflex layout of **4 identical rounded KPI tiles + rainbow donut**. Structure analytical views around **editorial inline KPI strips with sparklines** (separated by hairlines and clear units), **one annotated focal chart** answering the primary decision, and a **dense sortable detail table** with `tabular-nums` and right-aligned numerics.
+
 ## Enterprise grid, export security, and safe mutations (internal tools & admin apps)
 
 Operational data apps and low-code panels (Retool, Appsmith, ToolJet, Budibase, FastHTML, Reflex, Dash) touch live production tables—enforce enterprise data-grid, export, and write safety by default:
 
 - **Indexed cursor/keyset pagination + URL-serialized views**: replace `OFFSET 50000` (which scans and discards 50k rows per page) with indexed keyset pagination (`WHERE (created_at, id) < (:cursor_ts, :cursor_id) ORDER BY created_at DESC, id DESC LIMIT 50`), and mirror active filters, sort keys, timezone (`UTC` vs local), and saved view IDs in the URL query string so operators can bookmark and share exact incident views.
-- **OWASP CSV/XLSX Formula Injection neutralization + streaming exports**: user-controlled strings starting with `=`, `+`, `-`, `@`, `\t`, or `\r` execute as live formulas or `DDE` payloads when opened in Excel, LibreOffice Calc, or Google Sheets! Neutralize every string cell before CSV/XLSX serialization (while keeping genuine `int`/`float` negatives typed as numbers in XLSX), and stream exports (`> 10k` rows) via chunked/background workers instead of buffering whole tables in web worker RAM:
+- **Full-Width OWASP CSV/XLSX Formula Injection defense + streaming exports**: user-controlled strings starting with ASCII **`=`, `+`, `-`, `@`, `0x09` (`\t`), `0x0D` (`\r`), `0x0A` (`\n`)** **AND full-width locale variants (`＝`, `＋`, `－`, `＠` — `U+FF1D`, `U+FF0B`, `U+FF0D`, `U+FF20`)** execute as live formulas or `DDE` payloads in Excel (especially CJK/East Asian locales), LibreOffice Calc, or Google Sheets! Neutralize every matching string cell before CSV/XLSX serialization (while keeping genuine `int`/`float` negatives typed as native numbers in XLSX), and stream exports (`> 10k` rows) via chunked/background workers instead of buffering whole tables in web worker RAM:
 
 ```python
-FORMULA_TRIGGERS = ("=", "+", "-", "@", "\t", "\r")
+FORMULA_TRIGGERS = (
+    "=", "+", "-", "@", "\t", "\r", "\n",
+    "\uFF1D", "\uFF0B", "\uFF0D", "\uFF20",  # Full-width: ＝ ＋ － ＠
+)
 
 def sanitize_spreadsheet_cell(val: object) -> object:
-    # Keep real numbers numeric; neutralize untrusted strings that Excel/Sheets parse as formulas
+    # Keep real numbers numeric; neutralize untrusted ASCII & full-width formula triggers
     if isinstance(val, (int, float)) or val is None:
         return val
     text = str(val)
-    if text.startswith(FORMULA_TRIGGERS):
+    stripped = text.lstrip(" ")
+    if text.startswith(FORMULA_TRIGGERS) or stripped.startswith(FORMULA_TRIGGERS):
         return f"'{text}"
     return text
 ```
@@ -126,8 +144,11 @@ def sanitize_spreadsheet_cell(val: object) -> object:
 |---|---|
 | `cl.Step` + `cl.user_session` in Chainlit | Module-global conversation lists shared across users |
 | FastHTML semantic HTML + `hx_indicator` + `aria_live` | Dropping raw unescaped user HTML via `NotStr()` |
+| Display **Freshness, Owner & `dbt`/`OpenLineage` badge** + **schema-drift alerts** | Ship unattributed metrics with unknown staleness or silent `NaN` column failures |
+| Show explicit row-limit banner (`"Showing 10,000 of 1.4M rows — export full CSV"`), default **single-direction cross-filtering**, and **"Clear All Filters"** | Silently `LIMIT` results or create circular cross-filter traps with no reset |
+| Compose **editorial inline KPI strips with sparklines**, **annotated focal charts**, and **dense sortable detail tables** | Default every page to **4 identical rounded KPI tiles + rainbow donut** |
 | Indexed keyset/cursor pagination + URL-serialized filter/timezone state | `OFFSET 100000` queries or ephemeral filters lost on browser refresh |
-| Prefix string cells starting with `=`, `+`, `-`, `@`, `\t`, `\r` on CSV/XLSX export and stream large downloads | Export raw user strings into CSV/XLSX where `=HYPERLINK(...)` or `=CMD|...` executes on open |
+| Prefix string cells starting with ASCII `=`, `+`, `-`, `@`, `\t`, `\r`, `\n` **AND full-width `＝`, `＋`, `－`, `＠`** on CSV/XLSX export and stream large downloads | Export raw user strings into CSV/XLSX where ASCII or full-width formulas (`＝CMD|...`, `=HYPERLINK(...)`) execute on open |
 | Enforce backend RBAC/RLS + `Diff / Confirm` impact modal + immutable `who/when/before->after` Audit Log | Execute direct production bulk `UPDATE`/`DELETE` on a single unlogged button click |
 
 ## Verification commands
@@ -144,4 +165,4 @@ uvicorn main:app --reload
 preswald run
 ```
 
-Run staging tests across each RBAC role (`viewer` vs `operator` vs `admin`), test CSV/XLSX export payloads containing `=1+1` and `@SUM(...)` (`static`), verify keyset pagination, URL filter reload, SLA staleness badges, and `Diff / Confirm` modals in a real browser (`rendered`), and inspect Audit Log writes (`static`/`rendered`).
+Run staging tests across each RBAC role (`viewer` vs `operator` vs `admin`), test CSV/XLSX export payloads containing ASCII (`=1+1`, `@SUM(...)`, `\t=1+1`) **and full-width (`＝1+1`, `＋1+1`, `－1+1`, `＠SUM(...)`)** triggers plus schema-drift fixtures (`static`), verify keyset pagination, row-limit banners (`Showing X of Y`), single-direction cross-filter + `"Clear All Filters"`, URL filter reload, Freshness/Owner/Lineage badges, and `Diff / Confirm` modals in a real browser (`rendered`), and inspect Audit Log writes (`static`/`rendered`).

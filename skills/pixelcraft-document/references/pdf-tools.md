@@ -302,13 +302,32 @@ pdftotext output.pdf - | head -n 40
 - If `uni` is `no`, switch from legacy Type 3 / bitmap / broken subset paths to OpenType/TrueType embedding with full Unicode CMap generation (`lualatex` over `pdflatex`, `@pdf-lib/fontkit`, WeasyPrint `FontConfiguration`, Typst `--font-path`, Chromium `tagged: true`).
 - Never convert body text or CV headings to vector paths/outlines (`text-to-path`)—outlined glyphs look crisp visually but fail ATS parsing, Ctrl+F search, and screen readers completely.
 
+## `PDF/UA-2`, `WTPDF 1.0`, `Matterhorn 136` & dual-profile archival
+
+PDF accessibility is both a structural spec and a human-verified reading experience. When targeting public-sector, EU Accessibility Act (EAA), ADA, or archival deliverables:
+
+| Requirement | Concrete specification | Verification evidence |
+|---|---|---|
+| **Explicit `/Artifact` tagging** | Tag every running header, running footer, page number, watermark, crop mark, and decorative hairline rule as `/Artifact` (never as `<P>` or untagged content) so screen readers do not interrupt sentences at every page turn | `static` (tag tree) + `rendered` (screen reader) |
+| **PDF 2.0 `WTPDF 1.0` / `PDF/UA-2` semantics** | Use native PDF 2.0 **`MathML`** inside `<Formula>` (rather than raw inaccessible glyphs or opaque equations) and semantic **`<FENote>`** tags for footnotes and endnotes; bind heading hierarchy cleanly (`<H1>`–`<H6>` or `<Title>` + `<Hn>` in `PDF/UA-2`) | `static` (`VeraPDF` PDF/UA-2 / WTPDF profile) |
+| **Document title display** | Set `/ViewerPreferences << /DisplayDocTitle true >>` alongside XMP `dc:title` and `/Lang` (BCP-47) so viewers announce the real document title rather than a raw filename (`export_final_v3.pdf`) | `static` (`check-pdf.mjs` / `pdfinfo`) |
+| **Matterhorn 136 verification reality** | Roughly **half of the 136 Matterhorn Protocol checkpoints** cannot be decided by automated validators (`VeraPDF`, `PAC`, `check-pdf.mjs`)—specifically **multi-column reading order**, **contextual accuracy of `Alt` text**, **meaningful heading hierarchy**, **color-alone reliance**, and **irregular `Headers`/`ID` table cell associations**. Automated pass (`static`) alone is never full PDF/UA compliance; run a **`rendered` manual screen-reader walkthrough** (NVDA / JAWS / VoiceOver) or label those checkpoints `not-checked` | `static` (machine checkpoints) + **`rendered` manual walkthrough** (human checkpoints) |
+| **Dual-profile archival + accessibility** | Combine accessibility with long-term archival standards intentionally: **`PDF/UA-1 + PDF/A-3a`** (PDF 1.7 pipelines & hybrid `ZUGFeRD`/`Factur-X` XML attachments) OR **`PDF/UA-2 + PDF/A-4f`** (PDF 2.0 pipelines with embedded files, `WTPDF 1.0`, and native `MathML` `<Formula>` / `<FENote>`) | `static` (`VeraPDF` dual profile) + `rendered` |
+
+## Commercial print finishing & line-art resolution (`PDF/X-4`)
+
+When preparing packaging, stationery, book covers, or specialty print jobs beyond standard 4-color CMYK:
+
+- **Dielines, Foil, Emboss, Deboss & Spot UV**: author every finishing/cut/fold specification as **pure vector paths** on dedicated **named Spot color separations** (e.g., `DieCut`, `Crease`, `Spot_UV`, `Gold_Foil`, `Emboss`) **set explicitly to Overprint** (`OP true` / `op true`) on top layers. Never leave finishing strokes on CMYK process plates or set to **Knockout** (knocking out a dieline or foil stroke carves a white gap out of the printed ink underneath if press registration shifts by `0.2mm`).
+- **1-bit monochrome line art (`>= 600–1200 DPI`)**: while continuous-tone photographs require `>= 300 effective DPI` at final print size, scanned signatures, woodcuts, monochrome QR/barcodes (when not vector), and technical **1-bit line art** must be exported at **`>= 600–1200 DPI`** (or kept strictly vector) so hard edges never stair-step on high-LPI platesetters.
+
 ## Toolchain verification matrix
 
 | Check | Evidence required |
 |---|---|
 | pagination | inspect rendered PDF/DOCX/XLSX first, middle, and last pages + grayscale proof (`rendered`) |
 | fonts & `ToUnicode` CMap | `pdffonts` confirms `emb=yes` and `uni=yes`; `pdftotext` extracts Vietnamese/CJK/ligatures (`fi`, `fl`) with zero `□` (`static`) |
-| vector vs prepress | charts/logos are vector SVG/PDF primitives; `PDF/X-4` print jobs verify `3mm` bleed, `5mm` trim safety, `>= 300 DPI` photos, `TAC <= 300%`, and `100% K` (`C0 M0 Y0 K100`) body black (`static`/`rendered`) |
-| links / bookmarks | clickable TOC outline tree, internal destinations, and `/Title` + `/Lang` metadata (`rendered`/`static`) |
-| accessibility | `PDF/UA` tag tree (`H1`–`H6`, `Table`/`TH`, `Artifact` running headers), reading order, and `Figure` alt text (`static`/`rendered`, or `not-checked`) |
-| reproducibility & security | pinned CLI/font paths, SSRF allowlists on Chromium/Gotenberg, sanitized HTML, and OWASP formula-injection escaping (`=`, `+`, `-`, `@`, `\t`, `\r`) in spreadsheets (`static`) |
+| vector, finishing & prepress | charts/logos are vector SVG/PDF primitives; `PDF/X-4` verifies `3mm` bleed, `5mm` trim safety, `>= 300 DPI` photos, **`>= 600–1200 DPI` 1-bit line art**, `TAC <= 300%`, `100% K` (`C0 M0 Y0 K100`) body black, and **Dielines/Foil/Emboss/Spot UV as vector paths on named Overprint Spot separations** (`static`/`rendered`) |
+| links, bookmarks & viewer prefs | clickable TOC outline tree, internal destinations, `/Title`, `/Lang`, and `/ViewerPreferences << /DisplayDocTitle true >>` (`rendered`/`static`) |
+| `PDF/UA-2` / `WTPDF 1.0` & Matterhorn 136 | `/Artifact` running headers/footers/page numbers/rules, `MathML` `<Formula>` + `<FENote>` (PDF 2.0), dual archival profile (`PDF/UA-1 + PDF/A-3a` or `PDF/UA-2 + PDF/A-4f`), automated `VeraPDF`/`PAC` (`static`) **PLUS manual screen-reader walkthrough** for multi-column reading order, contextual `Alt` text, and irregular `Headers`/`ID` tables (`rendered`, or explicitly `not-checked`) |
+| reproducibility & security | pinned CLI/font paths, SSRF allowlists on Chromium/Gotenberg, sanitized HTML, and OWASP formula-injection escaping (`=`, `+`, `-`, `@`, `\t`, `\r` plus full-width `＝`, `＋`, `－`, `＠`) in spreadsheets (`static`) |
