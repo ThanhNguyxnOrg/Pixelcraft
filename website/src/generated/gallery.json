@@ -3129,7 +3129,7 @@
     },
     "desktop": {
       "before": {
-        "score": 206,
+        "score": 214,
         "findings": [
           {
             "rule": "sparkle-ai-cliche",
@@ -3165,6 +3165,20 @@
             "line": 503,
             "snippet": "<h3>📝 Untitled AI Note — Draft #42</h3>",
             "fix": "Use <h2> (styled with CSS for visual size) instead of skipping from <h1> to <h3> so document outline stays sequential."
+          },
+          {
+            "rule": "placeholder-lorem-gibberish",
+            "severity": "P1",
+            "line": 493,
+            "snippet": "Revolutionize and supercharge every note with cutting-edge cloud magic. Unlock effortless auto-s",
+            "fix": "Replace Lorem ipsum / Latin placeholder copy with real domain copy or an explicit labeled placeholder state."
+          },
+          {
+            "rule": "placeholder-lorem-gibberish",
+            "severity": "P1",
+            "line": 504,
+            "snippet": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Elevate your seamless workflow by le",
+            "fix": "Replace Lorem ipsum / Latin placeholder copy with real domain copy or an explicit labeled placeholder state."
           },
           {
             "rule": "outline-removed",

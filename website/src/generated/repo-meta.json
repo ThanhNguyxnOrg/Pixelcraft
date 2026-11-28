@@ -5,7 +5,7 @@
   "repoUrl": "https://github.com/ThanhNguyxnOrg/Pixelcraft",
   "siteUrl": "https://thanhnguyxnorg.github.io/Pixelcraft/",
   "totalSkills": 26,
-  "totalReferences": 247,
+  "totalReferences": 249,
   "totalScripts": 11,
   "canonicalAgents": [
     "claude",
@@ -47,6 +47,7 @@
   ],
   "totalTokenFormats": 19,
   "scanRules": [
+    "absolute-layout-soup",
     "alert-with-aria-live",
     "android-deprecated-onbackpressed",
     "android-edge-to-edge-optout",
@@ -64,6 +65,7 @@
     "emoji-as-icon",
     "empty-event-handler",
     "eyebrow-label-spam",
+    "fake-os-window-chrome",
     "flutter-text-scaling-locked",
     "generic-copy",
     "glass-blur-overload",
@@ -83,6 +85,7 @@
     "outline-removed",
     "paste-blocked",
     "placeholder-as-label",
+    "placeholder-lorem-gibberish",
     "positive-tabindex",
     "purple-blue-gradient",
     "qt-fixed-pixel-font",
@@ -99,11 +102,11 @@
     "uniform-shadow",
     "zoom-disabled"
   ],
-  "totalScanRules": 51,
+  "totalScanRules": 54,
   "scanExtensionCount": 62,
   "totalEvalGuides": 26,
   "totalEvalCases": 72,
-  "totalEvalFixtures": 72,
+  "totalEvalFixtures": 77,
   "totalGalleryExhibits": 22,
   "exhibitIds": [
     "booking",
@@ -155,7 +158,7 @@
       "after": 0
     },
     "desktop": {
-      "before": 206,
+      "before": 214,
       "after": 0
     },
     "python": {
@@ -458,6 +461,7 @@
         "creative-brainstorming",
         "direction-card",
         "direction-scoring",
+        "mockup-first-generation",
         "motion-identity",
         "movements",
         "reference-analysis",
@@ -861,10 +865,11 @@
     {
       "name": "pixelcraft-handoff",
       "category": "Verify",
-      "purpose": "Translates approved designs, Figma MCP context, Code Connect bindings, Dev Mode specs, Penpot files, screenshots, mockups, and motion handoff prototypes into faithful implementation without losing existing architecture.",
+      "purpose": "Translates approved designs, Figma MCP context, Code Connect bindings, Dev Mode specs, Penpot files, Stitch/hybrid exports, screenshots, AI mockups, wireframes, and motion prototypes into faithful cross-stack implementation without losing existing architecture.",
       "references": [
         "design-translation",
         "fidelity-tolerance",
+        "image-to-code",
         "motion-handoff"
       ]
     }

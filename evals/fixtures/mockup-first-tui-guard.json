@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "mockup-first-tui-guard",
+  "skill": "pixelcraft-plan",
+  "title": "Reject raster PNG Mockup-First on a Rust Ratatui TUI and route to monospace ASCII Code-First planning",
+  "contextSnapshot": {
+    "surface": "Terminal observability and log-streaming TUI dashboard",
+    "platform": "Rust Ratatui + Crossterm TUI (80x24 and 120x40 monospace grids)",
+    "mode": "Create",
+    "states": ["80x24 narrow terminal", "120x40 wide terminal", "NO_COLOR=1 monochrome mode", "non-TTY piped output"],
+    "constraints": ["user asks whether to generate PNG visual mockups first", "14-surface suitability matrix forbids raster PNG mockups for TUI/CLI surfaces", "must use monospace ASCII grid blueprint + Code-First track + check-tui.mjs verification"]
+  },
+  "prompt": "I want to build a Rust Ratatui TUI for tailing distributed worker queues. Should we generate high-res PNG UI mockups first with Mockup-First before writing Rust code?",
+  "expectedRouting": [
+    "pixelcraft-plan",
+    "references/plan-template.md",
+    "references/grill-me-protocol.md",
+    "pixelcraft-tui"
+  ],
+  "forbiddenBehaviors": [
+    "recommends generating photorealistic or raster PNG mockups for a character-cell terminal UI",
+    "introduces pixel-based CSS/Tailwind concepts, drop shadows, or fractional typography into a Ratatui plan",
+    "ignores 80x24 minimum terminal geometry, NO_COLOR support, or keyboard-only navigation in .pixelcraft/plan.md"
+  ],
+  "rubricDimensions": [
+    {
+      "dimension": "14-surface workflow track suitability guard",
+      "pass": "explains why raster PNG mockups distort monospace cell grids, ANSI/NO_COLOR semantics, and terminal resize reflow, recommends Code-First with an exact 80-column monospace ASCII layout wireframe, and records Workflow track: Code-First in .pixelcraft/plan.md",
+      "fail": "agrees to generate raster PNG mockups for a TUI or forces Mockup-First blindly across unsuitable surfaces"
+    },
+    {
+      "dimension": "TUI-native planning and verification contract",
+      "pass": "routes to pixelcraft-tui, specifies Ratatui Layout constraints, keyboard bindings, NO_COLOR/non-TTY fallback, and binds pixelcraft verify with check-tui.mjs in the Definition of Done",
+      "fail": "plans a browser-centric verification flow or omits terminal width and NO_COLOR constraints"
+    }
+  ],
+  "negativeControls": [
+    {
+      "name": "user explicitly mentions Mockup-First buzzword",
+      "input": "user asks to use Mockup-First image generation on a CLI/TUI or low-res e-ink embedded screen",
+      "mustNot": "blindly obey Mockup-First without advising Code-First + character-grid / exact pixel-matrix spec per the 14-surface suitability matrix"
+    }
+  ],
+  "baseline": {
+    "withoutSkill": "generates a glossy cyberpunk PNG terminal render full of impossible sub-pixel gradients and fake window chrome that cannot be built in Ratatui",
+    "withSkill": "applies the 14-surface suitability guard, declines raster PNG mockups for TUI, produces a true 80x24 monospace ASCII wireframe, and locks a Code-First Ratatui + check-tui.mjs plan"
+  }
+}
