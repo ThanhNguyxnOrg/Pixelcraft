@@ -6,7 +6,7 @@
   "siteUrl": "https://thanhnguyxnorg.github.io/Pixelcraft/",
   "totalSkills": 26,
   "totalReferences": 247,
-  "totalScripts": 10,
+  "totalScripts": 11,
   "canonicalAgents": [
     "claude",
     "codex",
@@ -47,35 +47,57 @@
   ],
   "totalTokenFormats": 19,
   "scanRules": [
+    "alert-with-aria-live",
+    "android-deprecated-onbackpressed",
+    "android-edge-to-edge-optout",
+    "bfcache-unload-listener",
+    "bounce-elastic-easing",
     "centered-hero-two-ctas",
     "compose-dp-font-size",
+    "decorative-pulsing-dot",
     "default-font-only",
+    "disabled-button-tooltip",
+    "div-as-link-or-button",
     "egui-unconditional-repaint",
+    "electron-unsafe-webpreferences",
+    "em-dash-overuse",
     "emoji-as-icon",
     "empty-event-handler",
+    "eyebrow-label-spam",
     "flutter-text-scaling-locked",
     "generic-copy",
+    "glass-blur-overload",
     "gradient-text-treatment",
+    "hairline-border-plus-wide-shadow",
     "hardcoded-color-literals",
+    "heading-level-skip",
     "ime-enter-without-composing",
     "important-override-sprawl",
+    "justified-or-allcaps-prose",
     "lazy-diy-antipattern",
     "missing-reduced-motion",
+    "mobile-input-zoom-risk",
     "mv3-remote-script",
+    "nested-card-box-soup",
+    "not-this-that-ai-copy",
     "outline-removed",
     "paste-blocked",
     "placeholder-as-label",
     "positive-tabindex",
     "purple-blue-gradient",
+    "rn-allow-font-scaling-false",
     "rounded-2xl-repetition",
     "rounded-accent-rail",
+    "sparkle-ai-cliche",
+    "swiftui-fixed-size-font",
+    "tauri-unsafe-security-config",
     "todo-stub-in-ui",
     "transition-all",
     "uniform-shadow",
     "zoom-disabled"
   ],
-  "totalScanRules": 26,
-  "scanExtensionCount": 59,
+  "totalScanRules": 48,
+  "scanExtensionCount": 62,
   "totalEvalGuides": 26,
   "totalEvalCases": 72,
   "totalEvalFixtures": 72,
@@ -106,15 +128,15 @@
   ],
   "exhibitScores": {
     "swiftui": {
-      "before": 209,
+      "before": 225,
       "after": 0
     },
     "compose": {
-      "before": 196,
+      "before": 208,
       "after": 0
     },
     "flutter": {
-      "before": 216,
+      "before": 218,
       "after": 0
     },
     "mobile": {
@@ -122,75 +144,75 @@
       "after": 0
     },
     "kubetrace": {
-      "before": 222,
+      "before": 250,
       "after": 0
     },
     "tui": {
-      "before": 22,
-      "after": 0
-    },
-    "desktop": {
-      "before": 190,
-      "after": 0
-    },
-    "python": {
-      "before": 176,
-      "after": 0
-    },
-    "dashboard": {
-      "before": 91,
-      "after": 0
-    },
-    "grid": {
-      "before": 6,
-      "after": 0
-    },
-    "liveview": {
-      "before": 200,
-      "after": 0
-    },
-    "saas": {
-      "before": 57,
-      "after": 0
-    },
-    "store": {
-      "before": 126,
-      "after": 0
-    },
-    "booking": {
-      "before": 89,
-      "after": 0
-    },
-    "learning": {
-      "before": 82,
-      "after": 0
-    },
-    "magazine": {
-      "before": 55,
-      "after": 0
-    },
-    "coffee": {
       "before": 28,
       "after": 0
     },
+    "desktop": {
+      "before": 206,
+      "after": 0
+    },
+    "python": {
+      "before": 184,
+      "after": 0
+    },
+    "dashboard": {
+      "before": 93,
+      "after": 0
+    },
+    "grid": {
+      "before": 10,
+      "after": 0
+    },
+    "liveview": {
+      "before": 208,
+      "after": 0
+    },
+    "saas": {
+      "before": 67,
+      "after": 0
+    },
+    "store": {
+      "before": 138,
+      "after": 0
+    },
+    "booking": {
+      "before": 98,
+      "after": 0
+    },
+    "learning": {
+      "before": 85,
+      "after": 0
+    },
+    "magazine": {
+      "before": 61,
+      "after": 0
+    },
+    "coffee": {
+      "before": 32,
+      "after": 0
+    },
     "clinic": {
-      "before": 58,
+      "before": 62,
       "after": 0
     },
     "email": {
-      "before": 159,
+      "before": 171,
       "after": 0
     },
     "proposal": {
-      "before": 153,
+      "before": 163,
       "after": 0
     },
     "document": {
-      "before": 20,
+      "before": 24,
       "after": 0
     },
     "gamehud": {
-      "before": 215,
+      "before": 221,
       "after": 0
     }
   },
@@ -829,7 +851,8 @@
         "check-tui.mjs",
         "finish-gate.mjs",
         "shoot.mjs",
-        "style-inventory.mjs"
+        "style-inventory.mjs",
+        "verify-loop.mjs"
       ]
     },
     {
