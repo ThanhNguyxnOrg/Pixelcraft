@@ -220,7 +220,7 @@ node bin/pixelcraft.mjs remove <skill> --agent claude    # uninstall selected sk
 ```bash
 npm run validate               # validate 26 skills, frontmatter, links, headings, routing sync & evals
 npm run sync:docs              # auto-sync live counts & versions across README, docs, and manifests
-npm test                       # run full validator, doc-sync check, distribution, installer, adapter, token, QA & slop-scan tests
+npm test                       # run validator, doc-sync, distribution, release archive, installer, adapter, token, QA & slop-scan tests
 npm run eval:offline           # run deterministic offline routing & fixture contract checks (77 JSON fixtures)
 npm --prefix website test      # verify showcase sync, 6-exhibit gallery scores & website/src slop-scan === 0
 ```

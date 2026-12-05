@@ -43,7 +43,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "npm run validate && npm run sync:docs:check && npm run test:sync-docs && npm run test:distribution && npm run test:installers && npm run test:adapters && npm run test:tokens && npm run test:validator && npm run test:finish-gate && npm run test:slop-scan && npm run test:cross-platform-qa && npm run test:verify-loop && npm run eval:offline",
+    "test": "npm run validate && npm run sync:docs:check && npm run test:sync-docs && npm run test:distribution && npm run test:release-archives && npm run test:installers && npm run test:adapters && npm run test:tokens && npm run test:validator && npm run test:finish-gate && npm run test:slop-scan && npm run test:cross-platform-qa && npm run test:verify-loop && npm run eval:offline",
     "test:browser": "npm run test:shoot && npm run test:style-inventory",
     "validate": "node scripts/validate-skills.mjs",
     "sync:docs": "node scripts/sync-docs.mjs --write",
