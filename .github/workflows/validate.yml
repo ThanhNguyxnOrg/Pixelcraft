@@ -11,26 +11,25 @@ permissions:
 jobs:
   skills:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 24]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: ${{ matrix.node-version }}
           package-manager-cache: false
-      - run: node scripts/validate-skills.mjs
-      - run: npm run sync:docs:check && npm run test:sync-docs
+      - run: npm test
       - run: node bin/pixelcraft.mjs add all --agent all --dry-run
-      - run: npm run test:distribution
-      - run: node scripts/test-release-archives.mjs
       - name: Verify installer entry points
+        if: matrix.node-version == 24
         run: npm run test:installers -- --shell --powershell
-      - name: Verify adapters, tokens, and validator contracts
-        run: npm run test:adapters && npm run test:tokens && npm run test:validator
-      - run: npm run test:finish-gate && npm run test:slop-scan && npm run test:cross-platform-qa && npm run eval:offline
       - name: Verify browser diagnostic fixtures
+        if: matrix.node-version == 24
         env:
           PIXELCRAFT_TEST_PLAYWRIGHT_PROJECT: ${{ runner.temp }}/pixelcraft-qa
         run: |
           npm install --prefix "$PIXELCRAFT_TEST_PLAYWRIGHT_PROJECT" --no-package-lock --no-audit --no-fund playwright@1.65.1
           node "$PIXELCRAFT_TEST_PLAYWRIGHT_PROJECT/node_modules/playwright/cli.js" install --with-deps chromium
-          npm run test:shoot && npm run test:style-inventory
+          npm run test:browser
