@@ -763,6 +763,44 @@ try {
   assert.equal(JSON.parse(goodDiagRes.stdout).status, 'PASS');
   console.log('ok 12 - check-deck-diagram.mjs audits HTML fixed-stage decks and SVG diagrams cleanly');
 
+  // 13. extract-design-md.mjs, shoot.mjs --fold-cap, and check-deck-diagram.mjs --render CLI contracts
+  const extractScript = path.join(root, 'skills/pixelcraft-handoff/scripts/extract-design-md.mjs');
+  const runExtract = (args) => spawnSync(process.execPath, [extractScript, ...args], { encoding: 'utf8' });
+  const exHelp = runExtract(['--help']);
+  assert.equal(exHelp.status, 0, exHelp.stderr);
+  assert.match(exHelp.stdout, /--out/);
+
+  const exDir = path.join(tmp, 'sample-site');
+  fs.mkdirSync(exDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(exDir, 'styles.css'),
+    `:root { --radius-md: 8px; --space-4: 16px; --font-sans: "Plus Jakarta Sans", sans-serif; color: #111827; background: #f9fafb; }\n.dark { background: #0f172a; }\nbody { font-family: "Plus Jakarta Sans", sans-serif; }\n`
+  );
+  fs.writeFileSync(
+    path.join(exDir, 'tokens.json'),
+    JSON.stringify({ color: { accent: { $type: 'color', $value: '#2563eb' } } }, null, 2)
+  );
+  const exJsonRes = runExtract([exDir, '--json']);
+  assert.equal(exJsonRes.status, 0, exJsonRes.stderr);
+  const extractJson = JSON.parse(exJsonRes.stdout);
+  assert.equal(extractJson.evidence, 'static');
+  assert.equal(extractJson.filesScanned, 2);
+  assert.ok(extractJson.palette.some((p) => p.value.includes('#2563eb')), 'must extract DTCG token color');
+  assert.ok(extractJson.palette.some((p) => p.value.includes('#111827')), 'must extract CSS hex color');
+  assert.ok(extractJson.typography.some((f) => f.value.includes('Plus Jakarta Sans')), 'must extract font-family');
+  assert.ok(extractJson.darkMode.length >= 1, 'must detect dark-mode selector');
+
+  const exMdPath = path.join(tmp, 'DESIGN.md');
+  const exMdRes = runExtract([exDir, '--out', exMdPath]);
+  assert.equal(exMdRes.status, 0, exMdRes.stderr);
+  assert.match(fs.readFileSync(exMdPath, 'utf8'), /# DESIGN\.md \(Extracted Starter\)/);
+
+  const shootFoldHelp = runScript('shoot.mjs', ['--help']);
+  assert.equal(shootFoldHelp.status, 0, shootFoldHelp.stderr);
+  assert.match(shootFoldHelp.stdout, /--fold-cap/);
+  assert.match(ddHelp.stdout, /--render/);
+  console.log('ok 13 - extract-design-md.mjs, shoot.mjs --fold-cap, and check-deck-diagram.mjs --render pass CLI contracts');
+
   console.log('cross-platform QA CLI tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

@@ -18,6 +18,7 @@ Design handoff is translation under uncertainty, not screenshot copying. Visual 
 - Read [references/image-to-code.md](references/image-to-code.md) when translating an approved AI mockup (Mockup-First), screenshot, wireframe, photo, or hybrid multimodal bundle (`PNG + DESIGN.md / JSON / MCP`) into production code on any target stack (Web, Mobile, Desktop, Embedded, Spatial, Game HUD, Email, Document).
 - Read [references/motion-handoff.md](references/motion-handoff.md) when a design/prototype includes triggers, timing, easing, stagger, interruption, focus, or reduced-motion behavior.
 - Read [references/design-md.md](references/design-md.md) when reading, honoring at Authority Level 2, extracting, or exporting a portable root `DESIGN.md` design-system file.
+- Run `node scripts/extract-design-md.mjs --help` to mechanically extract a starter `DESIGN.md` (palette frequencies, font stacks, radii, spacing, dark-mode hooks, and file citations) from local CSS, Tailwind configs, and DTCG `tokens.json`.
 - Read [references/fidelity-tolerance.md](references/fidelity-tolerance.md) before declaring acceptance tolerance, freezing fixtures, or interpreting visual diffs.
 
 ## Required workflow

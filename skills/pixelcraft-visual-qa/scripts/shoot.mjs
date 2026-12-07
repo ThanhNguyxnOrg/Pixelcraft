@@ -30,6 +30,9 @@ Options:
   --rhythm               Audit landing/marketing section rhythm (hero-alone above
                          the fold, sparse/awkward section screen ratios, equal
                          horizontal content edges)
+  --fold-cap             Audit rendered fold & ultrawide cap (hero h1 + primary
+                         CTA visible above the fold on desktop; container capped
+                         with growing gutters at >= 1680px)
   --light-only           Skip dark-mode captures
   --no-reduced-motion    Skip reduced-motion captures
   --help                 Show this help
@@ -74,6 +77,7 @@ function parse(args) {
     reducedMotion: true,
     keyboard: false,
     rhythm: false,
+    foldCap: false,
     help: false,
   };
   const positional = [];
@@ -85,6 +89,7 @@ function parse(args) {
     else if (arg === '--allow-http-error') options.allowHttpError = true;
     else if (arg === '--keyboard') options.keyboard = true;
     else if (arg === '--rhythm') options.rhythm = true;
+    else if (arg === '--fold-cap') options.foldCap = true;
     else if (arg === '--out') { options.out = optionValue(args, index, '--out'); index += 1; }
     else if (arg.startsWith('--out=')) options.out = inlineValue(arg, '--out=', '--out');
     else if (arg === '--breakpoints') { options.breakpoints = optionValue(args, index, '--breakpoints'); index += 1; }
@@ -701,6 +706,61 @@ async function main() {
             });
             audit.rhythm = { sectionsChecked: rhythm.sectionsChecked };
             audit.findings.push(...rhythm.findings);
+          }
+          if (options.foldCap) {
+            const foldCap = await page.evaluate(() => {
+              const vh = window.innerHeight;
+              const vw = window.innerWidth;
+              const findings = [];
+              if (vw >= 1024) {
+                const h1 = document.querySelector('h1');
+                if (h1) {
+                  const hr = h1.getBoundingClientRect();
+                  if (hr.height > 0 && (hr.top < 0 || hr.bottom > vh)) {
+                    findings.push({
+                      type: 'hero-headline-below-fold',
+                      severity: 'medium',
+                      element: 'h1',
+                      detail: `h1 spans y=${Math.round(hr.top)}..${Math.round(hr.bottom)}px outside ${vh}px desktop fold`,
+                    });
+                  }
+                }
+                const heroScope = document.querySelector('main section, main, header, body');
+                const cta = heroScope
+                  ? Array.from(heroScope.querySelectorAll('a[href], button')).find((el) => {
+                      const r = el.getBoundingClientRect();
+                      return r.width >= 48 && r.height >= 28 && !el.closest('nav');
+                    })
+                  : null;
+                if (cta) {
+                  const cr = cta.getBoundingClientRect();
+                  if (cr.top < 0 || cr.bottom > vh) {
+                    findings.push({
+                      type: 'hero-cta-below-fold',
+                      severity: 'medium',
+                      element: cta.tagName.toLowerCase(),
+                      detail: `primary action ends at y=${Math.round(cr.bottom)}px below the ${vh}px desktop fold`,
+                    });
+                  }
+                }
+              }
+              if (vw >= 1680) {
+                const main = document.querySelector('main') || document.body;
+                const inner = main.querySelector(':scope > .container, :scope > .wrap, :scope > section > div, :scope > div') || main;
+                const ir = inner.getBoundingClientRect();
+                if (ir.width > vw * 0.92) {
+                  findings.push({
+                    type: 'ultrawide-container-uncapped',
+                    severity: 'low',
+                    element: inner.tagName.toLowerCase(),
+                    detail: `content container spans ${Math.round(ir.width)}px (${Math.round((ir.width / vw) * 100)}% of ${vw}px viewport); cap measure so gutters grow at ultrawide`,
+                  });
+                }
+              }
+              return { viewport: { width: vw, height: vh }, findings };
+            });
+            audit.foldCap = foldCap.viewport;
+            audit.findings.push(...foldCap.findings);
           }
           report.captures.push({ file: name, viewport, colorScheme, reducedMotion: reducedMotion === 'reduce', status, ...(settle.waitForTimedOut ? { waitFor: options.waitFor, waitForTimedOut: true } : {}), ...audit });
           console.log(`captured: ${name}; findings=${audit.findings.length}`);

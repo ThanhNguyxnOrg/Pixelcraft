@@ -22,6 +22,7 @@ Options:
   --max-focal <n>             Max focal-accent nodes in a diagram (default: 2)
   --max-bullets <n>           Max <li> items per slide before warning (default: 8)
   --min-font-px <n>           Minimum readable SVG text size in px (default: 10)
+  --render                    Run optional Playwright bounding-box text collision check on SVGs
   --fail-on <error|warn>      Exit non-zero on severity threshold (default: error)
   --json                      Output machine-readable JSON report
   --help, -h                  Show this help message
@@ -29,7 +30,7 @@ Options:
 Exit codes:
   0  Passed (no findings at or above --fail-on threshold)
   1  Failed (findings at or above --fail-on threshold)
-  2  Invalid arguments or unreadable file`);
+  2  Invalid arguments, unreadable file, or missing Playwright when --render is passed`);
 }
 
 function parseArgs(argv) {
@@ -40,6 +41,7 @@ function parseArgs(argv) {
     maxFocal: 2,
     maxBullets: 8,
     minFontPx: 10,
+    render: false,
     failOn: 'error',
     json: false,
     help: false,
@@ -50,6 +52,8 @@ function parseArgs(argv) {
       opts.help = true;
     } else if (arg === '--json') {
       opts.json = true;
+    } else if (arg === '--render') {
+      opts.render = true;
     } else if (arg === '--mode' && argv[i + 1]) {
       opts.mode = argv[++i];
     } else if (arg === '--max-nodes' && argv[i + 1]) {
@@ -337,7 +341,58 @@ function auditDiagram(content, opts) {
   };
 }
 
-function main() {
+async function auditRenderedSvgCollisions(filePath) {
+  let playwright;
+  try {
+    playwright = await import('playwright');
+  } catch {
+    return {
+      unavailable: true,
+      error: 'Playwright is not installed; install playwright to use --render or omit --render for static-only checks.',
+    };
+  }
+  const absPath = path.resolve(filePath);
+  const browser = await playwright.chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(`file://${absPath}`, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts && document.fonts.ready);
+    const collisions = await page.evaluate(() => {
+      const hits = [];
+      const svgs = Array.from(document.querySelectorAll('svg'));
+      svgs.forEach((svg, svgIdx) => {
+        const texts = Array.from(svg.querySelectorAll('text'))
+          .map((el) => {
+            const r = el.getBoundingClientRect();
+            return { text: (el.textContent || '').trim().slice(0, 40), r };
+          })
+          .filter((item) => item.text && item.r.width > 1 && item.r.height > 1);
+        for (let i = 0; i < texts.length; i += 1) {
+          for (let j = i + 1; j < texts.length; j += 1) {
+            const a = texts[i].r;
+            const b = texts[j].r;
+            const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (ox >= 2 && oy >= 2) {
+              hits.push({
+                svgIndex: svgIdx + 1,
+                a: texts[i].text,
+                b: texts[j].text,
+                overlapPx: `${Math.round(ox)}x${Math.round(oy)}`,
+              });
+            }
+          }
+        }
+      });
+      return hits;
+    });
+    return { unavailable: false, collisions };
+  } finally {
+    await browser.close();
+  }
+}
+
+async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.error) {
     console.error(`Error: ${opts.error}`);
@@ -362,13 +417,33 @@ function main() {
 
   const mode = detectMode(opts.file, content, opts.mode);
   const result = mode === 'deck' ? auditDeck(content, opts) : auditDiagram(content, opts);
+  let evidence = 'static';
+
+  if (opts.render && result.mode === 'diagram') {
+    const rendered = await auditRenderedSvgCollisions(opts.file);
+    if (rendered.unavailable) {
+      console.error(`Error: ${rendered.error}`);
+      process.exit(2);
+    }
+    evidence = 'rendered';
+    result.metrics.renderedTextCollisions = rendered.collisions.length;
+    for (const c of rendered.collisions) {
+      result.findings.push({
+        severity: 'error',
+        rule: 'diagram-rendered-text-collision',
+        line: 1,
+        message: `SVG #${c.svgIndex} rendered text collision (${c.overlapPx}px) between "${c.a}" and "${c.b}".`,
+      });
+    }
+  }
+
   const errors = result.findings.filter((f) => f.severity === 'error').length;
   const warnings = result.findings.filter((f) => f.severity === 'warn').length;
   const failed = opts.failOn === 'warn' ? errors + warnings > 0 : errors > 0;
 
   const report = {
     file: opts.file,
-    evidence: 'static',
+    evidence,
     mode: result.mode,
     status: failed ? 'FAIL' : 'PASS',
     errors,
@@ -381,7 +456,7 @@ function main() {
     console.log(JSON.stringify(report, null, 2));
   } else {
     console.log(
-      `[check-deck-diagram] ${report.status} (${report.mode}, static) — ${errors} error(s), ${warnings} warning(s) in ${opts.file}`
+      `[check-deck-diagram] ${report.status} (${report.mode}, ${evidence}) — ${errors} error(s), ${warnings} warning(s) in ${opts.file}`
     );
     for (const f of report.findings) {
       console.log(`  [${f.severity.toUpperCase()}] L${f.line} ${f.rule}: ${f.message}`);
