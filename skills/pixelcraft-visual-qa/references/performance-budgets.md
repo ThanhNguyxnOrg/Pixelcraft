@@ -95,3 +95,10 @@ Run `node scripts/check-cls.mjs <url> --network slow4g --record-video` (and `--c
 
 After fixing, re-run `check-cls.mjs` and verify zero regression with `node scripts/check-cls.mjs --compare before/cls-report.json after/cls-report.json`.
 
+## Field (CrUX p75) vs. Lab CWV discipline & LCP/INP remediation
+
+- **Never conflate lab and field evidence:** check page-level CrUX `p75` data first (labeling origin fallbacks explicitly), reproduce with a throttled lab trace, fix the implicated bottleneck, and re-run equivalent lab measurements. Never claim an immediate field CWV improvement—CrUX and first-party RUM require new user visits over time.
+- **LCP discoverability (`<= 2.5s`):** keep the LCP hero `<img>` discoverable in initial SSR/HTML with `fetchpriority="high"` (never hidden inside CSS `background-image` or fetched in `useEffect`), avoid duplicate speculative preloads that compete for bandwidth, and use the Speculation Rules API for instant multi-page navigations where appropriate.
+- **INP responsiveness (`<= 200ms`):** break up long main-thread tasks (`> 50ms`) with `scheduler.yield()` / `requestAnimationFrame` batching, never interleave DOM layout reads (`getBoundingClientRect`, `offsetHeight`) with DOM writes inside event handlers, and isolate heavy third-party tags off the main thread.
+
+
