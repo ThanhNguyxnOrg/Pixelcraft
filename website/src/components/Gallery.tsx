@@ -95,6 +95,100 @@ function groupedFindings(findings: ScanFinding[]) {
   );
 }
 
+const liveHtmlCache = new Map<string, string>();
+
+function injectBaseHref(html: string, src: string): string {
+  let abs = src;
+  try {
+    if (typeof window !== "undefined") {
+      abs = new URL(src, window.location.href).href;
+    }
+  } catch {}
+  const escaped = abs.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const baseTag = `<base href="${escaped}" />`;
+  if (/<head(\s[^>]*)?>/i.test(html)) {
+    return html.replace(/<head(\s[^>]*)?>/i, (m) => `${m}\n${baseTag}`);
+  }
+  return `${baseTag}\n${html}`;
+}
+
+function LiveDemoFrame({
+  src,
+  title,
+  style,
+  className,
+}: {
+  src: string;
+  title: string;
+  style?: CSSProperties;
+  className?: string;
+}) {
+  const [doc, setDoc] = useState<string | null>(
+    () => liveHtmlCache.get(src) ?? null,
+  );
+  const [fallbackToSrc, setFallbackToSrc] = useState(false);
+
+  useEffect(() => {
+    const cached = liveHtmlCache.get(src);
+    if (cached) {
+      setDoc(cached);
+      setFallbackToSrc(false);
+      return;
+    }
+    const ctrl = new AbortController();
+    setDoc(null);
+    setFallbackToSrc(false);
+    fetch(src, { signal: ctrl.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((html) => {
+        const prepared = injectBaseHref(html, src);
+        liveHtmlCache.set(src, prepared);
+        setDoc(prepared);
+      })
+      .catch((err) => {
+        if (err instanceof Error && err.name === "AbortError") return;
+        setFallbackToSrc(true);
+      });
+    return () => ctrl.abort();
+  }, [src]);
+
+  if (fallbackToSrc) {
+    return (
+      <iframe
+        src={src}
+        title={title}
+        sandbox="allow-scripts allow-same-origin allow-forms"
+        style={style}
+        className={className}
+      />
+    );
+  }
+
+  if (!doc) {
+    return (
+      <div
+        role="status"
+        className="flex h-full min-h-[18rem] items-center justify-center bg-void font-mono text-[0.75rem] text-ink-muted"
+      >
+        Loading live specimen…
+      </div>
+    );
+  }
+
+  return (
+    <iframe
+      srcDoc={doc}
+      title={title}
+      sandbox="allow-scripts allow-same-origin allow-forms"
+      style={style}
+      className={className}
+    />
+  );
+}
+
 function ExhibitWorkbench({ item }: { item: GalleryItem }) {
   const [tab, setTab] = useState<StageTab>(() => {
     const raw = readParam("view") as StageTab | null;
@@ -351,7 +445,16 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <a
+                    href={item.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-panel px-3 font-mono text-[0.75rem] text-ink transition-colors hover:border-action hover:text-action motion-reduce:transition-none"
+                  >
+                    <span>{item.sourceFile}</span>
+                    <PixelIcon name="external" size={10} />
+                  </a>
                   <button
                     type="button"
                     onClick={shareDeepLink}
@@ -380,13 +483,12 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                         {liveSide === "after" ? "Pixelcraft UI" : "Default UI"}
                       </span>
                     </div>
-                    <iframe
+                    <LiveDemoFrame
                       key={`${item.id}-${liveSide}-mobile`}
                       src={
                         liveSide === "after" ? item.liveAfter : item.liveBefore
                       }
                       title={`${item.title} mobile view (${liveSide === "after" ? "with Pixelcraft" : "default agent"})`}
-                      sandbox="allow-scripts allow-same-origin allow-forms"
                       className="block h-[34rem] w-full border-0 bg-void sm:h-[40rem]"
                     />
                   </div>
@@ -405,7 +507,7 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                 >
                   {tab === "live" ? (
                     <div className="absolute inset-0 overflow-hidden bg-void">
-                      <iframe
+                      <LiveDemoFrame
                         key={`${item.id}-${liveSide}-desktop`}
                         src={
                           liveSide === "after"
@@ -413,7 +515,6 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                             : item.liveBefore
                         }
                         title={`${item.title} (${liveSide === "after" ? "with Pixelcraft" : "default agent"})`}
-                        sandbox="allow-scripts allow-same-origin allow-forms"
                         style={{
                           width: `${w}px`,
                           height: `${h}px`,
@@ -576,26 +677,34 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                 <EvidenceStamp label="rendered" tone="paper" />{" "}
                 {tab === "live"
                   ? liveViewport === "mobile"
-                    ? "Interactive HTML at 390px mobile width"
-                    : `Interactive HTML scaled from ${w} × ${h}`
-                  : `Captured in Chromium at ${w} × ${h}`}
+                    ? `Live browser preview of ${item.sourceFile} at 390px`
+                    : `Live browser preview of ${item.sourceFile} (${w} × ${h})`
+                  : `Browser preview of ${item.sourceFile} captured at ${w} × ${h}`}
               </span>
               <span className="flex flex-wrap gap-2">
+                <a
+                  href={item.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-ctl border border-paper-ink bg-paper-ink px-3 font-semibold text-paper hover:opacity-90"
+                >
+                  {item.sourceFile} <PixelIcon name="external" size={10} />
+                </a>
                 <a
                   href={item.liveBefore}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-ctl border border-paper-line bg-paper-card px-3 text-paper-ink hover:border-paper-ink"
                 >
-                  Default HTML <PixelIcon name="external" size={10} />
+                  Default preview <PixelIcon name="external" size={10} />
                 </a>
                 <a
                   href={item.liveAfter}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-ctl border border-paper-ink bg-paper-ink px-3 font-semibold text-paper hover:opacity-90"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-ctl border border-paper-line bg-paper-card px-3 text-paper-ink hover:border-paper-ink"
                 >
-                  Pixelcraft HTML <PixelIcon name="external" size={10} />
+                  Live preview <PixelIcon name="external" size={10} />
                 </a>
               </span>
             </div>
@@ -621,6 +730,21 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
               <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-paper-ink">
                 “{item.prompt}”
               </p>
+            </div>
+
+            <div className="surface-paper flex flex-wrap items-center justify-between gap-2 rounded-tile px-4 py-3 font-mono text-[0.75rem]">
+              <span className="text-paper-ink">
+                Native source: <strong>{item.sourceFile}</strong>{" "}
+                <span className="text-paper-ink-2">({item.stackLabel})</span>
+              </span>
+              <a
+                href={item.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-paper-ink bg-paper-ink px-3 font-semibold text-paper hover:opacity-90"
+              >
+                Open {item.sourceFile} <PixelIcon name="external" size={10} />
+              </a>
             </div>
 
             <div className="grid min-w-0 gap-4 md:grid-cols-2">

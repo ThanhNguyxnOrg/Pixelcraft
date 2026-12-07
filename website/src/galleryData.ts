@@ -46,20 +46,52 @@ export type GalleryItem = {
   after: string;
   liveBefore: string;
   liveAfter: string;
+  sourceFile: string;
+  sourceUrl: string;
+};
+
+const NATIVE_SOURCES: Record<string, string> = {
+  swiftui: "KestrelVaultView.swift",
+  kubetrace: "span_waterfall.rs",
+  python: "rag_eval_bench.py",
+  flutter: "AmpereEnergyScreen.dart",
+  desktop: "vault_workspace.rs",
+  compose: "MetroLinePassScreen.kt",
+  liveview: "floor_plan_live.ex",
+  email: "gate-slip.mjml",
+  proposal: "atelier-nord-dossier.typ",
+  gamehud: "aegis_hangar_hud.gd",
+  saas: "KeelConsole.tsx",
+  store: "SoriFlagship.vue",
+  booking: "AomoriSanctuary.svelte",
+  dashboard: "VektorAvionicsBoard.tsx",
+  learning: "cadence-lesson.component.ts",
+  magazine: "solaris-issue.ts",
+  coffee: "halden-roasters.html",
+  clinic: "marlow-clinic.html",
+  grid: "PowerGridTelemetry.ts",
+  tui: "release_monitor.rs",
+  mobile: "RailwardTransitView.swift",
+  document: "northern-ledger-statement.typ",
 };
 
 const scans = galleryEvidence.items as unknown as Record<
   string,
   { before: ScanResult; after: ScanResult }
 >;
-const pair = (id: string) => ({
-  scanBefore: scans[id]?.before ?? { score: 0, findings: [] },
-  scanAfter: scans[id]?.after ?? { score: 0, findings: [] },
-  before: publicUrl(`gallery/${id}/before.webp`),
-  after: publicUrl(`gallery/${id}/after.webp`),
-  liveBefore: publicUrl(`gallery/${id}/before.html`),
-  liveAfter: publicUrl(`gallery/${id}/after.html`),
-});
+const pair = (id: string) => {
+  const sourceFile = NATIVE_SOURCES[id] ?? "after.html";
+  return {
+    scanBefore: scans[id]?.before ?? { score: 0, findings: [] },
+    scanAfter: scans[id]?.after ?? { score: 0, findings: [] },
+    before: publicUrl(`gallery/${id}/before.webp`),
+    after: publicUrl(`gallery/${id}/after.webp`),
+    liveBefore: publicUrl(`gallery/${id}/before.html`),
+    liveAfter: publicUrl(`gallery/${id}/after.html`),
+    sourceFile,
+    sourceUrl: publicUrl(`gallery/${id}/source/${sourceFile}`),
+  };
+};
 
 export const GALLERY: GalleryItem[] = [
   {

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Halden Roasters — Lot 214 Huila Washed Caturra</title>
+    <style>
+      :root {
+        --surface: #14110f;
+        --ink: #f3ede4;
+        --muted: #b9ae9e;
+        --amber: #d9822b;
+        --rule: #2e2722;
+      }
+      body {
+        margin: 0;
+        background: var(--surface);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, sans-serif;
+        line-height: 1.55;
+      }
+      main {
+        max-inline-size: 68rem;
+        margin-inline: auto;
+        padding: 3rem 1.5rem;
+      }
+      h1 {
+        font-size: clamp(2.25rem, 5vw, 4.25rem);
+        line-height: 0.96;
+        letter-spacing: -0.03em;
+        margin: 0.75rem 0 1.25rem;
+      }
+      .ledger {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+        border-block: 1px solid var(--rule);
+        padding-block: 1.25rem;
+        gap: 1rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .cta {
+        display: inline-block;
+        margin-top: 1.75rem;
+        padding: 0.85rem 1.5rem;
+        background: var(--amber);
+        color: var(--surface);
+        font-weight: 700;
+        text-decoration: none;
+        border-radius: 999px;
+      }
+      .cta:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>HALDEN ROASTERS · PORTLAND, OR · LOT 214</p>
+      <h1>Huila Washed Caturra — Roasted Tuesday, Shipped Wednesday.</h1>
+      <p>1,850 m elevation · Drop temp 206 °C · Development time ratio 14.2%.</p>
+      <dl class="ledger">
+        <div><dt>Charge temp</dt><dd>192 °C</dd></div>
+        <div><dt>First crack</dt><dd>08:42 · 197 °C</dd></div>
+        <div><dt>Bag weight</dt><dd>340 g · $21.00</dd></div>
+      </dl>
+      <a class="cta" href="#order">Order 340 g bag ($21)</a>
+    </main>
+  </body>
+</html>

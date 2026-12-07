@@ -162,6 +162,33 @@ test("gallery metadata matches source scanner output, covers all 22 multi-stack 
     totalPins >= 100,
     `gallery.json lost before-exhibit pin coordinates (expected >= 100, got ${totalPins})`,
   );
+
+  for (const id of expectedIds) {
+    const srcDir = resolve(root, `public/gallery/${id}/source`);
+    const srcFiles = (await readdir(srcDir)).filter((f) => !f.startsWith("."));
+    assert.ok(
+      srcFiles.length >= 1,
+      `${id}/source/ must contain at least one real native source file`,
+    );
+    for (const f of srcFiles) {
+      const scan = JSON.parse(
+        execFileSync(
+          process.execPath,
+          [
+            resolve(root, "../skills/pixelcraft-review/scripts/slop-scan.mjs"),
+            resolve(srcDir, f),
+            "--json",
+          ],
+          { encoding: "utf8" },
+        ),
+      );
+      assert.equal(
+        scan.score,
+        0,
+        `${id}/source/${f} failed native slop-scan (score ${scan.score}): ${JSON.stringify(scan.findings)}`,
+      );
+    }
+  }
 });
 
 test("shipped website UI components, CSS, and entry shell score 0 under Pixelcraft slop-scan", async () => {

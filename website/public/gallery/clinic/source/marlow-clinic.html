@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Marlow Clinic — Book a Consultation (WCAG 2.2 AA)</title>
+    <style>
+      :root {
+        --bg: #f7f6f2;
+        --ink: #172026;
+        --muted: #4b5861;
+        --accent: #0f5c4e;
+        --rule: #c8cfc9;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, sans-serif;
+        line-height: 1.55;
+      }
+      main {
+        max-inline-size: 42rem;
+        margin-inline: auto;
+        padding: 3rem 1.5rem;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin-top: 1.25rem;
+      }
+      input, select {
+        display: block;
+        inline-size: 100%;
+        min-block-size: 2.75rem;
+        margin-top: 0.4rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--rule);
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        background: #ffffff;
+        color: var(--ink);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      button {
+        margin-top: 1.75rem;
+        min-block-size: 3rem;
+        padding: 0.75rem 1.5rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Book a Primary Care Consultation</h1>
+      <p>Fields marked with * are required. No referral is needed for routine visits.</p>
+      <form>
+        <label for="patient-name">Full legal name *</label>
+        <input id="patient-name" name="name" type="text" autocomplete="name" required />
+
+        <label for="visit-type">Visit type *</label>
+        <select id="visit-type" name="visitType" required>
+          <option value="annual">Annual physical (45 min)</option>
+          <option value="followup">Follow-up consultation (20 min)</option>
+          <option value="telehealth">Video visit (20 min)</option>
+        </select>
+
+        <label for="phone">Phone number (optional — used only for SMS appointment reminders)</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" />
+
+        <button type="submit">Request appointment time</button>
+      </form>
+    </main>
+  </body>
+</html>
