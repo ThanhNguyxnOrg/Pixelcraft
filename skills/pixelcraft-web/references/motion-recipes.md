@@ -80,3 +80,20 @@ export function transitionView(update: () => void, direction: 'slide-forward' | 
   document.startViewTransition({ update, types: [direction] });
 }
 ```
+
+## React `<ViewTransition>` & shared-element failure modes
+
+When using React `<ViewTransition>` + `addTransitionType` (or Next.js `transitionTypes`) for native transitions without a JS physics runtime:
+
+| Interaction | Pattern | Duration | Notes |
+|---|---|---|---|
+| Direct toggle (expand/collapse) | `enter` / `exit` | `100–200ms` | Pair `enter` with `exit` so outgoing content never snaps away |
+| Hierarchical route slide | Type-keyed `nav-forward` / `nav-back` | `150–250ms` | Place in each page component, never in a persistent layout |
+| Lateral tab switch | Bare cross-fade or `default="none"` | `120–180ms` | Avoid directional slides when there is no spatial depth |
+| Suspense reveal (skeleton → content) | `enter` / `exit` | `200–400ms` | Never render the same element in both fallback & content without isolating it above `<Suspense>` or pinning `view-transition-name` |
+| Shared element morph (list → detail) | Unique `name={`item-${id}`}` + `share` | `300–500ms` | Only one element with a given `name` may mount at once; avoid `fade-out` exit on pages with shared morphs |
+| Background revalidation / refresh | `default="none"` | `0ms` | Silent update; always set `default="none"` on `<ViewTransition>` and type maps so unrelated transitions never fire |
+
+- **Isolate persistent chrome:** assign dedicated `view-transition-name` to sticky headers, navbars, and sidebars so they stay anchored instead of sliding with page snapshots.
+- **System dark-mode & anchor hygiene:** set `color-scheme: dark` on `<html>` for dark themes, align `<meta name="theme-color">` with the page surface, style native `<select>` `background-color`/`color` explicitly for Windows dark mode, add `scroll-margin-top` on heading anchors, and honor `env(safe-area-inset-*)` on full-bleed mobile layouts.
+

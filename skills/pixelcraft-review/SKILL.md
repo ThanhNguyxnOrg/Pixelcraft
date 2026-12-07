@@ -33,6 +33,7 @@ For a substantial review, first critique the brief and captures without detector
 | audit | verify floor/state/a11y/copy/engineering/handoff against criteria | severity-ranked findings + Studio-Grade Gate + Weighted 100-point rubric & 3-tier verdict + unverified scope |
 | critique | evaluate direction, 5-second hierarchy, distinctiveness, coherence in **`Structure → Behavior → Visual`** order | strengths, risks, alternatives, Final Instant Trust Litmus check, decision recommendation |
 | polish | harden an accepted implementation to the Studio-Grade bar (`references/polish.md`) without changing direction | concrete fixes across `B1–B6` micro-craft, `Break UI` stress-test, states, `IME`/i18n, and release hygiene |
+| steer | apply a targeted directional pass (**`bolder`** with Skeleton Test, **`quieter`**, **`distill`** to cut clutter, or **`delight`**) via `references/steering-passes.md` | focused visual/choreography elevation preserving semantic tokens, accessibility floor, and core user flows |
 
 Do not silently redesign during polish. Do not treat an audit as complete when only static code was inspected (**Evidence Rule #0.3**).
 
