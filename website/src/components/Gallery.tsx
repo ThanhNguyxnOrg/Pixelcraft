@@ -351,7 +351,16 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <a
+                    href={item.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-panel px-3 font-mono text-[0.75rem] text-ink transition-colors hover:border-action hover:text-action motion-reduce:transition-none"
+                  >
+                    <span>{item.sourceFile}</span>
+                    <PixelIcon name="external" size={10} />
+                  </a>
                   <button
                     type="button"
                     onClick={shareDeepLink}

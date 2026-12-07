@@ -1,0 +1,57 @@
+<mjml lang="en">
+  <mj-head>
+    <mj-title>Helvetic Air · Boarding Gate Slip LX 412</mj-title>
+    <mj-preview>Gate B14 · Boarding 14:15 CET · Zurich (ZRH) to Oslo (OSL)</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Helvetica Neue, Arial, sans-serif" />
+      <mj-text font-size="15px" line-height="1.5" />
+    </mj-attributes>
+    <mj-style inline="inline">
+      :root {
+        --email-ink: #14181F;
+        --email-muted: #4A5568;
+        --email-accent: #0F4C81;
+        --email-on-accent: #FFFFFF;
+      }
+      .ink-text { color: var(--email-ink); }
+      .meta-cell { color: var(--email-muted); }
+      .val-cell { color: var(--email-ink); font-weight: 700; text-align: right; }
+      .cta-btn a { background-color: var(--email-accent) !important; color: var(--email-on-accent) !important; }
+    </mj-style>
+  </mj-head>
+  <mj-body>
+    <mj-section padding="28px 24px">
+      <mj-column>
+        <mj-text css-class="meta-cell" font-size="12px" letter-spacing="0.08em">
+          HELVETIC AIR · FLIGHT LX 412 · CONFIRMATION 8K9P2M
+        </mj-text>
+        <mj-text css-class="ink-text" font-size="24px" font-weight="700" padding-top="8px">
+          Zurich (ZRH) to Oslo (OSL)
+        </mj-text>
+        <mj-divider border-width="1px" padding="16px 0" />
+        <mj-table font-size="14px" cellpadding="6px">
+          <tr>
+            <td class="meta-cell">Gate</td>
+            <td class="val-cell">B14 (Zone 2)</td>
+          </tr>
+          <tr>
+            <td class="meta-cell">Boarding closes</td>
+            <td class="val-cell">14:35 CET</td>
+          </tr>
+          <tr>
+            <td class="meta-cell">Seat</td>
+            <td class="val-cell">11A · Window</td>
+          </tr>
+        </mj-table>
+        <mj-button
+          css-class="cta-btn"
+          href="https://example.com/boarding/LX412"
+          border-radius="6px"
+          padding-top="20px"
+        >
+          Open mobile boarding pass
+        </mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
