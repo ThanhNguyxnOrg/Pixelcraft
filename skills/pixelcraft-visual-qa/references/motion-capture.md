@@ -76,6 +76,28 @@ node scripts/shoot-scroll.mjs http://localhost:3000 --out visual-qa/scroll-reduc
 - **Inspect `sheet.png` and run a Cold Feel Check** (on `Persuade`/`Experience` surfaces): scroll the rendered page cold, note one felt emotion word per act, then diff against `.pixelcraft/direction.md`'s feeling curve—where they diverge, adjust the build rather than rewriting the brief.
 - **Physical phones are a separate runtime**: headless Chrome cannot reproduce iOS Safari video decoders, Low Power Mode, or touch inertia. Always label desktop/headless mobile runs as emulation, and when a scrubbed clip stalls on physical hardware, deploy `assets/device-diag.html` on the same origin to isolate `blob:` vs direct URL vs decoder failure on the first round.
 
+## 10× slow-motion frame audit
+
+Fast transitions (`150–300ms`) hide clipping, layer-promotion jitters, and desynchronized opacity/container timing at normal speed. Inspect at `0.1×` speed (or scrub a 60fps screen recording frame by frame) to catch defects immediately:
+
+| Symptom at 0.1× speed | Root cause | Fix |
+| --- | --- | --- |
+| Text or icon snaps in/out while its container is still resizing | Content mounts/unmounts without its own opacity transition | Cross-fade content over the same duration as the container |
+| Content clips awkwardly while the container expands | New content mounts before container reaches target bounds | Synchronize clip/overflow reveal or fade content in after bounds clear |
+| Empty void lingers before a closing container finishes shrinking | Content unmounts before exit transition completes | Keep content mounted and fade out in lockstep with container collapse |
+| Element jumps `1–2px` on first or last frame | GPU layer promoted on start and dropped on finish (`will-change` churn or subpixel rounding) | Stabilize compositor layer only during active animation or avoid non-composited property flips |
+| Popover/menu scales from center instead of its trigger | Missing `transform-origin` | Set `transform-origin` from the anchor corner/edge |
+| Shared-element (`layoutId`) morph fades midway through travel | Shared element carries conflicting `initial`/`exit` opacity props | Let the shared layout projection own position/scale; keep opacity steady |
+| Height snaps on first open, then animates cleanly on subsequent opens | Initial collapsed measurement read `0` or unmeasured `auto` | Measure/seed initial geometry or animate with `grid-template-rows: 0fr → 1fr` / WAAPI FLIP |
+
+### How to slow animations down
+
+- **CSS transitions & WAAPI**: use Chrome DevTools **Animations** panel (`25%` / `10%` playback + scrubber), or run right after triggering the interaction:
+  ```js
+  document.getAnimations().forEach((a) => { a.playbackRate = 0.1; });
+  ```
+- **JS-driven springs & independent transforms**: `document.getAnimations()` does not reach JS RAF loops (e.g., Motion/Framer Motion `x`/`scale` springs). Temporarily multiply transition durations by `10` (e.g., via a root `<MotionConfig transition={{ duration: 0.3 * 10 }}>` or dev `speed` multiplier) during QA, then revert before shipping.
+
 ## Determinism
 
 - Freeze random seeds and virtual clocks when possible.
@@ -86,3 +108,4 @@ node scripts/shoot-scroll.mjs http://localhost:3000 --out visual-qa/scroll-reduc
 ## Evidence label
 
 Mark actual screen recording, extracted frames, or browser trace output `rendered`; source inspection `static`; visual taste comments `model-judgment`; inaccessible devices `not-checked`.
+
