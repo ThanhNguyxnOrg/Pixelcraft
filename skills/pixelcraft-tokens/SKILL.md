@@ -42,6 +42,7 @@ Consumers should use the highest meaningful tier. Component code should almost n
 - Keep platform units out of semantic meaning. Exporters translate dimension units; `px` in DTCG input does not mean every platform should use pixels conceptually.
 - **Ban Tailwind arbitrary-value sprawl:** never scatter magic literals like `bg-[#1f2937]`, `text-[#64748b]`, `p-[13px]`, or `rounded-[14px]` across components—promote recurring values into semantic tokens exposed via CSS custom properties / Tailwind `@theme`.
 - **Ban untouched `shadcn/ui` default `:root` zinc tokens:** treat starter-kit CSS variables as a schema scaffold, not a finished palette; author surface, ink, border, accent, radius, and type tokens from the committed direction card unless the existing brownfield app explicitly locks the zinc theme.
+- **Portable root `DESIGN.md` interoperability:** when a repository already has a root `DESIGN.md`, honor it as Authority Level 2; when authoring or updating `.pixelcraft/tokens.json` + `.pixelcraft/direction.md`, keep root `DESIGN.md` synchronized via `node scripts/export-design-md.mjs --tokens .pixelcraft/tokens.json --out DESIGN.md` so every coding or design agent consumes the same semantic contract.
 
 ## Validation checklist
 

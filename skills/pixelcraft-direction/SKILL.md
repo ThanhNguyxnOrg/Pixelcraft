@@ -41,9 +41,11 @@ Before ideation, run a **Productive Friction Pause** on greenfield or redesign w
 
 Use real material as a constraint. If the subject is absent from the visual concept, the direction is decoration.
 
-## 2. Verbalized Tail Sampling & 3-tier creative brainstorming
+## 2. Deterministic Direction Dealing & Verbalized Tail Sampling
 
-When visual direction is undecided, use [references/creative-brainstorming.md](references/creative-brainstorming.md) to run **Verbalized Tail Sampling**: verbalize **3–4 genuinely divergent candidates** (up to 5 on open flagship briefs) deliberately reaching into **low-probability tail directions** before committing, rather than picking the highest-probability modal default. Tag each candidate with its rough conventional-model probability (forcing at least two candidates into the low-probability tail, `p < 0.15`, with high brief fit). Apply at least two Ideation Operators, including the **Ordinary Domain-Native Persona Operator** (judging through an ordinary daily domain practitioner—such as a precision machinist logging tolerances or an independent bookshop archivist—rather than celebrity designer clichés).
+Before brainstorming on any greenfield or undecided redesign, run **`node scripts/deal-direction.mjs deal --kind <software|gaming|hardware|product|service|place|editorial|creative> --n 3`** (respecting `.pixelcraft/history.json` or `$PIXELCRAFT_HISTORY` for cross-project anti-monotony) so every new build starts from genuinely non-overlapping page grammars, aesthetic worlds, containment modes, and excluded tropes instead of modal LLM defaults.
+
+Then use [references/creative-brainstorming.md](references/creative-brainstorming.md) to run **Verbalized Tail Sampling**: verbalize **3–4 genuinely divergent candidates** (up to 5 on open flagship briefs) deliberately reaching into **low-probability tail directions** before committing, rather than picking the highest-probability modal default. Tag each candidate with its rough conventional-model probability (forcing at least two candidates into the low-probability tail, `p < 0.15`, with high brief fit). Apply at least two Ideation Operators, including the **Ordinary Domain-Native Persona Operator** (judging through an ordinary daily domain practitioner—such as a precision machinist logging tolerances or an independent bookshop archivist—rather than celebrity designer clichés).
 
 Every candidate must commit to ONE primary separation method from the **Mandatory 5-Mode Containment Strategy** (`references/composition-library.md`) to prevent box-soup and square-card sameness without hardcoding one aesthetic:
 
