@@ -716,6 +716,53 @@ try {
   assert.ok(sigIds.has('removed-focus-visible'), 'must flag removed focus-visible');
   console.log('ok 11 - diff-review-scope.mjs resolves scope, excludes lockfiles, flags removed a11y/focus signals, and finds 1-hop consumers');
 
+  // 12. check-deck-diagram.mjs (HTML deck CSS/stage/density + SVG diagram viewBox/a11y/nodes/focal/font)
+  const deckDiagScript = path.join(root, 'skills/pixelcraft-document/scripts/check-deck-diagram.mjs');
+  const runDeckDiag = (args) => spawnSync(process.execPath, [deckDiagScript, ...args], { encoding: 'utf8' });
+  const ddHelp = runDeckDiag(['--help']);
+  assert.equal(ddHelp.status, 0, ddHelp.stderr);
+  assert.match(ddHelp.stdout, /--max-nodes/);
+
+  const badDeck = path.join(tmp, 'bad-deck.html');
+  fs.writeFileSync(badDeck, `<!doctype html><html><head><style>
+    .slide { display: none; margin-top: -clamp(1rem, 2vw, 2rem); }
+  </style></head><body>
+    <section class="slide"><ul>${'<li>Item</li>'.repeat(10)}</ul></section>
+  </body></html>`);
+  const badDeckRes = runDeckDiag([badDeck, '--mode', 'deck', '--json']);
+  assert.equal(badDeckRes.status, 1, 'negated -clamp() must fail deck audit');
+  const badDeckRules = new Set(JSON.parse(badDeckRes.stdout).findings.map((f) => f.rule));
+  assert.ok(badDeckRules.has('deck-negated-css-fn'));
+  assert.ok(badDeckRules.has('deck-display-none-switch'));
+  assert.ok(badDeckRules.has('deck-missing-16-9-stage'));
+  assert.ok(badDeckRules.has('deck-missing-reduced-motion'));
+  assert.ok(badDeckRules.has('deck-slide-bullet-overload'));
+
+  const badDiag = path.join(tmp, 'bad-diagram.svg');
+  fs.writeFileSync(badDiag, `<svg width="800" height="400">
+    ${Array.from({ length: 10 }, (_, i) => `<g class="node ${i < 3 ? 'focal' : ''}"${i === 0 ? ' opacity="0"' : ''}><text x="20" y="30" font-size="8px">N${i}</text></g>`).join('')}
+  </svg>`);
+  const badDiagRes = runDeckDiag([badDiag, '--mode', 'diagram', '--json']);
+  assert.equal(badDiagRes.status, 1, 'missing viewBox and a11y name must fail diagram audit');
+  const badDiagRules = new Set(JSON.parse(badDiagRes.stdout).findings.map((f) => f.rule));
+  assert.ok(badDiagRules.has('diagram-missing-viewbox'));
+  assert.ok(badDiagRules.has('diagram-missing-a11y-name'));
+  assert.ok(badDiagRules.has('diagram-node-overload'));
+  assert.ok(badDiagRules.has('diagram-focal-overuse'));
+  assert.ok(badDiagRules.has('diagram-tiny-text'));
+  assert.ok(badDiagRules.has('diagram-hidden-static-opacity'));
+  assert.ok(badDiagRules.has('diagram-overlap-risk'));
+
+  const goodDiag = path.join(tmp, 'good-diagram.svg');
+  fs.writeFileSync(goodDiag, `<svg viewBox="0 0 800 400" role="img"><title>Order pipeline</title>
+    <g class="node focal"><text x="20" y="40" font-size="14px">API</text></g>
+    <g class="node"><text x="220" y="40" font-size="14px">Worker</text></g>
+  </svg>`);
+  const goodDiagRes = runDeckDiag([goodDiag, '--fail-on', 'warn', '--json']);
+  assert.equal(goodDiagRes.status, 0, goodDiagRes.stderr || goodDiagRes.stdout);
+  assert.equal(JSON.parse(goodDiagRes.stdout).status, 'PASS');
+  console.log('ok 12 - check-deck-diagram.mjs audits HTML fixed-stage decks and SVG diagrams cleanly');
+
   console.log('cross-platform QA CLI tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
