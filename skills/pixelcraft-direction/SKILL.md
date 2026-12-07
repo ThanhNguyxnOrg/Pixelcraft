@@ -23,6 +23,7 @@ Divergence is a procedure, not a mood. Never ask for “the best design” in on
 - Read [references/motion-identity.md](references/motion-identity.md) when defining a consistent motion language.
 - Read [references/reference-analysis.md](references/reference-analysis.md) when researching visual examples and transferring patterns with provenance and evidence labels.
 - Read [references/wildcards.md](references/wildcards.md) when catalog directions feel repetitive, insufficiently subject-derived, or too safe.
+- Run `node scripts/deal-direction.mjs --help` before pitching directions to deterministically deal 3+ non-repeating structural/aesthetic combinations filtered by business kind (`software|gaming|hardware|product|service|place|editorial|creative`) and cleared against `.pixelcraft/history.json` or `$PIXELCRAFT_HISTORY`.
 
 ## 1. Extract brief, real material, and Productive Friction Pause
 
