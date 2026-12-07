@@ -13,6 +13,13 @@ type PaletteItem = {
 
 const SECTION_ITEMS: PaletteItem[] = [
   {
+    id: "sec-thesis",
+    group: "Section",
+    label: "Scroll study: 1px to 512px",
+    detail: "Pinned scroll-scrubbed thesis from average to verified craft",
+    href: "#thesis",
+  },
+  {
     id: "sec-demos",
     group: "Section",
     label: "Motion & interactive studies",

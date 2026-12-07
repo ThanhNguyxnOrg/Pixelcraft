@@ -10,6 +10,7 @@ import { Install } from "./components/Install";
 import { Loop } from "./components/Loop";
 import { MotionPause } from "./components/pixel";
 import { Receipt } from "./components/Receipt";
+import { ScrollThesis } from "./components/ScrollThesis";
 import { SkillIndex } from "./components/SkillIndex";
 import { Tools } from "./components/Tools";
 import { MotionDemos } from "./components/MotionDemos";
@@ -59,6 +60,7 @@ export default function App() {
           />
           <main id="main">
             <Masthead />
+            <ScrollThesis />
             <MotionDemos />
             <Suspense
               fallback={

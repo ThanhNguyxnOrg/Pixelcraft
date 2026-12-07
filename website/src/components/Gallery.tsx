@@ -107,9 +107,7 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
       : "desktop",
   );
   const [split, setSplit] = useState(50);
-  const [showPins, setShowPins] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth >= 640 : true,
-  );
+  const [showPins, setShowPins] = useState(false);
   const [activeRule, setActiveRule] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [sharedLink, setSharedLink] = useState(false);
