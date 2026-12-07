@@ -40,6 +40,22 @@ To prevent directions from feeling dated or echoing patterns the design communit
 - **Corroborate before adopting:** adopt a recent interaction or visual mechanism only when it serves the brief's user job and passes the accessibility/performance floor; never chase ephemeral hype.
 - **Date-stamp everything:** distinguish findings inside the 30–90 day window from older evergreen references so dated examples are never mislabeled as current. If offline, mark trend recency `not-checked (offline)` honestly.
 
+## Reference-to-spec decomposition
+
+When studying a strong live interaction, motion sequence, or landing-page reference, extract reusable mechanics rather than copying whole layouts:
+
+- Isolate **one** interaction, section, or visual mechanism at a time (e.g., hover relight, pinned chapter transition, drawer physics).
+- Record its concrete spec: trigger, easing/duration or scroll curve, resting/active/reduced-motion states, fallback, and **1–2 targeted variables** to iterate per pass rather than rewriting everything at once.
+
+## Live isolated variant picker (`prototype` exploration)
+
+When diverging on a high-leverage component or hero section where prose or ASCII wireframes are not enough to judge tactile feel, build a **live interactive picker**:
+
+1. **Isolate completely:** render 3–5 genuinely working variants (diverging on a named axis: layout, density, interaction model, motion—never color-tint swaps) on an isolated route (`/prototypes/<slug>`) or standalone HTML file with **zero imports into production code**.
+2. **Full-size in real context:** render **one variant at a time at 100% scale** inside realistic surrounding context (a toast over a page, a card beside siblings, a button inside a form)—never postage-stamp side-by-side thumbnails.
+3. **Instant `0ms` switcher:** mount a minimal fixed floating picker (`1–5` / `← →` keys) with **zero swap animation** (switching is a high-frequency action).
+4. **Honest trade-off table & cleanup:** present a short table (*Variant · Axis · When it wins · Its cost*) without pre-picking a favorite. Once the user picks a winner (`keep <variant>`), integrate it on the project's real tokens and **delete the prototype harness** unless asked to keep it.
+
 ## Reference record
 
 Record source URL, creator/project/date where known, inspection date, tested route/viewport/input, observed pattern, interaction trigger/state/result, rendering evidence, transferable implementation recipe, limitations, and evidence classification. Never call an item inspected when only its thumbnail/description was read.

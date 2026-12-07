@@ -633,6 +633,50 @@ try {
   assert.match(shootHelp.stdout, /--rhythm/);
   console.log('ok 9 - copy-lint.mjs, comp-diff.mjs (pure-Node PNG + heatmap), and shoot.mjs --rhythm pass contracts');
 
+  // 10. check-cls.mjs CLI validation & before/after regression compare (zero-dep)
+  const clsHelp = runScript('check-cls.mjs', ['--help']);
+  assert.equal(clsHelp.status, 0, clsHelp.stderr);
+  assert.match(clsHelp.stdout, /--network/);
+  assert.match(clsHelp.stdout, /--compare/);
+  const clsBadNet = runScript('check-cls.mjs', ['https://example.com', '--network', 'dialup']);
+  assert.notEqual(clsBadNet.status, 0);
+  assert.match(clsBadNet.stderr, /--network must be 'slow4g', '3g', or 'none'/);
+
+  const beforeCls = path.join(tmp, 'cls-before.json');
+  const afterImproved = path.join(tmp, 'cls-after-ok.json');
+  const afterRegressed = path.join(tmp, 'cls-after-bad.json');
+  fs.writeFileSync(beforeCls, JSON.stringify({
+    runs: [
+      { route: '/', viewport: '390x844', cls: 0.18 },
+      { route: '/', viewport: '1440x900', cls: 0.04 },
+    ],
+  }));
+  fs.writeFileSync(afterImproved, JSON.stringify({
+    runs: [
+      { route: '/', viewport: '390x844', cls: 0.02 },
+      { route: '/', viewport: '1440x900', cls: 0.04 },
+    ],
+  }));
+  fs.writeFileSync(afterRegressed, JSON.stringify({
+    runs: [
+      { route: '/', viewport: '390x844', cls: 0.25 },
+      { route: '/', viewport: '1440x900', cls: 0.04 },
+    ],
+  }));
+
+  const cmpOk = runScript('check-cls.mjs', ['--compare', beforeCls, afterImproved, '--json']);
+  assert.equal(cmpOk.status, 0, cmpOk.stdout || cmpOk.stderr);
+  const cmpOkJson = JSON.parse(cmpOk.stdout);
+  assert.equal(cmpOkJson.regressed, false);
+  assert.equal(cmpOkJson.comparisons[0].status, 'improved');
+
+  const cmpBad = runScript('check-cls.mjs', ['--compare', beforeCls, afterRegressed, '--json']);
+  assert.equal(cmpBad.status, 1, 'CLS regression must exit 1');
+  const cmpBadJson = JSON.parse(cmpBad.stdout);
+  assert.equal(cmpBadJson.regressed, true);
+  assert.equal(cmpBadJson.comparisons[0].status, 'regressed');
+  console.log('ok 10 - check-cls.mjs validates flags and detects CLS improvement vs regression via --compare');
+
   console.log('cross-platform QA CLI tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
