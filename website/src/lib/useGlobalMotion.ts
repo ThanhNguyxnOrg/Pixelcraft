@@ -82,6 +82,26 @@ export function useGlobalMotion(
             scrollTrigger: { trigger: el, start: "top 90%", once: true },
           });
         });
+
+        const gallerySheet =
+          scope.current?.querySelector<HTMLElement>("#gallery");
+        if (gallerySheet) {
+          gsap.fromTo(
+            gallerySheet,
+            { scale: 0.968, y: 24 },
+            {
+              scale: 1,
+              y: 0,
+              ease: "none",
+              scrollTrigger: {
+                trigger: gallerySheet,
+                start: "top 95%",
+                end: "top 35%",
+                scrub: 0.6,
+              },
+            },
+          );
+        }
       });
 
       // Disclosures, filters and font reflow change section positions without a viewport resize.

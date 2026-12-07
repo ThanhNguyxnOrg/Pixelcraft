@@ -265,6 +265,22 @@ function Builder() {
               </li>
             ))}
           </ul>
+          {ready ? (
+            <div className="mt-8 border-t border-line pt-6">
+              <p className="font-mono text-[0.75rem] text-ink-faint">
+                optional verification hooks &amp; gate
+              </p>
+              <div className="mt-3">
+                <CopyCommand
+                  lines={[
+                    `pixelcraft init-hook --agent ${agents.join(",")}`,
+                    "pixelcraft verify --target src",
+                  ]}
+                  wrap
+                />
+              </div>
+            </div>
+          ) : null}
           <p className="mt-8 border-t border-line pt-5 text-[0.8125rem] leading-relaxed text-ink-faint">
             Never uses sudo. Refuses symlinked target folders. Existing skill
             folders are skipped unless you pass --force.

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { CATEGORIES, REPO_URL, SKILLS, type Category } from "../data";
 import { PixelIcon, SectionHead } from "./pixel";
 
@@ -11,6 +11,19 @@ export function SkillIndex() {
   const [open, setOpen] = useState<string | null>(null);
   const q = useDeferredValue(query.trim().toLowerCase());
 
+  useEffect(() => {
+    const onFocusSkill = (e: Event) => {
+      const name = (e as CustomEvent<string>).detail;
+      if (!name) return;
+      setFilter("All");
+      setQuery("");
+      setOpen(name);
+    };
+    window.addEventListener("pixelcraft:focus-skill", onFocusSkill);
+    return () =>
+      window.removeEventListener("pixelcraft:focus-skill", onFocusSkill);
+  }, []);
+
   const rows = useMemo(
     () =>
       SKILLS.filter((s) => {
@@ -19,7 +32,8 @@ export function SkillIndex() {
         return (
           s.name.includes(q) ||
           s.purpose.toLowerCase().includes(q) ||
-          s.references.some((r) => `${r}.md`.toLowerCase().includes(q))
+          s.references.some((r) => `${r}.md`.toLowerCase().includes(q)) ||
+          Boolean(s.scripts?.some((sc) => sc.toLowerCase().includes(q)))
         );
       }),
     [q, filter],

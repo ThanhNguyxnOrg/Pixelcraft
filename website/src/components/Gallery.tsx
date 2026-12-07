@@ -107,9 +107,7 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
       : "desktop",
   );
   const [split, setSplit] = useState(50);
-  const [showPins, setShowPins] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth >= 640 : true,
-  );
+  const [showPins, setShowPins] = useState(false);
   const [activeRule, setActiveRule] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [sharedLink, setSharedLink] = useState(false);
@@ -388,7 +386,7 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                         liveSide === "after" ? item.liveAfter : item.liveBefore
                       }
                       title={`${item.title} mobile view (${liveSide === "after" ? "with Pixelcraft" : "default agent"})`}
-                      sandbox="allow-scripts"
+                      sandbox="allow-scripts allow-same-origin allow-forms"
                       className="block h-[34rem] w-full border-0 bg-void sm:h-[40rem]"
                     />
                   </div>
@@ -415,7 +413,7 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                             : item.liveBefore
                         }
                         title={`${item.title} (${liveSide === "after" ? "with Pixelcraft" : "default agent"})`}
-                        sandbox="allow-scripts"
+                        sandbox="allow-scripts allow-same-origin allow-forms"
                         style={{
                           width: `${w}px`,
                           height: `${h}px`,

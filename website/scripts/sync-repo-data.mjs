@@ -155,7 +155,7 @@ const REF_TO_STACKS = {
   "pdfjs-and-pptx": ["PDF.js", "PptxGenJS"],
   slides: ["Slidev", "reveal.js", "Marp"],
   "og-generation": ["Satori", "Takumi", "Sharp"],
-  "banners-video": ["Remotion", "Motion Canvas", "FFmpeg"],
+  "banners-video": ["Remotion", "Motion Canvas", "HyperFrames", "FFmpeg"],
   "maps-geospatial": ["MapLibre", "PMTiles", "deck.gl", "Turf.js"],
   "ai-ui-libraries": [
     "Vercel AI SDK",
@@ -181,6 +181,7 @@ const REF_TO_STACKS = {
     "Terrazzo",
     "Figma MCP",
   ],
+  "design-md": ["DESIGN.md"],
 };
 
 function parseDescription(skillMd) {

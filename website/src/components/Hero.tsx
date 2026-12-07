@@ -362,25 +362,25 @@ export function Masthead() {
           </div>
         </div>
 
-        <dl className="mt-auto grid grid-cols-2 gap-3 pt-16 sm:grid-cols-4 lg:max-w-[44rem]">
+        <dl className="mt-auto grid grid-cols-2 border-t border-line-strong pt-7 sm:grid-cols-4 lg:max-w-[46rem]">
           {[
             [SKILLS.length, "skills"],
             [TOTAL_REFERENCES, "reference files"],
             [TOTAL_SCRIPTS, "scripts that run"],
             [AGENT_TARGET_COUNT, "agent targets"],
-          ].map(([n, l]) => (
+          ].map(([n, l], idx) => (
             <div
               key={l}
               data-stage="stat"
-              className="surface flex flex-col-reverse rounded-tile p-5 backdrop-blur-md"
+              className={`flex flex-col-reverse py-2 pe-5 ${idx > 0 ? "sm:border-s sm:border-line sm:ps-5" : ""}`}
             >
-              <dt className="mt-1.5 font-mono text-[0.75rem] text-ink-faint">
+              <dt className="mt-2 font-mono text-[0.75rem] tracking-[0.02em] text-ink-faint">
                 {l}
               </dt>
               <dd
                 data-stage="num"
                 data-value={n}
-                className="display-wide text-[clamp(1.75rem,2.6vw,2.5rem)] leading-none tabular"
+                className="display-wide text-[clamp(2rem,2.9vw,2.75rem)] leading-none text-ink tabular"
               >
                 {n}
               </dd>

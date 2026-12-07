@@ -30,31 +30,14 @@ export function Loop() {
           .toArray<HTMLElement>('[data-loop="card"]')
           .forEach((card, i) => {
             gsap.from(card, {
-              y: 48,
-              x: i % 2 ? 18 : -18,
-              rotation: i % 2 ? 1.4 : -1.4,
-              scale: 0.97,
+              y: 22,
               opacity: 0.25,
-              duration: 1.1,
-              delay: (i % 4) * 0.09,
+              duration: 0.75,
+              delay: (i % 3) * 0.05,
               ease: "expo.out",
               clearProps: "transform",
               scrollTrigger: { trigger: card, start: "top 92%", once: true },
             });
-            gsap.fromTo(
-              card.querySelector('[data-loop="index"]'),
-              { y: 18 },
-              {
-                y: -18,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: card,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: 0.7,
-                },
-              },
-            );
             ScrollTrigger.create({
               trigger: card,
               start: "top 72%",
@@ -112,48 +95,50 @@ export function Loop() {
             className="h-full origin-left rounded-full bg-action"
           />
         </div>
-        <ol className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <ol className="mt-10 border-t border-line-strong">
           {PHASES.map((p, i) => (
             <li
               key={p.id}
               data-loop="card"
-              className={`group surface relative flex min-w-0 flex-col overflow-hidden rounded-card p-6 transition-[box-shadow,background-color] duration-300 [&.is-active]:surface-lit motion-reduce:transition-none ${i === 0 ? "md:col-span-2" : ""}`}
+              className="group relative grid gap-5 border-b border-line py-7 transition-colors duration-300 before:absolute before:inset-y-5 before:start-0 before:w-[3px] before:rounded-full before:bg-action before:opacity-0 [&.is-active]:bg-white/[0.03] [&.is-active]:before:opacity-100 motion-reduce:transition-none lg:grid-cols-12 lg:items-start lg:gap-8 lg:ps-6"
             >
-              <span
-                aria-hidden="true"
-                data-loop="index"
-                className="pointer-events-none absolute -end-3 -top-4 font-pixel text-[7rem] leading-none text-white/[0.035] group-[.is-active]:text-action/[0.07]"
-              >
-                {String(i).padStart(2, "0")}
-              </span>
-              <p className="font-pixel text-[0.6875rem] text-action tabular">
-                PHASE {String(i).padStart(2, "0")}
-              </p>
-              <h3 className="mt-3 display-wide text-[1.75rem] leading-none">
-                {p.name}
-              </h3>
-              <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink-muted">
-                {p.does}
-              </p>
-              <div className="mt-5 flex flex-wrap gap-1.5">
-                {p.skills.map((s) => (
-                  <code
-                    key={s}
-                    className="max-w-full rounded-full bg-white/8 px-2.5 py-1.5 text-[0.6875rem] break-words text-ink"
-                  >
-                    {s}
-                  </code>
-                ))}
+              <div className="flex items-baseline gap-4 lg:col-span-3">
+                <span
+                  data-loop="index"
+                  className="font-pixel text-[1.25rem] leading-none text-ink-faint transition-colors group-[.is-active]:text-action tabular"
+                >
+                  {String(i).padStart(2, "0")}
+                </span>
+                <h3 className="display-wide text-[1.625rem] leading-none text-ink">
+                  {p.name}
+                </h3>
               </div>
-              <div className="mt-auto pt-6">
-                <p className="font-mono text-[0.625rem] text-ink-faint uppercase">
+
+              <div className="min-w-0 lg:col-span-5">
+                <p className="text-[0.9375rem] leading-relaxed text-ink-muted">
+                  {p.does}
+                </p>
+                <div className="mt-3.5 flex flex-wrap gap-1.5">
+                  {p.skills.map((s) => (
+                    <code
+                      key={s}
+                      className="rounded-full border border-white/12 px-2.5 py-0.5 text-[0.6875rem] text-ink-muted"
+                    >
+                      {s}
+                    </code>
+                  ))}
+                </div>
+              </div>
+
+              <div className="min-w-0 border-t border-line/60 pt-4 lg:col-span-4 lg:border-t-0 lg:border-s lg:border-line lg:ps-6 lg:pt-0">
+                <p className="font-mono text-[0.625rem] tracking-[0.06em] text-ink-faint uppercase">
                   Artifact
                 </p>
                 <p className="mt-1 break-words font-mono text-[0.8125rem] text-action">
                   {p.artifact}
                 </p>
-                <p className="mt-4 border-t border-line pt-4 text-[0.8125rem] leading-relaxed text-ink-muted">
-                  <span className="font-pixel text-[0.625rem] text-ink-faint uppercase">
+                <p className="mt-3 text-[0.8125rem] leading-relaxed text-ink-faint">
+                  <span className="font-pixel text-[0.625rem] text-ink-muted uppercase">
                     Gate ·{" "}
                   </span>
                   {p.gate}

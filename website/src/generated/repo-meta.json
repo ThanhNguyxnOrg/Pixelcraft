@@ -5,8 +5,8 @@
   "repoUrl": "https://github.com/ThanhNguyxnOrg/Pixelcraft",
   "siteUrl": "https://thanhnguyxnorg.github.io/Pixelcraft/",
   "totalSkills": 26,
-  "totalReferences": 249,
-  "totalScripts": 11,
+  "totalReferences": 252,
+  "totalScripts": 13,
   "canonicalAgents": [
     "claude",
     "codex",
@@ -384,6 +384,7 @@
     "Sharp",
     "Remotion",
     "Motion Canvas",
+    "HyperFrames",
     "FFmpeg",
     "MapLibre",
     "PMTiles",
@@ -422,7 +423,8 @@
     "DTCG Resolver",
     "Style Dictionary",
     "Terrazzo",
-    "Figma MCP"
+    "Figma MCP",
+    "DESIGN.md"
   ],
   "skills": [
     {
@@ -468,6 +470,9 @@
         "repetition-history",
         "slop-fingerprints",
         "wildcards"
+      ],
+      "scripts": [
+        "deal-direction.mjs"
       ]
     },
     {
@@ -496,6 +501,7 @@
         "token-tooling"
       ],
       "scripts": [
+        "export-design-md.mjs",
         "export-tokens.mjs"
       ]
     },
@@ -506,6 +512,7 @@
       "references": [
         "cognitive-walkthrough",
         "feedback-performance",
+        "flow-budgets",
         "flows-ia",
         "forms",
         "i18n",
@@ -825,7 +832,8 @@
         "critique-protocol",
         "heuristics",
         "personas",
-        "polish"
+        "polish",
+        "steering-passes"
       ],
       "scripts": [
         "check-acceptance.mjs",
@@ -867,6 +875,7 @@
       "category": "Verify",
       "purpose": "Translates approved designs, Figma MCP context, Code Connect bindings, Dev Mode specs, Penpot files, Stitch/hybrid exports, screenshots, AI mockups, wireframes, and motion prototypes into faithful cross-stack implementation without losing existing architecture.",
       "references": [
+        "design-md",
         "design-translation",
         "fidelity-tolerance",
         "image-to-code",

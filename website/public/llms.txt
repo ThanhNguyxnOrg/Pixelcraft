@@ -1,4 +1,4 @@
-# Pixelcraft (v0.2.0)
+# Pixelcraft (v0.3.0)
 
 > Portable, open-source Agent Skills pack (MIT) for distinctive, evidence-verified UI and rigorous UX across web, native mobile, desktop, TUI, data apps, email, documents, spatial, and game interfaces.
 
@@ -7,7 +7,7 @@
 - Package: `@thanhnguyxn/pixelcraft`
 - Install (all skills): `npx skills add ThanhNguyxnOrg/Pixelcraft` or `npm i -g @thanhnguyxn/pixelcraft && pixelcraft add all --agent <host>`
 - Supported coding agents (14): claude, codex, agents, devin, cursor, gemini, copilot, windsurf, opencode, kiro, cline, roo, droid, antigravity
-- Verification metrics: 26 skills, 249 framework references, 11 zero-dependency Node QA scripts, 19 DTCG token export targets, 77 offline eval fixtures, 22 multi-stack proof exhibits.
+- Verification metrics: 26 skills, 252 framework references, 13 zero-dependency Node QA scripts, 19 DTCG token export targets, 77 offline eval fixtures, 22 multi-stack proof exhibits.
 
 ## Core Loop & Authority Order
 1. Explicit user brief outranks everything.
@@ -18,9 +18,9 @@
 ## Skills (26)
 - **pixelcraft** (Core): Orchestrates distinctive, evidence-verified UI work across any frontend stack.
 - **pixelcraft-plan** (Core): Plans greenfield and brownfield UI work, runs Socratic Grill-Me discovery interviews for ambiguous or greenfield briefs, selects platforms and technology stacks while rejecting lazy defaults, maps complex capabilities to purpose-built libraries, checks dependency freshness and lockfile reproducibility, records architecture decisions (ADR), and produces the .pixelcraft/plan.md consumed by later Pixelcraft skills.
-- **pixelcraft-direction** (Core): Generates distinctive visual direction without template collapse.
+- **pixelcraft-direction** (Core): Generates distinctive visual direction without template collapse. [Scripts: deal-direction.mjs]
 - **pixelcraft-craft** (System): Applies high-craft visual design decisions across platforms.
-- **pixelcraft-tokens** (System): Creates, resolves, and exports cross-platform design tokens in the W3C Design Tokens Community Group (DTCG) 2025.10 format and DTCG Resolver specification. [Scripts: export-tokens.mjs]
+- **pixelcraft-tokens** (System): Creates, resolves, and exports cross-platform design tokens in the W3C Design Tokens Community Group (DTCG) 2025.10 format and DTCG Resolver specification. [Scripts: export-design-md.mjs, export-tokens.mjs]
 - **pixelcraft-ux** (System): Designs rigorous user experience before and during implementation across any frontend stack.
 - **pixelcraft-patterns** (System): Applies surface-independent product UX patterns without collapsing into generic templates.
 - **pixelcraft-dataviz** (System): Designs and verifies truthful, legible, accessible data visualization across any stack.

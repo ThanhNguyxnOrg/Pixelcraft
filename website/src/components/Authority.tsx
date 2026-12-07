@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import { AUTHORITY } from "../data";
-import { PixelIcon, PixelLabel, Reveal } from "./pixel";
+import { gsap, useGSAP } from "../lib/gsap";
+import { PixelIcon, PixelLabel, Reveal, useMotionPause } from "./pixel";
 
 // One hue per rank, taken from the brand palette. Rank 5 is deliberately the quietest.
 const HUE = [
@@ -11,11 +13,46 @@ const HUE = [
 ];
 
 export function Authority() {
+  const root = useRef<HTMLElement>(null);
+  const { paused } = useMotionPause();
+
+  useGSAP(
+    () => {
+      if (paused) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.utils
+          .toArray<HTMLElement>('[data-authority="row"]')
+          .forEach((row, i) => {
+            gsap.fromTo(
+              row,
+              { x: 36 + i * 10, opacity: 0.35, scale: 0.97 },
+              {
+                x: 0,
+                opacity: 1,
+                scale: 1,
+                ease: "power2.out",
+                scrollTrigger: {
+                  trigger: row,
+                  start: "top 92%",
+                  end: "top 60%",
+                  scrub: 0.55,
+                },
+              },
+            );
+          });
+      });
+      return () => mm.revert();
+    },
+    { scope: root, dependencies: [paused], revertOnUpdate: true },
+  );
+
   return (
     <section
+      ref={root}
       id="authority"
       aria-labelledby="authority-title"
-      className="relative"
+      className="relative overflow-x-clip"
     >
       <div className="mx-auto max-w-[88rem] px-5 py-24 sm:px-8 lg:py-36">
         <div className="grid gap-14 lg:grid-cols-12 lg:items-center">
@@ -49,7 +86,7 @@ export function Authority() {
             {AUTHORITY.map((a, i) => (
               <li
                 key={a.rank}
-                data-reveal
+                data-authority="row"
                 className="surface relative flex items-center gap-5 overflow-hidden rounded-card p-5 pe-7 sm:p-6 lg:ms-[var(--ms)]"
                 style={{ ["--ms" as string]: `${i * 2.25}%` }}
               >
