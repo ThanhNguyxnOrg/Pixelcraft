@@ -25,6 +25,19 @@ Wrapping every heading, paragraph, metric, and list item in rounded bordered car
 
 Pair the chosen Containment Mode with a **Rhythm & Pacing Map** in `.pixelcraft/direction.md` proving that **no two adjacent sections or screens share the same container archetype**.
 
+## Page grammars (structural `Forbids` that prevent re-skinning)
+
+Changing palette, typography, or imagery alone is a re-skin: without an explicit **page grammar**, builds drift back to the same full-bleed hero → pinned crossfade → card rail → magnetic CTA skeleton. For `Persuade` and `Experience` surfaces, commit to **ONE grammar** and enforce its **`Forbids`** list as hard constraints:
+
+| Grammar | Organizing logic | Required anatomy (Nav / Opening / Close) | Hard `Forbids` (never smuggle back in) |
+|---|---|---|---|
+| **Chaptered editorial** | Printed feature; chapters are discrete spreads with hard ground cuts | Margin folio/chapter index (no sticky marketing bar); typographic title page with media starting in chapter 1; colophon/masthead close with inline link CTA | Continuous background color drift, full-bleed scrub hero, pinned crossfade type acts, magnetic CTA buttons, media bleeding behind body copy |
+| **Live surface** | The product itself running live on real or clearly labeled sample data, driven by scroll or interaction | Real app chrome (sidebar/tabs/status bar); opens on an active working state (not a marketing headline); closes on a real input or first-run control | Marketing hero claims over footage, wordmark+CTA bar, 6rem display section headings, scrims, painted/dummy dashboard mockups |
+| **Continuous world** | One persistent fixed stage with waypoints (zero section seams) | Minimal waypoint indicator driven by progress; single fixed stage with seamless leg transitions; final landing hold | Stacked pinned acts that unstick and slide past with visible horizontal seams, `video.src` swaps, multi-speed parallax copy racing past the stage |
+| **Filmic one-shot** | Single linear emotional arc; **carries burden of proof**—state in the decision log why the other grammars did not fit | Minimal fixed bar; full-bleed opening scene; single resolved closing beat | Visible chapter numbers/jump indexes or tool-like chrome that contradicts a continuous one-shot |
+
+Do not blend two incompatible grammars (e.g., a chaptered index overlaid on a continuous-world stage).
+
 ## Cross-Platform Anti-Boxiness Matrix
 
 Translate anti-boxiness idiomatically into the active rendering surface instead of copying web spacing rules onto native, terminal, or paged media:
