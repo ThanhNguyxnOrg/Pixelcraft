@@ -191,93 +191,6 @@ function LiveDemoFrame({
   );
 }
 
-const nativeSourceCache = new Map<string, string>();
-
-function NativeSourceViewer({
-  url,
-  file,
-  language,
-  stackLabel,
-}: {
-  url: string;
-  file: string;
-  language: string;
-  stackLabel: string;
-}) {
-  const [source, setSource] = useState<string | null>(
-    () => nativeSourceCache.get(url) ?? null,
-  );
-  const [copiedSource, setCopiedSource] = useState(false);
-
-  useEffect(() => {
-    const cached = nativeSourceCache.get(url);
-    if (cached) {
-      setSource(cached);
-      return;
-    }
-    const ctrl = new AbortController();
-    setSource(null);
-    fetch(url, { signal: ctrl.signal, credentials: "same-origin" })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.text();
-      })
-      .then((txt) => {
-        nativeSourceCache.set(url, txt);
-        setSource(txt);
-      })
-      .catch(() => {});
-    return () => ctrl.abort();
-  }, [url]);
-
-  const copySource = async () => {
-    if (!source) return;
-    try {
-      await navigator.clipboard.writeText(source);
-      setCopiedSource(true);
-      window.setTimeout(() => setCopiedSource(false), 1800);
-    } catch {}
-  };
-
-  const lineCount = source ? source.split("\n").length : 0;
-
-  return (
-    <div className="min-w-0 overflow-hidden rounded-card border border-paper-ink bg-void text-ink">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5 font-mono text-[0.75rem]">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold text-action">{file}</span>
-          <span className="text-ink-faint">
-            {stackLabel} · {language}
-            {lineCount > 0 ? ` · ${lineCount} lines` : ""}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={copySource}
-            disabled={!source}
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line bg-panel px-3 text-[0.75rem] text-ink transition-colors hover:border-action hover:text-action disabled:opacity-50 motion-reduce:transition-none"
-          >
-            <PixelIcon name={copiedSource ? "check" : "copy"} size={10} />
-            {copiedSource ? "Copied" : "Copy source"}
-          </button>
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-action px-3 text-[0.75rem] font-semibold text-action transition-colors hover:bg-action hover:text-on-action motion-reduce:transition-none"
-          >
-            Raw file <PixelIcon name="external" size={10} />
-          </a>
-        </div>
-      </div>
-      <pre className="max-h-[30rem] overflow-auto p-4 text-[0.8125rem] leading-relaxed text-ink">
-        <code>{source ?? `Loading ${file}…`}</code>
-      </pre>
-    </div>
-  );
-}
-
 function ExhibitWorkbench({ item }: { item: GalleryItem }) {
   const [tab, setTab] = useState<StageTab>(() => {
     const raw = readParam("view") as StageTab | null;
@@ -821,12 +734,20 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
               </p>
             </div>
 
-            <NativeSourceViewer
-              url={item.sourceUrl}
-              file={item.sourceFile}
-              language={item.codeDiff.language}
-              stackLabel={item.stackLabel}
-            />
+            <div className="surface-paper flex flex-wrap items-center justify-between gap-2 rounded-tile px-4 py-3 font-mono text-[0.75rem]">
+              <span className="text-paper-ink">
+                Native source: <strong>{item.sourceFile}</strong>{" "}
+                <span className="text-paper-ink-2">({item.stackLabel})</span>
+              </span>
+              <a
+                href={item.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-paper-ink bg-paper-ink px-3 font-semibold text-paper hover:opacity-90"
+              >
+                Open {item.sourceFile} <PixelIcon name="external" size={10} />
+              </a>
+            </div>
 
             <div className="grid min-w-0 gap-4 md:grid-cols-2">
               <div className="min-w-0 overflow-hidden rounded-card border border-paper-line bg-void text-ink">
