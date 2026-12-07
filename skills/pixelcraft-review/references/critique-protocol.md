@@ -104,6 +104,15 @@ Before closing any critique or polish review, look at the rendered surface as a 
 - Treat the initial gut reaction strictly as a **`model-judgment` lead**, never as a vague dismissal or taste veto.
 - Whenever the answer is *"Something feels slightly off"*, **hunt until you isolate the concrete cause** (misaligned optical icon centroid, mixed stroke weights, cramped `1280×620` fold, awkward copy rhythm, clipped badge, sluggish menu transition, muddy dark-mode card shadow, or missing state) and record it as a severity-ranked finding with observable location and fix.
 
+## Cold Feel Check (`Persuade` / `Experience` surfaces)
+
+When reviewing a narrative, scroll-driven, or experiential surface, evaluate emotional pacing **before** re-reading the brief so intention does not bias perception:
+
+1. Scroll or step through the rendered surface cold (or inspect the `shoot-scroll.mjs` contact sheet `sheet.png`) and write **one felt emotion word per act/chapter**.
+2. Open `.pixelcraft/direction.md` and diff your cold felt curve against the committed **Feeling Curve** and **Single Engineered Peak**.
+3. Confirm that the peak is the largest visual/experiential shift, has quiet contrast before it, and that the ending resolves and holds rather than trailing off into a footer.
+4. Wherever the felt curve disagrees with the intended curve, treat the **build** as the defect (`model-judgment` paired with `rendered` frame evidence)—do not rewrite the brief to rationalize a flat section.
+
 ## Fresh-Context Finish Reviewer (`ship | fix | rebuild | recapture`)
 
 On flagship builds, redesigns, and `Mockup-First` deliveries, avoid self-certifying inside the same authoring transcript (which inherits the builder's optimism and abstractions). Run a **fresh-context finish pass** (zero inherited build history—handing over only the brief, `.pixelcraft/direction.md`, rendered viewport captures, and `comp-diff.mjs` / `verify-loop.mjs` reports) and return exactly one of four binding dispositions:

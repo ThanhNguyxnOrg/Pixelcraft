@@ -97,3 +97,18 @@ When using React `<ViewTransition>` + `addTransitionType` (or Next.js `transitio
 - **Isolate persistent chrome:** assign dedicated `view-transition-name` to sticky headers, navbars, and sidebars so they stay anchored instead of sliding with page snapshots.
 - **System dark-mode & anchor hygiene:** set `color-scheme: dark` on `<html>` for dark themes, align `<meta name="theme-color">` with the page surface, style native `<select>` `background-color`/`color` explicitly for Windows dark mode, add `scroll-margin-top` on heading anchors, and honor `env(safe-area-inset-*)` on full-bleed mobile layouts.
 
+## Scroll-Craft choreography contract (Tier 3 / Flagship Persuade & Experience)
+
+When implementing pinned chapters, multi-plane heroes, kinetic headlines, magnetic CTAs, or real-number counters:
+
+| Pattern | Implementation contract | Common failure to prevent |
+|---|---|---|
+| **Pinned chapter Cue Contract** | Minimum `span >= 1.2` viewport-heights; hero/opening beat **greets at `p = 0`** (`opacity: 1`); overlap consecutive beats by `~15%` with a full-opacity plateau; **only the final act holds** to `p = 1` | Opening screen loads blank until scrolled; middle pinned beat stays lit while un-pinning and bleeds across sticky header |
+| **Multi-plane hero depth** | Layer far/mid/subject/foreground planes at small differential scroll rates (`10–30%` apart) with anchored contact pivots; keep **copy locked at `1x`**; art-direct mobile separately | Stacking `transition: transform` on parallaxed planes (causes 1-second lag behind scroll on touch); floating subjects detached from ground |
+| **Kinetic line-reveal mask** | Split by line after `document.fonts.ready`; wrap each line in `overflow: hidden` with bottom descender padding (`pb-[0.06em] -mb-[0.06em]`); max 1 kinetic headline per act | Tight line-box mask clipping `g, y, p, j` descenders; character-by-character reveals turning reading into waiting |
+| **Magnetic primary CTA** | Spring-interpolated pointer offset (`0.2–0.35`, clamped `<= 10px`), gated to `(hover: hover) and (pointer: fine)` and `!prefersReducedMotion`; **primary CTA only** | Applying magnet to every button on the page; stacking `magnet` + `parallax` + `cue` transforms on the same DOM node |
+| **Real-number count-up** | Verified live figures only; hard **cubic ease-out** (`1 - (1 - t)^3`) over `1.2–1.8s` firing once at `>= 50%` visibility with `tabular-nums`; write final value immediately under reduced motion | Linear slot-machine ticking; re-running on scroll-up; animating invented marketing metrics |
+| **Horizontal pan rail** | Verify `rail.scrollWidth - window.innerWidth >= 0.5 * window.innerWidth` at desktop widths; fall back to native `overflow-x: auto` or stacked grid under `prefers-reduced-motion` | Rail narrower than desktop viewport causing zero travel (dead scroll) while passing on mobile |
+| **Text-over-media scrim** | Use targeted corner, band, or column scrims (or `mask-image` away from copy) mounted on a **sibling element**, never a child/pseudo-element of the text | Full-frame muddy overlay washing out artwork; child `::before` scrim hidden during composited-frame contrast measurement |
+
+

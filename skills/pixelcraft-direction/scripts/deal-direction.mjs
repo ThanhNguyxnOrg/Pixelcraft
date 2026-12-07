@@ -102,6 +102,23 @@ const EXCLUDABLE_TROPES = [
   'fake-stats-strip-before-proof',
 ];
 
+const GRAMMAR_FORBIDS = {
+  'live-surface': ['marketing-wordmark-cta-hero', 'full-bleed-stock-backdrop', 'oversized-display-slogan-over-app'],
+  'chaptered-editorial': ['continuous-background-gradient-drift', 'pinned-crossfade-type-wall', 'magnetic-cta-island'],
+  'asymmetric-workbench': ['centered-three-card-feature-grid', 'full-bleed-cinematic-flythrough'],
+  'filmic-one-shot': ['visible-01-06-chapter-counters', 'multi-entry-jump-nav', 'tool-chrome-overlays'],
+  'continuous-world': ['stacked-pinned-act-seams', 'mid-flight-video-src-swap', 'simultaneous-dual-opacity-crossfade'],
+  'key-art-showcase': ['generic-saas-card-wall', 'unthemed-system-modal-chrome'],
+  'object-led-cutaway': ['flat-unlayered-poster-hero', 'decorative-badges-without-specs'],
+  'editorial-lookbook': ['dense-dashboard-widgets', 'uniform-card-grid-every-band'],
+  'gallery-index': ['forced-linear-scroll-lock', 'giant-marketing-hero-hiding-index'],
+  'dossier-ledger': ['full-bleed-parallax-spectacle', 'neon-glow-accent-cards'],
+  'conversation-letter': ['multi-column-feature-matrices', 'sticky-marketing-bar'],
+  'photo-chapters': ['text-baked-into-images', 'uniform-centered-copy-every-chapter'],
+  'poster-broadsheet': ['soft-glassmorphism-cards', 'subtle-gradient-blobs'],
+  'marginalia-essay': ['full-bleed-video-hero', 'floating-cta-banners'],
+};
+
 function usage() {
   console.log(`Pixelcraft Direction Dealer (zero-dependency)
 
@@ -292,12 +309,15 @@ function runDeal(flags) {
       chromePosture,
     };
 
+    const grammarForbids = GRAMMAR_FORBIDS[grammar] || [];
+
     deals.push({
       option: i + 1,
       kind,
       mode,
       ...(job ? { job } : {}),
       axes,
+      grammarForbids,
       excludedTropes,
       fingerprint: fingerprintOf(axes),
     });
@@ -327,6 +347,9 @@ function runDeal(flags) {
   for (const d of deals) {
     console.log(`\nOption ${d.option} [${d.fingerprint}]`);
     console.log(`  Grammar:      ${d.axes.grammar}`);
+    if (d.grammarForbids.length) {
+      console.log(`  Forbids:      ${d.grammarForbids.join(', ')}`);
+    }
     console.log(`  World:        ${d.axes.aestheticWorld}`);
     console.log(`  Containment:  ${d.axes.containmentMode}`);
     console.log(`  Heading:      ${d.axes.headingPlacement}`);
