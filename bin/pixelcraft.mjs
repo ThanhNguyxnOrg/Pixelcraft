@@ -558,20 +558,25 @@ function runDoctor({ options }) {
   }
 
   // Advisory Visual QA / motion media preflight (non-blocking)
-  const chromeCandidates = [
-    process.env.PIXELCRAFT_CHROME,
-    'google-chrome',
-    'google-chrome-stable',
-    'chromium',
-    'chromium-browser',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-    'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-  ].filter(Boolean);
+  const chromeCandidates = [process.env.PIXELCRAFT_CHROME];
+  if (process.platform === 'win32') {
+    const winRoots = [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean);
+    for (const root of winRoots) {
+      chromeCandidates.push(
+        path.join(root, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+        path.join(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+      );
+    }
+  } else if (process.platform === 'darwin') {
+    chromeCandidates.push(
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+    );
+  } else {
+    chromeCandidates.push('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser');
+  }
   let detectedChrome = null;
-  for (const candidate of chromeCandidates) {
+  for (const candidate of chromeCandidates.filter(Boolean)) {
     if (path.isAbsolute(candidate)) {
       if (fs.existsSync(candidate)) { detectedChrome = candidate; break; }
     } else {
