@@ -677,6 +677,45 @@ try {
   assert.equal(cmpBadJson.comparisons[0].status, 'regressed');
   console.log('ok 10 - check-cls.mjs validates flags and detects CLS improvement vs regression via --compare');
 
+  // 11. diff-review-scope.mjs: resolves git diff, excludes lockfiles, flags removed regression signals, expands 1-hop consumers
+  const diffScopeScript = path.join(root, 'skills/pixelcraft-review/scripts/diff-review-scope.mjs');
+  const runDiffScope = (args) => spawnSync(process.execPath, [diffScopeScript, ...args], { encoding: 'utf8' });
+  const dsHelp = runDiffScope(['--help']);
+  assert.equal(dsHelp.status, 0, dsHelp.stderr);
+  assert.match(dsHelp.stdout, /--max-consumers/);
+
+  const gitTmp = path.join(tmp, 'diff-repo');
+  fs.mkdirSync(path.join(gitTmp, 'src'), { recursive: true });
+  const g = (args) => spawnSync('git', args, { cwd: gitTmp, encoding: 'utf8' });
+  g(['init', '-b', 'main']);
+  g(['config', 'user.name', 'Test']);
+  g(['config', 'user.email', 'test@example.com']);
+  fs.writeFileSync(path.join(gitTmp, 'src/ActionCard.tsx'), 'export function ActionCard() { return <button aria-label="Save" className="focus-visible:ring-2">Save</button>; }\n');
+  fs.writeFileSync(path.join(gitTmp, 'src/Dashboard.tsx'), 'import { ActionCard } from "./ActionCard";\nexport const Dashboard = () => <ActionCard />;\n');
+  fs.writeFileSync(path.join(gitTmp, 'package-lock.json'), '{"lockfileVersion":3}\n');
+  g(['add', '-A']);
+  g(['commit', '-m', 'init']);
+
+  // Clean tree -> emptyScope: true
+  const dsClean = runDiffScope(['--cwd', gitTmp, '--base', 'main', '--json']);
+  assert.equal(dsClean.status, 0, dsClean.stderr);
+  assert.equal(JSON.parse(dsClean.stdout).emptyScope, true);
+
+  // Introduce UI regression (remove aria-label & focus-visible) + touch lockfile
+  fs.writeFileSync(path.join(gitTmp, 'src/ActionCard.tsx'), 'export function ActionCard() { return <button>Save</button>; }\n');
+  fs.writeFileSync(path.join(gitTmp, 'package-lock.json'), '{"lockfileVersion":3,"x":1}\n');
+  const dsDirty = runDiffScope(['--cwd', gitTmp, '--base', 'main', '--json']);
+  assert.equal(dsDirty.status, 0, dsDirty.stderr);
+  const dsJson = JSON.parse(dsDirty.stdout);
+  assert.equal(dsJson.emptyScope, false);
+  assert.ok(dsJson.excludedFiles.includes('package-lock.json'), 'lockfile must be excluded');
+  assert.ok(dsJson.uiFiles.includes('src/ActionCard.tsx'), 'UI file must be in scope');
+  assert.ok(dsJson.blastRadius.consumers.includes('src/Dashboard.tsx'), '1-hop consumer must be discovered');
+  const sigIds = new Set(dsJson.regressionSignals.map((s) => s.signal));
+  assert.ok(sigIds.has('removed-aria-attr'), 'must flag removed aria-label');
+  assert.ok(sigIds.has('removed-focus-visible'), 'must flag removed focus-visible');
+  console.log('ok 11 - diff-review-scope.mjs resolves scope, excludes lockfiles, flags removed a11y/focus signals, and finds 1-hop consumers');
+
   console.log('cross-platform QA CLI tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

@@ -100,3 +100,13 @@ Verify current major versions and framework compatibility (e.g., React 19 ref-as
 | Pick one model (e.g., Base UI / Kobalte / Reka UI + semantic tokens) consistently per app | Mix MUI, Ant Design, and Radix portals on the same route (conflicting z-index/focus/CSS resets) |
 | Keep semantic `<button>` / `<a>` elements when using `asChild` or `render` | Pass a non-interactive `<div>` into a trigger without keyboard/role semantics |
 | Strip unused library theme layers and tree-shake icons/components | Ship a full enterprise suite CSS bundle just for one date picker |
+
+## `shadcn/ui` (Radix vs. Base UI) composition rules
+
+When a project uses `shadcn/ui` (inspect `components.json` or `npx shadcn@latest info --json` first):
+
+- **Check the `base` primitive:** use `asChild` on Radix projects and the `render` prop on Base UI / UI SDK projects—never mix them.
+- **Forms & input groups:** compose with `FieldGroup` + `Field` + `FieldLabel` (mark `data-invalid` on `Field` and `aria-invalid` on the control; `data-disabled` + `disabled` for disabled). Use `InputGroup` + `InputGroupInput` + `InputGroupAddon` for inline adornments, `ToggleGroup` for 2–7 option sets, and `FieldSet` + `FieldLegend` for checkbox/radio groups.
+- **Semantic layout & Tailwind hygiene:** use `flex flex-col gap-*` instead of `space-y-*`, `size-10` instead of `w-10 h-10`, `truncate`, and `cn()` for conditional classes. Never override overlay `z-index` on `Dialog`/`Sheet`/`Popover`, and never write manual `dark:` overrides where semantic tokens (`bg-background`, `text-muted-foreground`) exist.
+- **Required accessibility & state parts:** always include `DialogTitle` / `SheetTitle` / `DrawerTitle` (`sr-only` if visually hidden) and `AvatarFallback`. Place icons inside `Button` with `data-icon="inline-start"|"inline-end"` without manual `size-4` classes, and compose loading buttons with `Spinner` + `disabled` (no `isLoading` prop).
+

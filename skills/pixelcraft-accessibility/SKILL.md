@@ -16,6 +16,7 @@ Accessibility is a floor built during design, not a final repair pass. Meet the 
 - Read [references/apg-patterns.md](references/apg-patterns.md) before implementing or reviewing native HTML primitives (`<dialog>`, Popover, `inert`, `<details name>`), pre-mounted live regions, `document.ariaNotify()` progressive enhancement, Focus vs. Announce rules, split-text SR guards, semantic traps, or custom composite widgets.
 - Read [references/platforms.md](references/platforms.md) when translating the floor to web, iOS, Android, Flutter/React Native/LynxJS, data apps, desktop/AccessKit, TUI, email, documents/PDF/UA, chat UI, extensions, spatial/XR, constrained/TV/wearables, or game UI.
 - Read [references/motion-canvas.md](references/motion-canvas.md) when reviewing animation, reduced motion, prefers-reduced-transparency, flashing limits, custom cursor, canvas/WebGL DOM fallback, or audio/video captions.
+- Read [references/screen-reader-matrix.md](references/screen-reader-matrix.md) for the Tier 1/Tier 2 screen reader coverage matrix (NVDA/Firefox, VoiceOver/Safari macOS & iOS, JAWS/Chrome, TalkBack/Chrome, Narrator/Edge), Browse/Focus/Application mode traps, and manual announcement verification scripts.
 - Read [references/verification.md](references/verification.md) before claiming compliance; separate static linters, browser-rendered automated scans (~31% W3C ACT ceiling), anti-overlay enforcement, and manual assistive-tech verification.
 
 ## Numeric floor targets (WCAG 2.2 AA & platform baselines)
