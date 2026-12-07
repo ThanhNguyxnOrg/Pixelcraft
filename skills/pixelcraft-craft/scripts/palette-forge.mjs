@@ -193,6 +193,28 @@ const cta = {
   dark: isNoir ? { bg: dark.ink.hex, ink: pickOnInk(dark.ink.hex).hex, contrast: pickOnInk(dark.ink.hex).ratio } : pickCtaStep([4, 3, 5, 2]),
 };
 
+// Sanzo Wada 2% unexpected tension accent per 360° hue sector (breaks AI monochrome tunnel)
+const tensionHues = {
+  'crimson-red': [128, 'botanical-olive'],
+  'magenta-rose': [128, 'botanical-olive'],
+  'orange-amber': [256, 'prussian-cobalt'],
+  'yellow-gold': [24, 'vermilion-carmine'],
+  'emerald-green': [36, 'burnt-terracotta'],
+  'teal-cyan': [68, 'warm-saffron'],
+  'cobalt-blue': [38, 'burnt-terracotta'],
+  'indigo-violet': [112, 'citrine-olive'],
+  'noir-achromatic': [26, 'vermilion-signal'],
+};
+const [tHue, tName] = tensionHues[sector] || [26, 'vermilion-signal'];
+const tLightHex = toHex(0.42, 0.11, tHue);
+const tDarkHex = toHex(0.74, 0.12, tHue);
+const tension = {
+  name: tName,
+  hue: tHue,
+  light: { bg: tLightHex, ink: pickOnInk(tLightHex).hex, contrast: pickOnInk(tLightHex).ratio },
+  dark: { bg: tDarkHex, ink: pickOnInk(tDarkHex).hex, contrast: pickOnInk(tDarkHex).ratio },
+};
+
 // Eased gradient journey + eased radial key-light & chromatic shadow
 const journey = Array.from({ length: stopsN }, (_, i) => {
   const t = i / (stopsN - 1);
@@ -253,6 +275,7 @@ if (args.includes('--json')) {
         light,
         dark,
         cta,
+        tension,
         journey,
         gradient,
         radialGlow,
@@ -266,7 +289,7 @@ if (args.includes('--json')) {
   );
 } else {
   const lines = [
-    `:root { /* sector: ${sector} · shadowH=${shadowH.toFixed(1)}° highlightH=${highlightH.toFixed(1)}° */`,
+    `:root { /* sector: ${sector} · shadowH=${shadowH.toFixed(1)}° highlightH=${highlightH.toFixed(1)}° · tension: ${tName} */`,
   ];
   for (const r of ramp) lines.push(`  --accent-${r.step}: oklch(${r.L} ${r.C} ${r.H}); /* ${r.hex} */`);
   lines.push(`  --surface-sunken: light-dark(${light.sunken.hex}, ${dark.sunken.hex});`);
@@ -280,6 +303,8 @@ if (args.includes('--json')) {
   lines.push(`  --border: light-dark(${light.border.hex}, ${dark.border.hex});`);
   lines.push(`  --cta-bg: light-dark(${cta.light.bg}, ${cta.dark.bg});`);
   lines.push(`  --cta-ink: light-dark(${cta.light.ink}, ${cta.dark.ink});`);
+  lines.push(`  --tension: light-dark(${tension.light.bg}, ${tension.dark.bg});`);
+  lines.push(`  --tension-ink: light-dark(${tension.light.ink}, ${tension.dark.ink});`);
   lines.push(`  --journey: ${gradient};`);
   lines.push(`  --glow-eased: ${radialGlow};`);
   lines.push(`  --shadow-chromatic: ${chromaticShadow};`, '}', '', '/* WCAG 2.2 checks (evidence: static) */');
