@@ -801,6 +801,19 @@ try {
   assert.match(ddHelp.stdout, /--render/);
   console.log('ok 13 - extract-design-md.mjs, shoot.mjs --fold-cap, and check-deck-diagram.mjs --render pass CLI contracts');
 
+  // 14. palette-forge.mjs generates tinted OKLCH palettes with static contrast evidence
+  const forgeScript = path.join(root, 'skills/pixelcraft-craft/scripts/palette-forge.mjs');
+  const forgeRes = spawnSync(process.execPath, [forgeScript, '--accent', '#e8550f', '--json'], { encoding: 'utf8' });
+  assert.ok([0, 2].includes(forgeRes.status), forgeRes.stderr);
+  const forge = JSON.parse(forgeRes.stdout);
+  assert.equal(forge.evidence, 'static');
+  assert.equal(forge.ramp.length, 11);
+  assert.match(forge.gradient, /in oklch/);
+  assert.ok(forge.light.surface.C > 0, 'neutrals must be hue-tinted');
+  assert.equal(spawnSync(process.execPath, [forgeScript, '--accent', 'nope'], { encoding: 'utf8' }).status, 1);
+  assert.equal(spawnSync(process.execPath, [forgeScript, '--help'], { encoding: 'utf8' }).status, 0);
+  console.log('ok 14 - palette-forge.mjs emits tinted ramp, in-oklch journey, and static contrast checks');
+
   console.log('cross-platform QA CLI tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

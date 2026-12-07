@@ -6,8 +6,8 @@
   <a href="https://github.com/ThanhNguyxnOrg/Pixelcraft/actions/workflows/validate.yml"><img src="https://github.com/ThanhNguyxnOrg/Pixelcraft/actions/workflows/validate.yml/badge.svg" alt="CI Validate" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/skills-26-00b894.svg" alt="26 Skills" />
-  <img src="https://img.shields.io/badge/references-270-0984e3.svg" alt="270 References" />
-  <img src="https://img.shields.io/badge/QA_%26_token_CLIs-21-6c5ce7.svg" alt="21 Zero-Dependency CLIs" />
+  <img src="https://img.shields.io/badge/references-271-0984e3.svg" alt="271 References" />
+  <img src="https://img.shields.io/badge/QA_%26_token_CLIs-22-6c5ce7.svg" alt="22 Zero-Dependency CLIs" />
   <img src="https://img.shields.io/badge/node-%3E%3D18-339933.svg" alt="Node >= 18" />
   <a href="https://thanhnguyxnorg.github.io/Pixelcraft/"><img src="https://img.shields.io/badge/showcase-live_site-111827.svg" alt="Live Showcase" /></a>
 </p>
@@ -16,7 +16,7 @@
 
 Portable Agent Skills for distinctive, evidence-verified UI and rigorous UX across **21 programming languages** and **13 rendering surfaces**.
 
-Pixelcraft counters generic "AI-generated" interfaces at the process level: codebase-first Socratic discovery (**Grill-Me**), 3-tier creative brainstorming with a pre-code design approval gate, a Stack Craft Gate that blocks low-craft defaults, a cross-platform accessibility/UX floor, idiomatic framework translation, and 21 zero-dependency verification CLIs with strict evidence labeling.
+Pixelcraft counters generic "AI-generated" interfaces at the process level: codebase-first Socratic discovery (**Grill-Me**), 3-tier creative brainstorming with a pre-code design approval gate, a Stack Craft Gate that blocks low-craft defaults, a cross-platform accessibility/UX floor, idiomatic framework translation, and 22 zero-dependency verification CLIs with strict evidence labeling.
 
 > **[Explore the live multi-stack showcase & 22 before/after proof exhibits →](https://thanhnguyxnorg.github.io/Pixelcraft/)**
 
@@ -197,7 +197,7 @@ node bin/pixelcraft.mjs check <target>                   # run slop-scan / QA ch
 node bin/pixelcraft.mjs remove <skill> --agent claude    # uninstall selected skills cleanly
 ```
 
-### 21 zero-dependency QA & token scripts
+### 22 zero-dependency QA & token scripts
 
 | Script | Purpose & example command |
 |---|---|
@@ -222,6 +222,7 @@ node bin/pixelcraft.mjs remove <skill> --agent claude    # uninstall selected sk
 | `encode-scrub.mjs` | Scrub-media encoder: dense-GOP MP4 or numbered WebP/AVIF frame sequences; `--doctor` checks tooling.<br/>`node skills/pixelcraft-media/scripts/encode-scrub.mjs --doctor` |
 | `check-deck-diagram.mjs` | Static auditor for HTML slide decks and SVG/HTML technical diagrams; `--render` adds a rendered SVG collision check.<br/>`node skills/pixelcraft-document/scripts/check-deck-diagram.mjs deck.html [--render]` |
 | `extract-design-md.mjs` | Mechanically extracts a starter `DESIGN.md` from local code.<br/>`node skills/pixelcraft-handoff/scripts/extract-design-md.mjs [rootDir]` |
+| `palette-forge.mjs` | One-accent OKLCH palette generator: 11-step ramp, hue-tinted light/dark neutrals, `in oklch` gradient journey, WCAG checks per stop (`static`).<br/>`node skills/pixelcraft-craft/scripts/palette-forge.mjs --accent "#e8550f"` |
 
 > **Local capture safety:** `shoot.mjs` serves only the target file's directory by default and refuses `.env`, `.git/`, and dot-segments. Pass `--root` only when parent assets are required, and `--allow-http-error` only when intentionally reviewing 404/500 designs.
 
@@ -244,7 +245,7 @@ bin/                         zero-dependency Node CLI (add, list, doctor, remove
 install.sh                   curl/bash installer (no Node required; pin with --ref <tag|sha>)
 install.ps1                  PowerShell installer (no Node required; pin with -Ref <tag|sha>)
 scripts/                     validator, adapter & ZIP builders, offline eval runner, and contract tests
-skills/                      26 self-contained Agent Skills (270 reference docs, 21 zero-dep CLIs)
+skills/                      26 self-contained Agent Skills (271 reference docs, 22 zero-dep CLIs)
 evals/                       26 behavioral eval guides + 77 machine-readable JSON fixtures
 website/                     7-section React/Vite/Tailwind showcase + 22-exhibit multi-stack gallery
 assets/                      brand artwork, banner, and icons
