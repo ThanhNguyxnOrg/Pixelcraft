@@ -43,7 +43,6 @@ export function Header({ onOpenPalette }: { onOpenPalette?: () => void }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
-  const { paused, setPaused } = useMotionPause();
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
@@ -121,20 +120,6 @@ export function Header({ onOpenPalette }: { onOpenPalette?: () => void }) {
             </kbd>
           </button>
         ) : null}
-        <button
-          type="button"
-          aria-pressed={paused}
-          onClick={() => setPaused(!paused)}
-          aria-label={paused ? "Resume page motion" : "Pause page motion"}
-          title={paused ? "Resume page motion" : "Pause page motion"}
-          className={`inline-flex size-10 items-center justify-center rounded-full border transition-colors motion-reduce:transition-none ${
-            paused
-              ? "border-action bg-action/15 text-action"
-              : "border-white/12 text-ink-muted hover:border-white/30 hover:bg-white/6 hover:text-ink"
-          }`}
-        >
-          <PixelIcon name={paused ? "play" : "pause"} size={11} />
-        </button>
         <a
           href={REPO_URL}
           className="inline-flex min-h-10 items-center gap-2 rounded-full bg-action px-4 font-mono text-[0.8125rem] font-medium text-on-action shadow-glow-action transition-[background-color,transform] duration-150 hover:bg-ink active:scale-[0.97] sm:px-5 motion-reduce:transition-none"

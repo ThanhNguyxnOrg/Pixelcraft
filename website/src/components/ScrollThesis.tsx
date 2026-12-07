@@ -1,363 +1,476 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import logoUrl from "../assets/pixelcraft-logo-256.png";
 import { THESIS } from "../data";
-import { gsap, MOTION_OK, useGSAP } from "../lib/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "../lib/gsap";
 import { EvidenceStamp, PixelLabel, useMotionPause } from "./pixel";
+
+type SampledPixel = {
+  // Normalized grid coords [-0.5, 0.5]
+  nx: number;
+  ny: number;
+  // Blueprint quantized coords
+  bx: number;
+  by: number;
+  // Cluster assignment (0..3) for divergence beat
+  cluster: number;
+  // Deterministic offset inside cluster
+  cx: number;
+  cy: number;
+  r: number;
+  g: number;
+  b: number;
+};
 
 const STEP_META = [
   {
-    resLabel: "01 × 01 px",
-    tag: "CONVENTIONAL MEAN · p = 0.85",
-    caption: "Every default prompt collapses to the same centered template.",
+    resLabel: "001 × 001 px",
+    code: "BEAT 01 · CONVENTIONAL MEAN",
+    stat: "p(template) = 0.85",
   },
   {
-    resLabel: "04 × 04 px",
-    tag: "PLAN & FRAME · .pixelcraft/plan.md",
-    caption:
-      "Stack scored, facts classified, acceptance thresholds locked first.",
+    resLabel: "004 × 004 px",
+    code: "BEAT 02 · PLAN & STRUCTURE",
+    stat: "facts classified · thresholds locked",
   },
   {
-    resLabel: "16 × 16 px",
-    tag: "DIVERGENCE · deal-direction.mjs",
-    caption:
-      "Four far-apart axes compete. The likeliest template loses on evidence.",
+    resLabel: "016 × 016 px",
+    code: "BEAT 03 · 4-AXIS DIVERGENCE",
+    stat: "3 priors dimmed · 0.10 locked",
   },
   {
     resLabel: "512 × 512 px",
-    tag: "VERIFIED SHIP · pixelcraft verify",
-    caption:
-      "Rendered capture, slop-scan === 0, and every claim labeled honestly.",
+    code: "BEAT 04 · VERIFIED CRAFT",
+    stat: "slop-scan: 0 · rendered PASS",
   },
 ] as const;
+
+const CLUSTER_CENTERS = [
+  { x: -0.34, y: -0.22, won: false },
+  { x: 0.34, y: -0.2, won: false },
+  { x: -0.32, y: 0.24, won: false },
+  { x: 0.08, y: 0.02, won: true },
+];
+
+function lerp(a: number, b: number, t: number) {
+  return a + (b - a) * t;
+}
+
+function clamp01(v: number) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function smoothstep(edge0: number, edge1: number, x: number) {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
 
 export function ScrollThesis() {
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pixelsRef = useRef<SampledPixel[]>([]);
+  const avgColorRef = useRef<[number, number, number]>([116, 138, 178]);
+  const progressRef = useRef(0);
   const { paused } = useMotionPause();
   const [active, setActive] = useState(0);
+  const [resReadout, setResReadout] = useState(1);
+
+  const drawFrame = (progress: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.height * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    const cw = rect.width;
+    const ch = rect.height;
+    ctx.clearRect(0, 0, cw, ch);
+
+    const cx = cw * 0.56;
+    const cy = ch * 0.48;
+    const size = Math.min(cw * 0.48, ch * 0.64);
+
+    // Phase weights derived continuously from scroll progress [0..1]
+    const toGrid = smoothstep(0.08, 0.34, progress);
+    const toDiverge = smoothstep(0.38, 0.64, progress);
+    const toFinal = smoothstep(0.68, 0.94, progress);
+
+    // 1. Subtle architectural blueprint grid & crosshair rulers (strongest in Beat 2 & 3)
+    const gridAlpha =
+      Math.sin(clamp01((progress - 0.1) / 0.85) * Math.PI) * 0.24;
+    if (gridAlpha > 0.01) {
+      const step = Math.max(24, Math.round(size / 12));
+      ctx.strokeStyle = `rgba(138, 218, 203, ${gridAlpha.toFixed(3)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = cx % step; x < cw; x += step) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, ch);
+      }
+      for (let y = cy % step; y < ch; y += step) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(cw, y);
+      }
+      ctx.stroke();
+
+      // Focal crosshair
+      ctx.strokeStyle = `rgba(185, 239, 210, ${(gridAlpha * 1.9).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(cx - size * 0.72, cy);
+      ctx.lineTo(cx + size * 0.72, cy);
+      ctx.moveTo(cx, cy - size * 0.62);
+      ctx.lineTo(cx, cy + size * 0.62);
+      ctx.stroke();
+    }
+
+    // 2. Beat 1 ambient mean glow (fades out cleanly as pixels subdivide)
+    const meanAlpha = (1 - toGrid) * 0.92;
+    if (meanAlpha > 0.01) {
+      const [ar, ag, ab] = avgColorRef.current;
+      const r = size * (0.42 + (1 - toGrid) * 0.14);
+      const grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 1.35);
+      grad.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, ${meanAlpha})`);
+      grad.addColorStop(
+        0.55,
+        `rgba(145, 131, 202, ${(meanAlpha * 0.45).toFixed(3)})`,
+      );
+      grad.addColorStop(1, "rgba(8, 15, 23, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(cx - r * 1.4, cy - r * 1.4, r * 2.8, r * 2.8);
+
+      // Single averaged block in center
+      const box = size * (0.58 - toGrid * 0.2);
+      ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${(meanAlpha * 0.9).toFixed(3)})`;
+      ctx.fillRect(cx - box / 2, cy - box / 2, box, box);
+      ctx.strokeStyle = `rgba(237, 244, 239, ${(meanAlpha * 0.25).toFixed(3)})`;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(cx - box / 2, cy - box / 2, box, box);
+    }
+
+    // 3. Real sampled Pixelcraft logo particles morphing continuously
+    const pixels = pixelsRef.current;
+    const [ar, ag, ab] = avgColorRef.current;
+    const baseCell = Math.max(3, size / 44);
+    const sweepX = lerp(-0.7, 0.9, smoothstep(0.82, 1.0, progress));
+
+    if (pixels.length > 0 && toGrid > 0.02) {
+      const particleVisibility = clamp01(toGrid * 1.25);
+      for (let i = 0; i < pixels.length; i += 1) {
+        const p = pixels[i];
+        const cluster = CLUSTER_CENTERS[p.cluster];
+
+        // Position 0: collapsed average center
+        const x0 = cx + p.bx * size * 0.25;
+        const y0 = cy + p.by * size * 0.25;
+
+        // Position 1: 4x4 / 12x12 quantized architectural blueprint
+        const x1 = cx + p.bx * size * 1.04;
+        const y1 = cy + p.by * size * 1.04;
+
+        // Position 2: 4 divergent orbital clusters
+        const x2 = cx + (cluster.x + p.cx * 0.22) * size * 1.38;
+        const y2 = cy + (cluster.y + p.cy * 0.22) * size * 1.25;
+
+        // Position 3: razor-sharp final Pixelcraft mark
+        const x3 = cx + p.nx * size;
+        const y3 = cy + p.ny * size;
+
+        // Continuous piecewise interpolation
+        let x = lerp(x0, x1, toGrid);
+        let y = lerp(y0, y1, toGrid);
+        x = lerp(x, x2, toDiverge);
+        y = lerp(y, y2, toDiverge);
+        x = lerp(x, x3, toFinal);
+        y = lerp(y, y3, toFinal);
+
+        // Cell size shrinks from chunky mosaic blocks to razor-sharp pixels
+        const cell = lerp(
+          lerp(baseCell * 3.1, baseCell * 1.55, toGrid),
+          baseCell * 0.92,
+          toFinal,
+        );
+
+        // Color transitions from averaged purple-slate -> mint blueprint -> true mark color
+        const colorMix = smoothstep(0.2, 0.85, progress);
+        const r = Math.round(lerp(ar, p.r, colorMix));
+        const g = Math.round(lerp(ag, p.g, colorMix));
+        const b = Math.round(lerp(ab, p.b, colorMix));
+
+        // During divergence beat, losing clusters dim sharply while winner stays crisp
+        const divergeDim = !cluster.won
+          ? 1 - toDiverge * (1 - toFinal) * 0.72
+          : 1;
+
+        // Specular diagonal light sweep on Beat 4 lock-in
+        const diag = p.nx * 0.75 + p.ny * 0.65;
+        const sweepBoost =
+          toFinal > 0.5
+            ? Math.max(0, 1 - Math.abs(diag - sweepX) * 5.5) * 0.55 * toFinal
+            : 0;
+
+        const alpha = particleVisibility * divergeDim;
+        ctx.fillStyle =
+          sweepBoost > 0.05
+            ? `rgba(${Math.min(255, Math.round(r + 140 * sweepBoost))}, ${Math.min(255, Math.round(g + 160 * sweepBoost))}, ${Math.min(255, Math.round(b + 140 * sweepBoost))}, ${alpha.toFixed(3)})`
+            : `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+        ctx.fillRect(x - cell / 2, y - cell / 2, cell, cell);
+      }
+    }
+
+    // 4. Divergence vector callouts (only during Beat 3)
+    const divergePeak = toDiverge * (1 - toFinal);
+    if (divergePeak > 0.08) {
+      ctx.font = '600 11px "IBM Plex Mono", monospace';
+      const labels = [
+        "DIR A · p=0.55 · REJECTED",
+        "DIR B · p=0.15 · REJECTED",
+        "DIR C · p=0.20 · REJECTED",
+        "DIR D · p=0.10 · SELECTED",
+      ];
+      CLUSTER_CENTERS.forEach((c, idx) => {
+        const lx = cx + c.x * size * 1.38;
+        const ly = cy + c.y * size * 1.25 - size * 0.19;
+        ctx.fillStyle = c.won
+          ? `rgba(185, 239, 210, ${(divergePeak * 0.95).toFixed(3)})`
+          : `rgba(176, 193, 198, ${(divergePeak * 0.55).toFixed(3)})`;
+        ctx.fillText(labels[idx], lx - 72, ly);
+      });
+    }
+
+    ctx.restore();
+  };
+
+  // Sample pixelcraft-logo-256.png once offscreen into live pixel coordinates
+  useEffect(() => {
+    let alive = true;
+    const img = new Image();
+    img.src = logoUrl;
+    img.onload = () => {
+      if (!alive) return;
+      const grid = 44;
+      const off = document.createElement("canvas");
+      off.width = grid;
+      off.height = grid;
+      const octx = off.getContext("2d");
+      if (!octx) return;
+      octx.drawImage(img, 0, 0, grid, grid);
+      const data = octx.getImageData(0, 0, grid, grid).data;
+      const list: SampledPixel[] = [];
+      let sumR = 0;
+      let sumG = 0;
+      let sumB = 0;
+      for (let y = 0; y < grid; y += 1) {
+        for (let x = 0; x < grid; x += 1) {
+          const idx = (y * grid + x) * 4;
+          const a = data[idx + 3];
+          if (a < 80) continue;
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          sumR += r;
+          sumG += g;
+          sumB += b;
+          const nx = x / (grid - 1) - 0.5;
+          const ny = y / (grid - 1) - 0.5;
+          // Quantized 6x6 architectural grid coordinates
+          const bx = Math.round(nx * 6) / 6;
+          const by = Math.round(ny * 6) / 6;
+          // Deterministic cluster split (weighted toward winning cluster 3)
+          const hash = (x * 73 + y * 137) % 10;
+          const cluster = hash < 2 ? 0 : hash < 4 ? 1 : hash < 6 ? 2 : 3;
+          list.push({
+            nx,
+            ny,
+            bx,
+            by,
+            cluster,
+            cx: nx,
+            cy: ny,
+            r,
+            g,
+            b,
+          });
+        }
+      }
+      if (list.length > 0) {
+        avgColorRef.current = [
+          Math.round(sumR / list.length),
+          Math.round(sumG / list.length),
+          Math.round(sumB / list.length),
+        ];
+      }
+      pixelsRef.current = list;
+      drawFrame(paused ? 1 : progressRef.current);
+    };
+    return () => {
+      alive = false;
+    };
+  }, [paused]);
 
   useGSAP(
     () => {
       if (paused) {
+        progressRef.current = 1;
         setActive(3);
+        setResReadout(512);
+        drawFrame(1);
         return;
       }
       const mm = gsap.matchMedia();
-      mm.add(`${MOTION_OK} and (min-width: 1024px)`, () => {
-        const tl = gsap.timeline({
-          scrollTrigger: {
+      mm.add(
+        "(prefers-reduced-motion: no-preference) and (min-width: 1024px)",
+        () => {
+          const st = ScrollTrigger.create({
             trigger: stage.current,
             start: "top top",
-            end: "+=240%",
+            end: "+=260%",
             pin: true,
-            scrub: 0.65,
+            scrub: 0.45,
             anticipatePin: 1,
             onUpdate: (self) => {
+              progressRef.current = self.progress;
+              drawFrame(self.progress);
               const idx = Math.min(
                 THESIS.length - 1,
                 Math.floor(self.progress * THESIS.length),
               );
               setActive(idx);
+              const res = Math.round(Math.pow(2, self.progress * 9));
+              setResReadout(Math.min(512, Math.max(1, res)));
             },
-          },
-        });
+          });
 
-        // Continuous progress scrub rail
-        tl.fromTo(
-          '[data-thesis="rail"]',
-          { scaleX: 0.25 },
-          { scaleX: 1, ease: "none", duration: 3 },
-          0,
-        );
-
-        // Beat 0 -> 1: Average collapses into 4x4 architectural blueprint grid
-        tl.to(
-          '[data-specimen="0"]',
-          { opacity: 0, scale: 0.9, duration: 0.6, ease: "power2.inOut" },
-          0.6,
-        )
-          .fromTo(
-            '[data-specimen="1"]',
-            { opacity: 0, scale: 1.06, y: 18 },
-            { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "power2.out" },
-            0.75,
-          )
-          // Beat 1 -> 2: Grid fans out into 4 contrasting direction planes
-          .to(
-            '[data-specimen="1"]',
-            { opacity: 0, scale: 0.92, duration: 0.6, ease: "power2.inOut" },
-            1.6,
-          )
-          .fromTo(
-            '[data-specimen="2"]',
-            { opacity: 0, scale: 0.94, y: 20 },
-            { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "power2.out" },
-            1.75,
-          )
-          // Beat 2 -> 3: Winning direction snaps into verified 512px specimen
-          .to(
-            '[data-specimen="2"]',
-            { opacity: 0, scale: 0.92, duration: 0.6, ease: "power2.inOut" },
-            2.45,
-          )
-          .fromTo(
-            '[data-specimen="3"]',
-            { opacity: 0, scale: 1.05, y: 16 },
-            { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "expo.out" },
-            2.55,
+          gsap.fromTo(
+            '[data-thesis="rail"]',
+            { scaleX: 0.04 },
+            {
+              scaleX: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: stage.current,
+                start: "top top",
+                end: "+=260%",
+                scrub: 0.45,
+              },
+            },
           );
-      });
 
-      return () => {
-        mm.revert();
-      };
+          drawFrame(st.progress);
+          return () => st.kill();
+        },
+      );
+      return () => mm.revert();
     },
     { scope: root, dependencies: [paused], revertOnUpdate: true },
   );
+
+  const current = THESIS[active];
+  const meta = STEP_META[active];
 
   return (
     <section
       ref={root}
       id="thesis"
       aria-labelledby="thesis-title"
-      className="relative overflow-x-clip border-y border-line bg-deep/70"
+      className="relative overflow-x-clip border-y border-line bg-void"
     >
-      {/* Desktop pinned scroll-craft chapter stage */}
+      {/* Full-bleed desktop scroll-craft pinned canvas stage */}
       <div
         ref={stage}
-        className="mx-auto hidden min-h-[100svh] max-w-[88rem] flex-col justify-center px-8 py-24 lg:flex"
+        className="relative hidden h-[100svh] w-full overflow-hidden lg:block"
       >
-        <div className="flex items-end justify-between gap-8 border-b border-line pb-6">
-          <div>
-            <PixelLabel>Scroll study · resolution to verification</PixelLabel>
-            <h2
-              id="thesis-title"
-              className="mt-4 display-wide text-[clamp(2rem,3.6vw,3.25rem)] leading-[0.98]"
-            >
-              From one blurred average to verified craft.
-            </h2>
-          </div>
-          <div className="text-end font-mono text-[0.8125rem] tabular">
-            <p className="text-action">{STEP_META[active].resLabel}</p>
-            <p className="mt-1 text-ink-faint">
-              CHAPTER 0{active + 1} / 0{THESIS.length}
-            </p>
-          </div>
-        </div>
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full"
+        />
 
+        {/* Subtle editorial vignette scrim so typography stays AAA contrast */}
         <div
           aria-hidden="true"
-          className="mt-4 h-[3px] overflow-hidden rounded-full bg-white/8"
-        >
-          <div
-            data-thesis="rail"
-            className="h-full origin-left rounded-full bg-[linear-gradient(90deg,var(--color-glow-cyan),var(--color-action),var(--color-glow-orchid))]"
-          />
-        </div>
+          className="pointer-events-none absolute inset-0 [background:linear-gradient(90deg,var(--color-void)_0%,color-mix(in_oklab,var(--color-void)_78%,transparent)_34%,transparent_64%)]"
+        />
 
-        <div className="mt-10 grid grid-cols-12 items-center gap-10">
-          {/* Left: 4 narrative chapters synchronized to scroll progress */}
-          <ol className="col-span-5 grid gap-3">
-            {THESIS.map((ch, idx) => {
-              const isCurrent = idx === active;
-              return (
-                <li
-                  key={ch.res}
-                  className={`rounded-tile border px-5 py-4 transition-[border-color,background-color,opacity] duration-200 motion-reduce:transition-none ${
-                    isCurrent
-                      ? "border-action/60 bg-raised/90 opacity-100"
-                      : "border-white/8 bg-void/35 opacity-55"
-                  }`}
-                >
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-pixel text-[0.6875rem] text-action uppercase tabular">
-                      {String(ch.res).padStart(3, "0")} px
-                    </span>
-                    <span className="font-mono text-[0.6875rem] text-ink-faint">
-                      0{idx + 1}
-                    </span>
-                  </div>
-                  <h3 className="mt-2 display-wide text-[1.25rem] leading-tight text-ink">
-                    {ch.title}
-                  </h3>
-                  <p className="mt-2 text-[0.875rem] leading-relaxed text-ink-muted">
-                    {ch.body}
-                  </p>
-                </li>
-              );
-            })}
-          </ol>
+        <div className="relative mx-auto flex h-full max-w-[88rem] flex-col justify-between px-8 pt-24 pb-12">
+          {/* Top HUD bar */}
+          <div className="flex items-start justify-between gap-8">
+            <div>
+              <PixelLabel>{meta.code}</PixelLabel>
+              <p className="mt-2 font-mono text-[0.75rem] text-ink-faint">
+                Scroll to resolve the specimen · {meta.stat}
+              </p>
+            </div>
+            <div className="text-end font-mono tabular">
+              <p className="display-wide text-[2rem] leading-none text-action">
+                {String(resReadout).padStart(3, "0")}
+                <span className="ms-1 text-[0.875rem] text-ink-faint">px</span>
+              </p>
+              <ol
+                aria-label="Thesis chapters"
+                className="mt-3 flex items-center justify-end gap-2 text-[0.75rem]"
+              >
+                {THESIS.map((ch, idx) => (
+                  <li
+                    key={ch.res}
+                    className={`rounded-full border px-2.5 py-0.5 transition-colors duration-200 motion-reduce:transition-none ${
+                      idx === active
+                        ? "border-action bg-action text-on-action"
+                        : "border-white/12 text-ink-faint"
+                    }`}
+                  >
+                    0{idx + 1}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
 
-          {/* Right: Scrubbed visual specimen morphing across 4 states */}
-          <div className="gborder relative col-span-7 aspect-[16/11] overflow-hidden rounded-card bg-void p-8 shadow-lift">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-25 pixel-field"
-            />
-            <div className="relative flex h-full flex-col justify-between">
-              <div className="flex items-center justify-between font-mono text-[0.75rem]">
-                <span className="text-action">{STEP_META[active].tag}</span>
-                <span className="text-ink-faint tabular">
-                  {STEP_META[active].resLabel}
+          {/* Lower-left editorial headline (zero box/card clutter) */}
+          <div className="max-w-[34rem]">
+            <h2
+              id="thesis-title"
+              className="display-wide text-[clamp(2.5rem,4.6vw,4.5rem)] leading-[0.94] text-ink"
+            >
+              {current.title}
+            </h2>
+            <p className="mt-5 max-w-[44ch] text-[1.0625rem] leading-relaxed text-ink-muted">
+              {current.body}
+            </p>
+            {active === 3 ? (
+              <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                <EvidenceStamp label="rendered" />
+                <EvidenceStamp label="static" />
+                <span className="font-mono text-[0.75rem] text-action">
+                  pixelcraft verify → exit 0
                 </span>
               </div>
+            ) : null}
 
-              <div className="relative my-6 flex-1">
-                {/* Specimen 0: The blurred generic average */}
-                <div
-                  data-specimen="0"
-                  className="absolute inset-0 flex flex-col items-center justify-center rounded-tile border border-white/10 bg-deep/90 p-6"
-                >
-                  <div className="size-24 rounded-full bg-[radial-gradient(circle,var(--color-glow-orchid),var(--color-glow-blue),transparent_72%)] opacity-80 blur-md" />
-                  <p className="mt-5 font-mono text-[0.8125rem] text-ink-muted">
-                    mean(landing_pages) → 1 blurred pixel
-                  </p>
-                  <div className="mt-5 grid w-full max-w-md grid-cols-3 gap-2 opacity-60">
-                    <div className="h-14 rounded-ctl border border-white/15 bg-white/5" />
-                    <div className="h-14 rounded-ctl border border-white/15 bg-white/5" />
-                    <div className="h-14 rounded-ctl border border-white/15 bg-white/5" />
-                  </div>
-                </div>
-
-                {/* Specimen 1: 4x4 architectural blueprint grid */}
-                <div
-                  data-specimen="1"
-                  className="absolute inset-0 flex flex-col justify-between rounded-tile border border-action/30 bg-deep/95 p-6 opacity-0"
-                >
-                  <div className="grid grid-cols-4 gap-2">
-                    {[
-                      "repo-observed",
-                      "user-provided",
-                      "platform-floor",
-                      "unknown -> ask",
-                    ].map((label) => (
-                      <span
-                        key={label}
-                        className="rounded-ctl border border-action/30 bg-action/8 px-2.5 py-2 font-mono text-[0.7rem] text-action"
-                      >
-                        {label}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="grid flex-1 grid-cols-12 gap-3 pt-4">
-                    <div className="col-span-4 rounded-ctl border border-dashed border-line-strong bg-void/60 p-3 font-mono text-[0.7rem] text-ink-faint">
-                      .pixelcraft/plan.md
-                      <span className="mt-2 block text-ink">
-                        Stack matrix + acceptance.json locked
-                      </span>
-                    </div>
-                    <div className="col-span-8 rounded-ctl border border-line bg-void/60 p-3 font-mono text-[0.7rem] text-ink-faint">
-                      Containment &amp; IA skeleton
-                      <div className="mt-3 grid grid-cols-3 gap-2">
-                        <span className="h-16 rounded border border-white/10 bg-white/4" />
-                        <span className="col-span-2 h-16 rounded border border-action/35 bg-action/10" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Specimen 2: 16x16 four contrasting directions */}
-                <div
-                  data-specimen="2"
-                  className="absolute inset-0 grid grid-cols-2 gap-3 opacity-0"
-                >
-                  {[
-                    {
-                      id: "A",
-                      title: "Neon launch",
-                      p: "p = 0.55",
-                      won: false,
-                    },
-                    {
-                      id: "B",
-                      title: "Swiss sheet",
-                      p: "p = 0.15",
-                      won: false,
-                    },
-                    {
-                      id: "C",
-                      title: "Fake terminal",
-                      p: "p = 0.20",
-                      won: false,
-                    },
-                    {
-                      id: "D",
-                      title: "Evidence ledger",
-                      p: "p = 0.10 · WON",
-                      won: true,
-                    },
-                  ].map((d) => (
-                    <div
-                      key={d.id}
-                      className={`flex flex-col justify-between rounded-tile border p-4 font-mono ${
-                        d.won
-                          ? "border-action bg-raised shadow-glow-action"
-                          : "border-white/10 bg-deep/75 opacity-60"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between text-[0.75rem]">
-                        <span
-                          className={d.won ? "text-action" : "text-ink-faint"}
-                        >
-                          DIR {d.id}
-                        </span>
-                        <span className={d.won ? "text-action" : "text-p1"}>
-                          {d.p}
-                        </span>
-                      </div>
-                      <p className="display-wide text-[1.125rem] text-ink">
-                        {d.title}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Specimen 3: 512px verified ship ledger */}
-                <div
-                  data-specimen="3"
-                  className="absolute inset-0 flex flex-col justify-between rounded-tile border border-action/60 bg-raised/90 p-6 opacity-0"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <EvidenceStamp label="rendered" />
-                    <EvidenceStamp label="static" />
-                    <span className="ms-auto rounded-full bg-action px-3 py-1 font-mono text-[0.75rem] font-medium text-on-action">
-                      slop-scan: 0 · PASS
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-3 font-mono text-[0.75rem]">
-                    <div className="rounded-ctl bg-void/70 p-3">
-                      <span className="block text-ink-faint">Breakpoints</span>
-                      <span className="mt-1 block text-ink tabular">
-                        390 · 768 · 1440
-                      </span>
-                    </div>
-                    <div className="rounded-ctl bg-void/70 p-3">
-                      <span className="block text-ink-faint">Contrast</span>
-                      <span className="mt-1 block text-action tabular">
-                        WCAG 2.2 AA
-                      </span>
-                    </div>
-                    <div className="rounded-ctl bg-void/70 p-3">
-                      <span className="block text-ink-faint">Tokens</span>
-                      <span className="mt-1 block text-ink">
-                        DTCG + DESIGN.md
-                      </span>
-                    </div>
-                  </div>
-                  <p className="font-mono text-[0.8125rem] text-ink-muted">
-                    $ pixelcraft verify --target src → exit 0 (PASS_STUDIO)
-                  </p>
-                </div>
-              </div>
-
-              <p className="font-mono text-[0.8125rem] text-ink-muted">
-                {STEP_META[active].caption}
-              </p>
+            <div
+              aria-hidden="true"
+              className="mt-8 h-[2px] w-full max-w-[24rem] overflow-hidden rounded-full bg-white/10"
+            >
+              <div
+                data-thesis="rail"
+                className="h-full origin-left rounded-full bg-[linear-gradient(90deg,var(--color-glow-cyan),var(--color-action),var(--color-glow-orchid))]"
+              />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Mobile / reduced-motion editorial stack (no scroll trap) */}
+      {/* Mobile / reduced-motion editorial stack (no pinned scroll trap) */}
       <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:hidden">
         <PixelLabel>Resolution to verification</PixelLabel>
         <h2 className="mt-4 display-wide text-[clamp(1.85rem,6vw,2.75rem)] leading-[1.02]">
@@ -365,11 +478,7 @@ export function ScrollThesis() {
         </h2>
         <ol className="mt-8 grid gap-4 sm:grid-cols-2">
           {THESIS.map((ch, idx) => (
-            <li
-              key={ch.res}
-              className="surface rounded-card p-5"
-              data-reveal=""
-            >
+            <li key={ch.res} className="surface rounded-card p-5" data-reveal>
               <p className="font-pixel text-[0.6875rem] text-action uppercase tabular">
                 {STEP_META[idx].resLabel}
               </p>
