@@ -112,7 +112,7 @@ After detecting the stack, use the matching platform skill by name and read only
 | `pixelcraft-media` | `social-cards`, `og-generation`, `banners-video` |
 | `pixelcraft-chat-ui` | `slack-discord`, `mobile-business-platforms`, `conversation-design`, `agentic-workspace`, `ai-ui-libraries` |
 | `pixelcraft-constrained` | `tv-wearables`, `specialized-hardware`, `voice-ui` |
-| `pixelcraft-handoff` | `design-translation`, `image-to-code`, `fidelity-tolerance`, `motion-handoff` |
+| `pixelcraft-handoff` | `design-translation`, `image-to-code`, `fidelity-tolerance`, `motion-handoff`, `design-md` |
 | `pixelcraft-spatial` | `platforms`, `comfort-accessibility` |
 | `pixelcraft-game-ui` | `unity-ui-toolkit`, `unity-ugui`, `godot`, `unreal-umg`, `hud-principles`, `love2d`, `bevy`, `monogame`, `web-and-middleware-game-ui` |
 | `pixelcraft-extensions` | `browser-extensions`, `vscode-webviews`, `raycast`, `figma-office`, `ide-and-saas-plugins` |

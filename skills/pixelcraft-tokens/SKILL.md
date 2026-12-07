@@ -20,6 +20,7 @@ Tokens are design decisions in portable form. They encode hierarchy and semantic
 - Read [references/token-tooling.md](references/token-tooling.md) when setting up Terrazzo, Style Dictionary v4, Tokens Studio transforms, Figma Variables, Figma MCP Server, or Figma Code Connect mappings.
 - Use [assets/tokens.example.json](assets/tokens.example.json) as the canonical small example and [assets/tokens.modes.example.json](assets/tokens.modes.example.json) for mode overrides.
 - Run `node scripts/export-tokens.mjs --help` for exporter usage. The exporter supports all 19 formats: `css`, `tailwind`, `scss`, `ts`, `swift`, `kotlin`, `android-xml`, `dart`, `python`, `qt`, `textual`, `xaml`, `rust`, `go-lipgloss`, `godot`, `unity-uss`, `slint`, `gtk4`, and `typst`.
+- Run `node scripts/export-design-md.mjs --help` to export `.pixelcraft/tokens.json` (plus optional `.pixelcraft/direction.md`) into a portable root `DESIGN.md` readable by any coding or design agent.
 
 ## Token tiers
 

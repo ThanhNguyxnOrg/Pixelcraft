@@ -6,8 +6,8 @@
   <a href="https://github.com/ThanhNguyxnOrg/Pixelcraft/actions/workflows/validate.yml"><img src="https://github.com/ThanhNguyxnOrg/Pixelcraft/actions/workflows/validate.yml/badge.svg" alt="CI Validate" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/skills-26-00b894.svg" alt="26 Skills" />
-  <img src="https://img.shields.io/badge/references-250-0984e3.svg" alt="250 References" />
-  <img src="https://img.shields.io/badge/QA_%26_token_CLIs-12-6c5ce7.svg" alt="12 Zero-Dependency CLIs" />
+  <img src="https://img.shields.io/badge/references-252-0984e3.svg" alt="252 References" />
+  <img src="https://img.shields.io/badge/QA_%26_token_CLIs-13-6c5ce7.svg" alt="13 Zero-Dependency CLIs" />
   <img src="https://img.shields.io/badge/node-%3E%3D18-339933.svg" alt="Node >= 18" />
   <a href="https://thanhnguyxnorg.github.io/Pixelcraft/"><img src="https://img.shields.io/badge/showcase-live_site-111827.svg" alt="Live Showcase" /></a>
 </p>
@@ -16,7 +16,7 @@
 
 Portable Agent Skills for distinctive, evidence-verified UI and rigorous UX across **21 programming languages** and **13 rendering surfaces**.
 
-Pixelcraft counters generic "AI-generated" interfaces at the process level: codebase-first Socratic discovery (**Grill-Me**), 3-tier creative brainstorming with a pre-code design approval gate, a Stack Craft Gate that blocks low-craft defaults, a cross-platform accessibility/UX floor, idiomatic framework translation, and 12 zero-dependency verification CLIs with strict evidence labeling.
+Pixelcraft counters generic "AI-generated" interfaces at the process level: codebase-first Socratic discovery (**Grill-Me**), 3-tier creative brainstorming with a pre-code design approval gate, a Stack Craft Gate that blocks low-craft defaults, a cross-platform accessibility/UX floor, idiomatic framework translation, and 13 zero-dependency verification CLIs with strict evidence labeling.
 
 > **[Explore the live multi-stack showcase & 22 before/after proof exhibits →](https://thanhnguyxnorg.github.io/Pixelcraft/)**
 
@@ -197,7 +197,7 @@ node bin/pixelcraft.mjs check <target>                   # run slop-scan / QA ch
 node bin/pixelcraft.mjs remove <skill> --agent claude    # uninstall selected skills cleanly
 ```
 
-### 12 zero-dependency QA & token scripts
+### 13 zero-dependency QA & token scripts
 
 | Script | Purpose & example command |
 |---|---|
@@ -205,6 +205,8 @@ node bin/pixelcraft.mjs remove <skill> --agent claude    # uninstall selected sk
 | `slop-scan.mjs` | Multi-language static scanner (62 UI extensions across 21 languages; detects `outline-removed`, TODO stubs, dead handlers, AI clichés, cross-stack box-soup nested cards across Web/Compose/Flutter/SwiftUI/XAML/Streamlit/Ratatui, ghost cards, heading skips, native SwiftUI/RN/Compose/Flutter/Android/Electron/Tauri/Qt/Streamlit/TUI/egui floor defects, and missing reduced-motion).<br/>`node skills/pixelcraft-review/scripts/slop-scan.mjs <dir> --fail-on p2 [--waivers FILE] [--json]` |
 | `check-acceptance.mjs` | Studio Acceptance Checklist & Hybrid Weighted 100-Point Rubric gate across all 14 platforms enforcing Evidence Rule #0.3 (`rendered` required for visual/perf/interactive-a11y rows) and Hard-Floor lock.<br/>`node skills/pixelcraft-review/scripts/check-acceptance.mjs --init web --out .pixelcraft/acceptance.json` |
 | `export-tokens.mjs` | DTCG 2025.10 exporter (`$root`, `$deprecated`, modes) across **19 targets**: `css`, `tailwind`, `swift`, `kotlin`, `dart`, `python`, `qt`, `textual`, `ts`, `scss`, `xaml`, `android-xml`, `rust`, `go-lipgloss`, `godot`, `unity-uss`, `slint`, `gtk4`, `typst` (`--format all`).<br/>`node skills/pixelcraft-tokens/scripts/export-tokens.mjs skills/pixelcraft-tokens/assets/tokens.example.json --format all --out-dir generated/tokens` |
+| `export-design-md.mjs` | Portable root `DESIGN.md` exporter from DTCG `.pixelcraft/tokens.json` and optional `.pixelcraft/direction.md` for cross-agent design interoperability.<br/>`node skills/pixelcraft-tokens/scripts/export-design-md.mjs --tokens .pixelcraft/tokens.json --out DESIGN.md` |
+| `deal-direction.mjs` | Deterministic visual-direction dealer by business/product kind (`--kind`) and seed (`--seed`) to break repetitive aesthetic defaults during ideation.<br/>`node skills/pixelcraft-direction/scripts/deal-direction.mjs --kind developer-tool --seed 42` |
 | `check-contrast.mjs` | Exact WCAG 2.2 luminance contrast + APCA Lc (SAPC 0.0.98G-4g) directly on DTCG token JSON across modes.<br/>`node skills/pixelcraft-visual-qa/scripts/check-contrast.mjs tokens.json --mode dark [--pairs FILE] [--json]` |
 | `check-email.mjs` | HTML email QA: Gmail 102 KB clip threshold, Outlook Word-engine unsafe CSS, body-wrapper `lang`/`dir`, descriptive links, WebP/AVIF & inline-SVG traps, missing `alt` / `role="presentation"`, plaintext parity, and `--headers` RFC 8058 One-Click checks.<br/>`node skills/pixelcraft-visual-qa/scripts/check-email.mjs receipt.html --plaintext receipt.txt [--json]` |
 | `check-tui.mjs` | Terminal QA: inspects captured output or executes a CLI under `NO_COLOR=1` and non-TTY pipes for ANSI leaks, UAX #29 grapheme widths, `--expect-json` JSON/NDJSON stdout cleanliness, and 6-step teardown.<br/>`node skills/pixelcraft-visual-qa/scripts/check-tui.mjs --cols 80 -- ./my-cli status` |
@@ -234,7 +236,7 @@ bin/                         zero-dependency Node CLI (add, list, doctor, remove
 install.sh                   curl/bash installer (no Node required; pin with --ref <tag|sha>)
 install.ps1                  PowerShell installer (no Node required; pin with -Ref <tag|sha>)
 scripts/                     validator, adapter & ZIP builders, offline eval runner, and contract tests
-skills/                      26 self-contained Agent Skills (250 reference docs, 12 zero-dep CLIs)
+skills/                      26 self-contained Agent Skills (252 reference docs, 13 zero-dep CLIs)
 evals/                       26 behavioral eval guides + 77 machine-readable JSON fixtures
 website/                     7-section React/Vite/Tailwind showcase + 22-exhibit multi-stack gallery
 assets/                      brand artwork, banner, and icons
