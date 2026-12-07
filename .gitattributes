@@ -1,0 +1,4 @@
+# Mark static gallery exhibits and showcase snippets as documentation so GitHub
+# Linguist and CodeQL Default Setup do not misclassify standalone Swift/Kotlin/
+# Rust/Python/Dart exhibit sources as compiled application targets.
+website/public/gallery/** linguist-documentation=true
