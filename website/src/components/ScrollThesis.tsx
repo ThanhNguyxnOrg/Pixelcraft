@@ -106,56 +106,151 @@ export function ScrollThesis() {
     const toDiverge = smoothstep(0.38, 0.64, progress);
     const toFinal = smoothstep(0.68, 0.94, progress);
 
-    // 1. Subtle architectural blueprint grid & crosshair rulers (strongest in Beat 2 & 3)
-    const gridAlpha =
-      Math.sin(clamp01((progress - 0.1) / 0.85) * Math.PI) * 0.24;
-    if (gridAlpha > 0.01) {
-      const step = Math.max(24, Math.round(size / 12));
-      ctx.strokeStyle = `rgba(138, 218, 203, ${gridAlpha.toFixed(3)})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = cx % step; x < cw; x += step) {
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, ch);
-      }
-      for (let y = cy % step; y < ch; y += step) {
-        ctx.moveTo(0, y);
-        ctx.lineTo(cw, y);
-      }
-      ctx.stroke();
+    // 1. Calibrated optical drafting grid & registration marks
+    const baseGridAlpha = lerp(
+      0.09,
+      0.22,
+      Math.sin(clamp01(progress) * Math.PI),
+    );
+    const step = Math.max(28, Math.round(size / 11));
+    ctx.strokeStyle = `rgba(138, 218, 203, ${baseGridAlpha.toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = cx % step; x < cw; x += step) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, ch);
+    }
+    for (let y = cy % step; y < ch; y += step) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(cw, y);
+    }
+    ctx.stroke();
 
-      // Focal crosshair
-      ctx.strokeStyle = `rgba(185, 239, 210, ${(gridAlpha * 1.9).toFixed(3)})`;
+    // Optical axis crosshair with calibrated tick marks
+    const axisAlpha = lerp(0.22, 0.38, Math.sin(clamp01(progress) * Math.PI));
+    ctx.strokeStyle = `rgba(185, 239, 210, ${axisAlpha.toFixed(3)})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - size * 0.78, cy);
+    ctx.lineTo(cx + size * 0.78, cy);
+    ctx.moveTo(cx, cy - size * 0.64);
+    ctx.lineTo(cx, cy + size * 0.64);
+    ctx.stroke();
+
+    // Corner registration brackets around the specimen frame
+    const frameHalf = size * lerp(0.56, 0.54, toFinal);
+    const arm = 16;
+    ctx.strokeStyle = `rgba(185, 239, 210, ${(0.28 + toFinal * 0.35).toFixed(3)})`;
+    ctx.lineWidth = 1.25;
+    const corners: [number, number, number, number][] = [
+      [cx - frameHalf, cy - frameHalf, 1, 1],
+      [cx + frameHalf, cy - frameHalf, -1, 1],
+      [cx - frameHalf, cy + frameHalf, 1, -1],
+      [cx + frameHalf, cy + frameHalf, -1, -1],
+    ];
+    for (const [bx, by, dx, dy] of corners) {
       ctx.beginPath();
-      ctx.moveTo(cx - size * 0.72, cy);
-      ctx.lineTo(cx + size * 0.72, cy);
-      ctx.moveTo(cx, cy - size * 0.62);
-      ctx.lineTo(cx, cy + size * 0.62);
+      ctx.moveTo(bx + dx * arm, by);
+      ctx.lineTo(bx, by);
+      ctx.lineTo(bx, by + dy * arm);
       ctx.stroke();
     }
 
-    // 2. Beat 1 ambient mean glow (fades out cleanly as pixels subdivide)
-    const meanAlpha = (1 - toGrid) * 0.92;
+    // 2. Beat 1: Precision "AI Average" wireframe specimen (centered hero + 2 CTAs + 3 cards + collapsed bell curve)
+    const meanAlpha = clamp01(1 - toGrid * 1.25);
     if (meanAlpha > 0.01) {
       const [ar, ag, ab] = avgColorRef.current;
-      const r = size * (0.42 + (1 - toGrid) * 0.14);
-      const grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 1.35);
-      grad.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, ${meanAlpha})`);
-      grad.addColorStop(
-        0.55,
-        `rgba(145, 131, 202, ${(meanAlpha * 0.45).toFixed(3)})`,
-      );
-      grad.addColorStop(1, "rgba(8, 15, 23, 0)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(cx - r * 1.4, cy - r * 1.4, r * 2.8, r * 2.8);
+      const wfW = size * 0.96;
+      const wfH = size * 0.76;
+      const wfX = cx - wfW / 2;
+      const wfY = cy - wfH / 2;
 
-      // Single averaged block in center
-      const box = size * (0.58 - toGrid * 0.2);
-      ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${(meanAlpha * 0.9).toFixed(3)})`;
-      ctx.fillRect(cx - box / 2, cy - box / 2, box, box);
-      ctx.strokeStyle = `rgba(237, 244, 239, ${(meanAlpha * 0.25).toFixed(3)})`;
+      // Outer wireframe viewport card (crisp hairline, zero muddy glow)
+      ctx.fillStyle = `rgba(12, 20, 30, ${(meanAlpha * 0.88).toFixed(3)})`;
+      ctx.fillRect(wfX, wfY, wfW, wfH);
+      ctx.strokeStyle = `rgba(176, 193, 198, ${(meanAlpha * 0.34).toFixed(3)})`;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(wfX, wfY, wfW, wfH);
+
+      // Wireframe top browser chrome bar
+      const chromeH = 22;
+      ctx.beginPath();
+      ctx.moveTo(wfX, wfY + chromeH);
+      ctx.lineTo(wfX + wfW, wfY + chromeH);
+      ctx.stroke();
+      ctx.font = '500 9.5px "IBM Plex Mono", monospace';
+      ctx.fillStyle = `rgba(176, 193, 198, ${(meanAlpha * 0.65).toFixed(3)})`;
+      ctx.fillText(
+        "MODAL DEFAULT · CENTERED HERO + 2 CTAS + 3 CARDS",
+        wfX + 12,
+        wfY + 14.5,
+      );
+
+      // Centered hero wireframe block
+      const heroY = wfY + chromeH + wfH * 0.12;
+      ctx.fillStyle = `rgba(176, 193, 198, ${(meanAlpha * 0.24).toFixed(3)})`;
+      ctx.fillRect(cx - wfW * 0.28, heroY, wfW * 0.56, 12);
+      ctx.fillStyle = `rgba(176, 193, 198, ${(meanAlpha * 0.14).toFixed(3)})`;
+      ctx.fillRect(cx - wfW * 0.2, heroY + 20, wfW * 0.4, 7);
+
+      // Two centered pill CTAs
+      const ctaY = heroY + 38;
+      ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${(meanAlpha * 0.72).toFixed(3)})`;
+      ctx.fillRect(cx - 64, ctaY, 58, 16);
+      ctx.strokeStyle = `rgba(176, 193, 198, ${(meanAlpha * 0.38).toFixed(3)})`;
+      ctx.strokeRect(cx + 6, ctaY, 58, 16);
+
+      // Three identical Bento cards underneath
+      const cardY = ctaY + 32;
+      const cardGap = 10;
+      const cardPad = 18;
+      const cardW = (wfW - cardPad * 2 - cardGap * 2) / 3;
+      const cardH = wfY + wfH - cardY - 46;
+      for (let i = 0; i < 3; i += 1) {
+        const kx = wfX + cardPad + i * (cardW + cardGap);
+        ctx.strokeStyle = `rgba(176, 193, 198, ${(meanAlpha * 0.26).toFixed(3)})`;
+        ctx.strokeRect(kx, cardY, cardW, cardH);
+        ctx.fillStyle = `rgba(176, 193, 198, ${(meanAlpha * 0.12).toFixed(3)})`;
+        ctx.fillRect(kx + 10, cardY + 12, cardW * 0.52, 7);
+        ctx.fillRect(kx + 10, cardY + 26, cardW * 0.75, 5);
+        ctx.fillRect(kx + 10, cardY + 36, cardW * 0.62, 5);
+      }
+
+      // Probability collapse bell curve along bottom edge (p = 0.85 spike at mean)
+      const curveBaseY = wfY + wfH - 12;
+      ctx.strokeStyle = `rgba(185, 239, 210, ${(meanAlpha * 0.75).toFixed(3)})`;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(cx - box / 2, cy - box / 2, box, box);
+      ctx.beginPath();
+      const samples = 48;
+      for (let i = 0; i <= samples; i += 1) {
+        const t = i / samples;
+        const px = wfX + 18 + t * (wfW - 36);
+        const d = (t - 0.5) * 7.5;
+        const py = curveBaseY - Math.exp(-d * d) * 24;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Calibrated 1px mean swatch loupe at optical center
+      const loupe = 42;
+      ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${(meanAlpha * 0.96).toFixed(3)})`;
+      ctx.fillRect(cx - loupe / 2, cy - loupe / 2, loupe, loupe);
+      ctx.strokeStyle = `rgba(185, 239, 210, ${(meanAlpha * 0.9).toFixed(3)})`;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(
+        cx - loupe / 2 - 4,
+        cy - loupe / 2 - 4,
+        loupe + 8,
+        loupe + 8,
+      );
+      ctx.font = '600 10px "IBM Plex Mono", monospace';
+      ctx.fillStyle = `rgba(185, 239, 210, ${(meanAlpha * 0.92).toFixed(3)})`;
+      ctx.fillText(
+        `1PX MEAN · RGB(${ar},${ag},${ab})`,
+        cx + loupe / 2 + 12,
+        cy + 3,
+      );
     }
 
     // 3. Real sampled Pixelcraft logo particles morphing continuously
@@ -201,7 +296,7 @@ export function ScrollThesis() {
           toFinal,
         );
 
-        // Color transitions from averaged purple-slate -> mint blueprint -> true mark color
+        // Color transitions from averaged slate -> blueprint -> true mark color
         const colorMix = smoothstep(0.2, 0.85, progress);
         const r = Math.round(lerp(ar, p.r, colorMix));
         const g = Math.round(lerp(ag, p.g, colorMix));
@@ -228,7 +323,7 @@ export function ScrollThesis() {
       }
     }
 
-    // 4. Divergence vector callouts (only during Beat 3)
+    // 4. Divergence vector trajectories & lock-on callouts (only during Beat 3)
     const divergePeak = toDiverge * (1 - toFinal);
     if (divergePeak > 0.08) {
       ctx.font = '600 11px "IBM Plex Mono", monospace';
@@ -240,11 +335,28 @@ export function ScrollThesis() {
       ];
       CLUSTER_CENTERS.forEach((c, idx) => {
         const lx = cx + c.x * size * 1.38;
-        const ly = cy + c.y * size * 1.25 - size * 0.19;
+        const ly = cy + c.y * size * 1.25;
+        // Trajectory leader from optical origin to cluster center
+        ctx.strokeStyle = c.won
+          ? `rgba(185, 239, 210, ${(divergePeak * 0.5).toFixed(3)})`
+          : `rgba(176, 193, 198, ${(divergePeak * 0.16).toFixed(3)})`;
+        ctx.lineWidth = c.won ? 1.25 : 1;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(lx, ly);
+        ctx.stroke();
+
+        // Crisp lock-on box around winning cluster
+        if (c.won) {
+          const boxR = size * 0.19;
+          ctx.strokeStyle = `rgba(185, 239, 210, ${(divergePeak * 0.85).toFixed(3)})`;
+          ctx.strokeRect(lx - boxR, ly - boxR, boxR * 2, boxR * 2);
+        }
+
         ctx.fillStyle = c.won
           ? `rgba(185, 239, 210, ${(divergePeak * 0.95).toFixed(3)})`
           : `rgba(176, 193, 198, ${(divergePeak * 0.55).toFixed(3)})`;
-        ctx.fillText(labels[idx], lx - 72, ly);
+        ctx.fillText(labels[idx], lx - 72, ly - size * 0.21);
       });
     }
 
