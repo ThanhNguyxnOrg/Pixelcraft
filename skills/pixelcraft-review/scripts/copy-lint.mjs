@@ -110,19 +110,44 @@ const VAGUE_CTA_LABELS = new Set([
   'explore more',
 ]);
 
+function decodeEntitiesOnce(text) {
+  const map = { nbsp: ' ', amp: '&', mdash: '—', '#8212': '—' };
+  return text.replace(/&(nbsp|amp|mdash|#8212);/gi, (_, key) => map[key.toLowerCase()] ?? ' ');
+}
+
 function stripHtmlTags(html) {
-  return html
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, ' ')
-    .replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&mdash;|&#8212;/gi, '—')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const skipTags = new Set(['script', 'style', 'code', 'pre']);
+  let out = '';
+  let i = 0;
+  let skipping = null;
+  const n = html.length;
+  while (i < n) {
+    if (html[i] === '<') {
+      if (!skipping && html.startsWith('<!--', i)) {
+        const end = html.indexOf('-->', i + 4);
+        i = end === -1 ? n : end + 3;
+        out += ' ';
+        continue;
+      }
+      const close = html.indexOf('>', i + 1);
+      if (close === -1) break;
+      const rawTag = html.slice(i + 1, close).trim();
+      const isClosing = rawTag.startsWith('/');
+      const nameMatch = /^\/?\s*([a-zA-Z0-9-]+)/.exec(rawTag);
+      const tagName = nameMatch ? nameMatch[1].toLowerCase() : '';
+      if (skipping) {
+        if (isClosing && tagName === skipping) skipping = null;
+      } else if (!isClosing && skipTags.has(tagName) && !rawTag.endsWith('/')) {
+        skipping = tagName;
+      }
+      out += ' ';
+      i = close + 1;
+      continue;
+    }
+    if (!skipping) out += html[i];
+    i += 1;
+  }
+  return decodeEntitiesOnce(out).replace(/\s+/g, ' ').trim();
 }
 
 function countWords(text) {
