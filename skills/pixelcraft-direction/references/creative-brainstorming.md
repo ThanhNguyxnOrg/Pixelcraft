@@ -61,15 +61,15 @@ Example structural proof fragment (a `place` brief—notice zero SaaS chrome and
 ```text
 Kind: place | Grammar: photo-chapters | Containment: Mode 3 (Full-Bleed Tonal & Photo Field)
 +------------------------------------------------------------------+
-|  KHOA ROASTERY                  Menu   Visit   Wholesale         |
+|  CEDAR ROASTERS                 Menu   Visit   Wholesale         |
 +------------------------------------------------------------------+
 |                                                                  |
 |   [ Full-bleed daylight espresso bar photograph — edge to edge ] |
 |                                                                  |
-|   Roasted every Tuesday in Da Lat.                               |
+|   Small-batch roasts every Tuesday in Portland, OR.              |
 |   [ See today's pour-over menu ]                                 |
 +------------------------------------------------------------------+
-|  VISIT US — 42 Phan Dinh Phung · Open 07:00–18:00 daily          |
+|  VISIT US — 418 NW Couch St, Portland · Open 7 AM–6 PM daily     |
 +------------------------------------------------------------------+
 Mobile (<640px): 4:5 portrait bar photo + headline below + sticky [Visit & Hours] bar.
 ```
