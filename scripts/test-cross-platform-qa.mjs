@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 if (process.argv.includes('--help') || process.argv.includes('-h')) {
@@ -454,6 +455,139 @@ try {
   assert.equal(fullRubricJson.rubric.weightedScore, 94.1);
   assert.equal(fullRubricJson.rubric.band, 'STUDIO_10K_PLUS');
   console.log('ok 7 - check-acceptance.mjs enforces Hybrid Weighted 100-Point Rubric (25/25/20/15/15) + Hard-Floor Lock and --require-rubric');
+
+  // 8. copy-lint.mjs, comp-diff.mjs (pure-Node PNG diff + heatmap), and shoot.mjs --rhythm
+  const copyLintScript = path.join(root, 'skills/pixelcraft-review/scripts/copy-lint.mjs');
+  const runCopyLint = (args) => spawnSync(process.execPath, [copyLintScript, ...args], { encoding: 'utf8' });
+  const clHelp = runCopyLint(['--help']);
+  assert.equal(clHelp.status, 0, clHelp.stderr);
+  assert.match(clHelp.stdout, /--max-words-per-screen/);
+
+  const cleanHtml = path.join(tmp, 'clean-landing.html');
+  fs.writeFileSync(cleanHtml, `<!doctype html>
+<html lang="en"><body>
+  <main>
+    <section id="hero">
+      <h1>Sourdough bakery on Rue Oberkampf</h1>
+      <p>Baked at 5am every morning with stone-milled Normandy wheat.</p>
+      <a href="#visit">See daily bake times</a>
+    </section>
+  </main>
+</body></html>`);
+  const clClean = runCopyLint([cleanHtml, '--kind', 'place', '--fail-on', 'warn', '--json']);
+  assert.equal(clClean.status, 0, clClean.stdout || clClean.stderr);
+  const clCleanJson = JSON.parse(clClean.stdout);
+  assert.equal(clCleanJson.pass, true);
+  assert.equal(clCleanJson.findings.length, 0);
+
+  const sloppyHtml = path.join(tmp, 'sloppy-landing.html');
+  fs.writeFileSync(sloppyHtml, `<!doctype html>
+<html lang="en"><body>
+  <main>
+    <section id="hero">
+      <h1>Next-gen effortless platform to supercharge your seamless workflow in today's fast-paced world</h1>
+      <p>Stop guessing. Start shipping. Lorem ipsum dolor sit amet.</p>
+      <a href="#more">Learn more</a>
+      <figure><img src="a.jpg" alt="Room"><figcaption>Caption</figcaption></figure>
+      <p>${'word '.repeat(95)}</p>
+    </section>
+  </main>
+</body></html>`);
+  const clSloppy = runCopyLint([sloppyHtml, '--kind', 'place', '--json']);
+  assert.equal(clSloppy.status, 1, 'sloppy HTML must fail copy-lint');
+  const clSloppyJson = JSON.parse(clSloppy.stdout);
+  const clRules = new Set(clSloppyJson.findings.map((f) => f.rule));
+  for (const expectedRule of ['placeholder-copy', 'ai-copy-cliche', 'antithesis-formula', 'vague-cta', 'image-caption-clutter', 'section-word-bloat']) {
+    assert.ok(clRules.has(expectedRule), `copy-lint missed ${expectedRule}: ${JSON.stringify(clSloppyJson.findings)}`);
+  }
+
+  // Helper to write a valid 8-bit RGBA PNG in pure Node for comp-diff testing
+  const crcTable = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n += 1) {
+      let c = n;
+      for (let k = 0; k < 8; k += 1) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  const crc32 = (buf) => {
+    let c = 0xffffffff;
+    for (let i = 0; i < buf.length; i += 1) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const t = Buffer.from(type, 'ascii');
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(Buffer.concat([t, data])), 0);
+    return Buffer.concat([len, t, data, crc]);
+  };
+  const writeTestPng = (filePath, w, h, paintFn) => {
+    const raw = Buffer.alloc(h * (w * 4 + 1));
+    for (let y = 0; y < h; y += 1) {
+      raw[y * (w * 4 + 1)] = 0;
+      for (let x = 0; x < w; x += 1) {
+        const [r, g, b, a] = paintFn(x, y);
+        const o = y * (w * 4 + 1) + 1 + x * 4;
+        raw[o] = r; raw[o + 1] = g; raw[o + 2] = b; raw[o + 3] = a;
+      }
+    }
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+    const png = Buffer.concat([
+      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+      chunk('IHDR', ihdr),
+      chunk('IDAT', zlib.deflateSync(raw)),
+      chunk('IEND', Buffer.alloc(0)),
+    ]);
+    fs.writeFileSync(filePath, png);
+  };
+
+  const compPng = path.join(tmp, 'comp.png');
+  const buildSamePng = path.join(tmp, 'build-same.png');
+  const buildMissingPng = path.join(tmp, 'build-missing.png');
+  const buildInventedPng = path.join(tmp, 'build-invented.png');
+  const heatmapPng = path.join(tmp, 'diff-heatmap.png');
+
+  // Top-left quadrant has crisp high-contrast stripes (detail); bottom-right is calm flat sand
+  const compPainter = (x, y) => {
+    if (x < 48 && y < 48) return (x % 6 < 3) ? [20, 24, 30, 255] : [245, 240, 230, 255];
+    return [240, 236, 228, 255];
+  };
+  writeTestPng(compPng, 96, 96, compPainter);
+  writeTestPng(buildSamePng, 96, 96, compPainter);
+  writeTestPng(buildMissingPng, 96, 96, () => [240, 236, 228, 255]);
+  writeTestPng(buildInventedPng, 96, 96, (x, y) => {
+    if (x >= 48 && y >= 48) return ((x + y) % 6 < 3) ? [15, 15, 20, 255] : [240, 236, 228, 255];
+    return compPainter(x, y);
+  });
+
+  const cdHelp = runScript('comp-diff.mjs', ['--help']);
+  assert.equal(cdHelp.status, 0, cdHelp.stderr);
+
+  const cdSame = runScript('comp-diff.mjs', ['--comp', compPng, '--build', buildSamePng, '--grid', '2x2', '--json']);
+  assert.equal(cdSame.status, 0, cdSame.stdout || cdSame.stderr);
+  const cdSameJson = JSON.parse(cdSame.stdout);
+  assert.equal(cdSameJson.overallSimilarityPct, 100);
+  assert.equal(cdSameJson.pass, true);
+  assert.equal(cdSameJson.dispositionHint, 'ship');
+
+  const cdMissing = runScript('comp-diff.mjs', ['--comp', compPng, '--build', buildMissingPng, '--grid', '2x2', '--out-diff', heatmapPng, '--json']);
+  assert.equal(cdMissing.status, 1, 'missing region must trigger hard veto');
+  const cdMissingJson = JSON.parse(cdMissing.stdout);
+  assert.equal(cdMissingJson.pass, false);
+  assert.equal(cdMissingJson.regions.find((r) => r.id === 'r1c1').verdict, 'missing');
+  assert.ok(fs.existsSync(heatmapPng) && fs.readFileSync(heatmapPng).subarray(0, 4).equals(Buffer.from([137, 80, 78, 71])), 'valid PNG heatmap must be written');
+
+  const cdInvented = runScript('comp-diff.mjs', ['--comp', compPng, '--build', buildInventedPng, '--grid', '2x2', '--json']);
+  assert.equal(cdInvented.status, 1, 'invented ink on calm region must trigger hard veto');
+  const cdInventedJson = JSON.parse(cdInvented.stdout);
+  assert.equal(cdInventedJson.regions.find((r) => r.id === 'r2c2').verdict, 'invented-ink');
+
+  const shootHelp = runScript('shoot.mjs', ['--help']);
+  assert.equal(shootHelp.status, 0, shootHelp.stderr);
+  assert.match(shootHelp.stdout, /--rhythm/);
+  console.log('ok 8 - copy-lint.mjs, comp-diff.mjs (pure-Node PNG + heatmap), and shoot.mjs --rhythm pass contracts');
 
   console.log('cross-platform QA CLI tests passed');
 } finally {

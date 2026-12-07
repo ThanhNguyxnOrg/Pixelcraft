@@ -6,8 +6,8 @@
   <a href="https://github.com/ThanhNguyxnOrg/Pixelcraft/actions/workflows/validate.yml"><img src="https://github.com/ThanhNguyxnOrg/Pixelcraft/actions/workflows/validate.yml/badge.svg" alt="CI Validate" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/skills-26-00b894.svg" alt="26 Skills" />
-  <img src="https://img.shields.io/badge/references-252-0984e3.svg" alt="252 References" />
-  <img src="https://img.shields.io/badge/QA_%26_token_CLIs-13-6c5ce7.svg" alt="13 Zero-Dependency CLIs" />
+  <img src="https://img.shields.io/badge/references-253-0984e3.svg" alt="253 References" />
+  <img src="https://img.shields.io/badge/QA_%26_token_CLIs-15-6c5ce7.svg" alt="15 Zero-Dependency CLIs" />
   <img src="https://img.shields.io/badge/node-%3E%3D18-339933.svg" alt="Node >= 18" />
   <a href="https://thanhnguyxnorg.github.io/Pixelcraft/"><img src="https://img.shields.io/badge/showcase-live_site-111827.svg" alt="Live Showcase" /></a>
 </p>
@@ -16,7 +16,7 @@
 
 Portable Agent Skills for distinctive, evidence-verified UI and rigorous UX across **21 programming languages** and **13 rendering surfaces**.
 
-Pixelcraft counters generic "AI-generated" interfaces at the process level: codebase-first Socratic discovery (**Grill-Me**), 3-tier creative brainstorming with a pre-code design approval gate, a Stack Craft Gate that blocks low-craft defaults, a cross-platform accessibility/UX floor, idiomatic framework translation, and 13 zero-dependency verification CLIs with strict evidence labeling.
+Pixelcraft counters generic "AI-generated" interfaces at the process level: codebase-first Socratic discovery (**Grill-Me**), 3-tier creative brainstorming with a pre-code design approval gate, a Stack Craft Gate that blocks low-craft defaults, a cross-platform accessibility/UX floor, idiomatic framework translation, and 15 zero-dependency verification CLIs with strict evidence labeling.
 
 > **[Explore the live multi-stack showcase & 22 before/after proof exhibits →](https://thanhnguyxnorg.github.io/Pixelcraft/)**
 
@@ -197,7 +197,7 @@ node bin/pixelcraft.mjs check <target>                   # run slop-scan / QA ch
 node bin/pixelcraft.mjs remove <skill> --agent claude    # uninstall selected skills cleanly
 ```
 
-### 13 zero-dependency QA & token scripts
+### 15 zero-dependency QA & token scripts
 
 | Script | Purpose & example command |
 |---|---|
@@ -236,7 +236,7 @@ bin/                         zero-dependency Node CLI (add, list, doctor, remove
 install.sh                   curl/bash installer (no Node required; pin with --ref <tag|sha>)
 install.ps1                  PowerShell installer (no Node required; pin with -Ref <tag|sha>)
 scripts/                     validator, adapter & ZIP builders, offline eval runner, and contract tests
-skills/                      26 self-contained Agent Skills (252 reference docs, 13 zero-dep CLIs)
+skills/                      26 self-contained Agent Skills (253 reference docs, 15 zero-dep CLIs)
 evals/                       26 behavioral eval guides + 77 machine-readable JSON fixtures
 website/                     7-section React/Vite/Tailwind showcase + 22-exhibit multi-stack gallery
 assets/                      brand artwork, banner, and icons
