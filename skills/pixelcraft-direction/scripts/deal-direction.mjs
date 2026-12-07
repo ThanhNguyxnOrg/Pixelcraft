@@ -244,6 +244,9 @@ function runDeal(flags) {
 
   const grammarPool = GRAMMARS_BY_KIND[kind];
   const worldPool = WORLDS_BY_KIND[kind];
+  const chromePool = ['software', 'gaming', 'hardware'].includes(kind)
+    ? CHROME_POSTURES
+    : CHROME_POSTURES.filter((c) => c !== 'real-app-chrome-sidebar-or-tabs');
   const deals = [];
 
   for (let i = 0; i < count; i += 1) {
@@ -254,7 +257,7 @@ function runDeal(flags) {
     const bodyComposition = pickFrom(BODY_COMPOSITIONS, recentBody, used.body, rng);
     const dividerLanguage = pickFrom(DIVIDER_LANGUAGES, recentDivider, used.divider, rng);
     const buttonVoice = pickFrom(BUTTON_VOICES, recentButton, used.button, rng);
-    const chromePosture = pickFrom(CHROME_POSTURES, new Set(), used.chrome, rng);
+    const chromePosture = pickFrom(chromePool, new Set(), used.chrome, rng);
 
     used.grammar.add(grammar);
     used.world.add(aestheticWorld);
@@ -265,12 +268,18 @@ function runDeal(flags) {
     used.button.add(buttonVoice);
     used.chrome.add(chromePosture);
 
+    const eligibleTropes = EXCLUDABLE_TROPES.filter((t) => {
+      if (t === 'broadsheet-0px-hairline-everywhere' && (grammar === 'poster-broadsheet' || containmentMode === 'mode-2-hairline-index')) {
+        return false;
+      }
+      return true;
+    });
     const tropeSet = new Set();
     const excludedTropes = [
-      pickFrom(EXCLUDABLE_TROPES, new Set(), tropeSet, rng),
+      pickFrom(eligibleTropes, new Set(), tropeSet, rng),
     ];
     tropeSet.add(excludedTropes[0]);
-    excludedTropes.push(pickFrom(EXCLUDABLE_TROPES, new Set(), tropeSet, rng));
+    excludedTropes.push(pickFrom(eligibleTropes, new Set(), tropeSet, rng));
 
     const axes = {
       grammar,
