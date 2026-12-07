@@ -111,6 +111,15 @@ On modern web surfaces, derive state colors and modes systematically while keepi
 }
 ```
 
+### Subtree token re-inking, two-stop accents, and directional media scrims
+
+- **Restate `color` whenever redefining ink tokens on a subtree:** CSS `color` inherits as a *computed value* from `<body>`, so redefining `--ink` on an inverted section (`.section--light { --ink: ...; }`) silently leaves descendants painted in the parent ground's ink. Always restate `color: var(--ink);` on the same inverted subtree.
+- **Two-stop accent on hard-cut light/dark grounds:** A single accent lightness cannot clear `4.5:1` on both light and dark grounds. Keep **one hue** with two lightness stops keyed to each ground family, redefined alongside `color: var(--ink)`.
+- **Three directional scrim shapes over media (never wash out the full frame):**
+  1. **Corner scrim** — sized to corner-anchored copy on wide viewports so the rest of the photograph stays clean.
+  2. **Band scrim** — transparent above ~58% of the frame for full-width copy (and automatically used below ~860px when corner anchors stack full-width).
+  3. **Column scrim** — covers only the side holding a text column over full-bleed media, leaving the opposite half untouched.
+
 ### Perceptual contrast (APCA) and dark-mode halation
 
 WCAG 2.2 luminance ratios (`4.5:1` / `3:1`) remain the mandatory legal/accessibility floor, but they ignore polarity and font weight—creating **dark-mode false passes** where gray text on dark surfaces passes `4.5:1` mathematically yet dissolves visually from halation. Pair WCAG 2.2 AA with **APCA Lightness Contrast (`|Lc|`)** checks tied to font size and weight:
