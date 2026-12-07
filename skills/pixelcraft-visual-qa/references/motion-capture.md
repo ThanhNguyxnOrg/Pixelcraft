@@ -61,6 +61,21 @@ Static screenshots miss scroll-driven defects. When verifying scroll choreograph
 - **Cues That Never Peak**: Flag any text/cue element (or split-line unit) that never reaches full `opacity: 1` at any sampled position, or whose fade-out straddles a sample as ghost text. Shorten ramps so copy holds a full plateau.
 - **Composited-frame contrast over dynamic media**: Static color checks cannot catch headlines that pass over a poster yet fail 300 px later over a bright or matching-midtone video frame. Hide the text and fixed chrome, re-capture the exact composited frame underneath (preserving sibling scrims, gradients, and video frames), clamp the sampled box to the viewport, and evaluate every sampled patch under the box to report the **minimum contrast ratio** (the closest-luminance patch—not merely the brightest or darkest extreme, which can miss near-matching midtones). If strengthening a scrim leaves measured contrast unchanged, check whether the scrim was mistakenly mounted as a child/pseudo-element (`::before`) and hidden alongside the text.
 
+### Automated scroll harness & real-device fallback
+
+Run the framework-agnostic scroll harness over desktop, mobile, and reduced motion:
+
+```bash
+node scripts/shoot-scroll.mjs http://localhost:3000 --out visual-qa/scroll-desktop --per-act 6 --fail-on-defect
+node scripts/shoot-scroll.mjs http://localhost:3000 --out visual-qa/scroll-mobile --width 390 --height 844 --per-act 6
+node scripts/shoot-scroll.mjs http://localhost:3000 --out visual-qa/scroll-reduced --reduced-motion --per-act 4
+```
+
+- Pass `--act-selector "<css>"` when sections use custom containers outside `[data-act], [data-sc-act], [data-section], main > section, section[id]`.
+- Mark intentional calm/hold windows with `data-authored-silence` so the harness distinguishes deliberate pacing from `dead-scroll`.
+- **Inspect `sheet.png` and run a Cold Feel Check** (on `Persuade`/`Experience` surfaces): scroll the rendered page cold, note one felt emotion word per act, then diff against `.pixelcraft/direction.md`'s feeling curve—where they diverge, adjust the build rather than rewriting the brief.
+- **Physical phones are a separate runtime**: headless Chrome cannot reproduce iOS Safari video decoders, Low Power Mode, or touch inertia. Always label desktop/headless mobile runs as emulation, and when a scrubbed clip stalls on physical hardware, deploy `assets/device-diag.html` on the same origin to isolate `blob:` vs direct URL vs decoder failure on the first round.
+
 ## Determinism
 
 - Freeze random seeds and virtual clocks when possible.

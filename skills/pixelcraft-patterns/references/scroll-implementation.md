@@ -39,6 +39,22 @@ When a narrative commits to a **continuous-world** or **layered-depth** stage in
 - **Natural-flow progress & reset hygiene**: Never divide scroll progress by `elementHeight - viewportHeight` when the two can be equal (causes a 1 px jump on natural-flow heroes); map natural-flow motion across an explicit visible interval. When resetting CSS rotation on mobile breakpoints, use valid angle units (`rotate: 0deg`, not `0`).
 - **Stateful visitor agency**: When an experiential or narrative page includes interactive presets, filters, or configurators, carry the visitor's chosen state into downstream examples, exports, or CTA inputs rather than resetting to a generic blank CTA.
 
+## Dimensional hero layer contract (hero-led Persuade / Experience surfaces)
+
+When a marketing or experiential surface commits to a layered hero (never required on operational dashboards, dense tools, or explicit static/editorial directions), lock this plane contract **before** creating or requesting visual assets so planes separate cleanly in any runtime (CSS `position: sticky` + `transform`, GSAP ScrollTrigger, Motion, or Three.js/R3F):
+
+| Plane | Asset & depth role | Independent movement | Contact & occlusion rule |
+|---|---|---|---|
+| **Far environment** | Clean background plate with extracted subject removed and rebuilt behind it | Smallest displacement | Never expose a duplicate subject or empty hole when foreground shifts |
+| **Midground** | Architecture, terrain, or product surface establishing scale | Moderate displacement | Anchors horizon and spatial scale |
+| **Focal subject** | Real product, genuine alpha cutout (edges verified on light + dark), or 3D object | Deliberate travel/scale/rotation | Shares a contact-point pivot with its support so grounded objects never float |
+| **Near foreground** | Framing detail or translucent/cutout element | Strongest restrained displacement | Frames the subject without obscuring the primary headline or CTA |
+| **Atmosphere** | Subtle light, mist, or grain (optional) | Slow independent drift | Adds plane separation without washing out contrast |
+| **Typography & controls** | Semantic HTML (or native text nodes) between or above planes | Stable or plateau-staged | Full headline and primary action remain readable at rest, on mobile, and under `prefers-reduced-motion: reduce` |
+
+- **Art-direct narrow viewports separately**: recompose crop, focal anchor, type scale, and travel on `360×640` / `390×844` rather than scaling the desktop composition down uniformly.
+- **Additive pointer response only**: fine-pointer parallax is optional enhancement, never a prerequisite for comprehension, and never requests native pointer lock.
+
 ## Do/don't pairs
 
 | Do | Don't |

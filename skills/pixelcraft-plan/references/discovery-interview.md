@@ -15,7 +15,7 @@ Planning is always required. **Do not jump straight to code on a greenfield prod
 
 Actively enter **Grill-Me / Deep Shaping** whenever the brief leaves any of these materially undecided: primary user/job, anti-goals/taboos, core workflow/IA shape, visual ambition, platform/stack or sub-stack capability libraries, data/auth model, or acceptance criteria. An explicit request to brainstorm or shape an idea always triggers Grill-Me.
 
-Reserve **Direct Execution** for genuinely complete briefs, approved designs, or narrow edits. If the user explicitly says "you decide and build directly," honor that override, record conservative defaults and risks in `.pixelcraft/plan.md`, and proceed.
+Reserve **Direct Execution** for genuinely complete briefs, approved designs, or narrow edits. When the user explicitly delegates creative authority (e.g., *"use your judgment"*, *"you decide and build directly"*), enter **Explicit Creative Delegation**: record `Self-authored under explicit creative delegation` at the top of `.pixelcraft/plan.md`, distinguish observed `evidence` from `authored assumptions`, never fabricate user quotes or business facts, and proceed without forcing redundant interview turns.
 
 ## Principles
 
