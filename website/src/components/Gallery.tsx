@@ -191,6 +191,93 @@ function LiveDemoFrame({
   );
 }
 
+const nativeSourceCache = new Map<string, string>();
+
+function NativeSourceViewer({
+  url,
+  file,
+  language,
+  stackLabel,
+}: {
+  url: string;
+  file: string;
+  language: string;
+  stackLabel: string;
+}) {
+  const [source, setSource] = useState<string | null>(
+    () => nativeSourceCache.get(url) ?? null,
+  );
+  const [copiedSource, setCopiedSource] = useState(false);
+
+  useEffect(() => {
+    const cached = nativeSourceCache.get(url);
+    if (cached) {
+      setSource(cached);
+      return;
+    }
+    const ctrl = new AbortController();
+    setSource(null);
+    fetch(url, { signal: ctrl.signal, credentials: "same-origin" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((txt) => {
+        nativeSourceCache.set(url, txt);
+        setSource(txt);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [url]);
+
+  const copySource = async () => {
+    if (!source) return;
+    try {
+      await navigator.clipboard.writeText(source);
+      setCopiedSource(true);
+      window.setTimeout(() => setCopiedSource(false), 1800);
+    } catch {}
+  };
+
+  const lineCount = source ? source.split("\n").length : 0;
+
+  return (
+    <div className="min-w-0 overflow-hidden rounded-card border border-paper-ink bg-void text-ink">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5 font-mono text-[0.75rem]">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-semibold text-action">{file}</span>
+          <span className="text-ink-faint">
+            {stackLabel} · {language}
+            {lineCount > 0 ? ` · ${lineCount} lines` : ""}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={copySource}
+            disabled={!source}
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line bg-panel px-3 text-[0.75rem] text-ink transition-colors hover:border-action hover:text-action disabled:opacity-50 motion-reduce:transition-none"
+          >
+            <PixelIcon name={copiedSource ? "check" : "copy"} size={10} />
+            {copiedSource ? "Copied" : "Copy source"}
+          </button>
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-action px-3 text-[0.75rem] font-semibold text-action transition-colors hover:bg-action hover:text-on-action motion-reduce:transition-none"
+          >
+            Raw file <PixelIcon name="external" size={10} />
+          </a>
+        </div>
+      </div>
+      <pre className="max-h-[30rem] overflow-auto p-4 text-[0.8125rem] leading-relaxed text-ink">
+        <code>{source ?? `Loading ${file}…`}</code>
+      </pre>
+    </div>
+  );
+}
+
 function ExhibitWorkbench({ item }: { item: GalleryItem }) {
   const [tab, setTab] = useState<StageTab>(() => {
     const raw = readParam("view") as StageTab | null;
@@ -679,26 +766,34 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                 <EvidenceStamp label="rendered" tone="paper" />{" "}
                 {tab === "live"
                   ? liveViewport === "mobile"
-                    ? "Interactive HTML at 390px mobile width"
-                    : `Interactive HTML scaled from ${w} × ${h}`
-                  : `Captured in Chromium at ${w} × ${h}`}
+                    ? `Live browser preview of ${item.sourceFile} at 390px`
+                    : `Live browser preview of ${item.sourceFile} (${w} × ${h})`
+                  : `Browser preview of ${item.sourceFile} captured at ${w} × ${h}`}
               </span>
               <span className="flex flex-wrap gap-2">
+                <a
+                  href={item.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-ctl border border-paper-ink bg-paper-ink px-3 font-semibold text-paper hover:opacity-90"
+                >
+                  {item.sourceFile} <PixelIcon name="external" size={10} />
+                </a>
                 <a
                   href={item.liveBefore}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex min-h-9 items-center gap-1.5 rounded-ctl border border-paper-line bg-paper-card px-3 text-paper-ink hover:border-paper-ink"
                 >
-                  Default HTML <PixelIcon name="external" size={10} />
+                  Default preview <PixelIcon name="external" size={10} />
                 </a>
                 <a
                   href={item.liveAfter}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-ctl border border-paper-ink bg-paper-ink px-3 font-semibold text-paper hover:opacity-90"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-ctl border border-paper-line bg-paper-card px-3 text-paper-ink hover:border-paper-ink"
                 >
-                  Pixelcraft HTML <PixelIcon name="external" size={10} />
+                  Live preview <PixelIcon name="external" size={10} />
                 </a>
               </span>
             </div>
@@ -725,6 +820,13 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                 “{item.prompt}”
               </p>
             </div>
+
+            <NativeSourceViewer
+              url={item.sourceUrl}
+              file={item.sourceFile}
+              language={item.codeDiff.language}
+              stackLabel={item.stackLabel}
+            />
 
             <div className="grid min-w-0 gap-4 md:grid-cols-2">
               <div className="min-w-0 overflow-hidden rounded-card border border-paper-line bg-void text-ink">
