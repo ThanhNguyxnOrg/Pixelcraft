@@ -107,3 +107,4 @@ For adaptable surfaces, fill out the device class matrix in the plan before buil
 - Read [references/stack-selection.md](references/stack-selection.md) for weighted stack selection, the Lazy-Default Rejection Table, the Sub-Stack Capability Library Gate, and the Direction → Plan feedback loop.
 - Read [references/stack-freshness.md](references/stack-freshness.md) when choosing or upgrading versions, or setting up dependency maintenance for a generated app.
 - Read [references/plan-template.md](references/plan-template.md) before writing `.pixelcraft/plan.md`.
+- Read [references/multi-page-baton.md](references/multi-page-baton.md) when building or extending a multi-page site across iterations or subagents (`.pixelcraft/SITE.md` sitemap constitution, `.pixelcraft/next-prompt.md` relay baton, and vague-to-concrete prompt enhancement).
