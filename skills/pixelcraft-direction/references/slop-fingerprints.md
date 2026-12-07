@@ -38,6 +38,8 @@ Evidence base: recurring generated-UI patterns and output-homogenization evidenc
 | bounce / elastic overshoot easing (`animate-bounce`, overshoot `cubic-bezier`) on utilitarian controls | cartoonish default physics | use critically-damped easing (`ζ >= 0.85`) or brisk `ease-out` on buttons, menus, forms, and dialogs |
 | justified prose without `hyphens: auto` or all-caps body paragraphs | unreadable whitespace rivers & shouty walls | use ragged-end alignment (or enable `hyphens: auto` + `lang`) and natural sentence case for prose; cap uppercase to short metadata `<= 4` words |
 | unstyled or half-wired forms (floating inputs, missing focus/validation/submit feedback) | rushing past operational states | author real labels, tolerant parsing, accessible error summaries, disabled/pending submit states, and input preservation |
+| default broadsheet hairline grid (`1px` rules + `0px` radius + dense columns) on non-editorial subjects | "anti-slop" over-correction turning into a new rigid template | reserve hairline broadsheets for genuine editorial/archival/ledger briefs; match business kind (`place`, `product`, `creative`, `software`) instead |
+| template chrome tics (`A · B · C` middle-dot chains, `WORD — fragment` labels, `→` appended to every button, monospace micro-labels on non-code data) | recognizable generated-page chrome regardless of subject | use plain sentence-case labels, domain-native punctuation, and monospace strictly for real code, IDs, or aligned numeric telemetry |
 
 ## Copy fingerprints
 

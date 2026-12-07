@@ -34,27 +34,44 @@ Do not brainstorm from generic mood words ("minimal", "sleek", "modern"). Apply 
 4. **Anti-Reference Extraction:** name **3 specific tropes** that competitors and default AI outputs fall back on for this prompt (e.g., centered eyebrow+H1+2-CTA hero, 3 tinted-icon feature cards, fake `+24.5%` KPI sparkline banner) and write an explicit `"Do X instead of Y"` structural inversion for each.
 5. **Real-Material Anchor:** start from the ugliest or most authentic piece of real data in the brief (a dense table row, a real product photo, a real CLI error output, a real headline/price) and build the first screen around making *that* material unmistakable.
 
+## 1b. Business-kind routing & deterministic dealing (break "10 runs look the same")
+
+LLMs converge to the same 1–2 safe layouts when picking freely from prose. Before sketching candidates:
+
+1. **Classify the business kind**—the kind decides which visual materials are even eligible:
+   - **`place`** (cafe, bakery, hotel, restaurant, local shop, studio with doors): **real photographs lead**, flat grounds, visit/hours/location visible early—**no dark SaaS shaders, WebGL effects, or technical ledger chrome**.
+   - **`product`** (physical goods): large whole-product photography, distinct views per section, interactive swatch/variant switching—never shrunk inside grey rounded cards.
+   - **`service`** (clinic, agency, law firm, consultancy): real people/work/rooms + honest scope and direct booking/inquiry anatomy.
+   - **`software` / `gaming` / `hardware`**: the live product UI or real artifact leads at true size; dark mode, shaders, and live diagrams are earned here.
+   - **`editorial` / `creative`**: typography, reading measure, or curated visual plates carry structure.
+2. **Name the visitor's real job** (`visit`, `buy`, `book`, `try`, `subscribe`, `hire`, `read`, `operate`, `listen`) and build the sections real businesses in that category actually use (*menu, lineup, catalog, pricing, live demo*) instead of a default `hero → 3 features → stats → CTA`.
+3. **Deal structurally distinct options via `scripts/deal-direction.mjs`:** run `node scripts/deal-direction.mjs deal --kind <kind> --mode <mode> --n 3` (reading `.pixelcraft/history.json` or `$PIXELCRAFT_HISTORY` across projects). It deals distinct `(grammar, world, containment, heading placement, body composition, divider language, button voice, 2 excluded tropes)` so running the same prompt twice produces two genuinely different structures.
+4. **Apply the Mirror Test & First-Viewport Thesis:** ask *"Would a neighboring brief in the same category get this exact combination?"*—if yes, swap one structural axis. Ensure the first viewport is a **thesis, not a header** (someone leaving after one screen can describe a concrete mechanism, object, or offer—not merely a "mood"). Author real-feeling domain assets; never substitute generic gradients, glass, or icon tiles where content belongs.
+
 ## 3. Structural Proof Before Code
 
-Vague prose collapses back into hero-plus-3-cards the moment coding starts. Every pitched direction MUST include three concrete proofs **before** selection:
+Vague prose collapses back into hero-plus-3-cards or a rigid hairline ledger the moment coding starts. Every pitched direction MUST include three concrete proofs **before** selection:
 
-1. **Declared Containment Mode (`Mode 1–5`)** (`references/composition-library.md`) naming how groups separate without box-soup.
+1. **Declared Containment Mode (`Mode 1–5`)** (`references/composition-library.md`) + dealt 6-axis fingerprint (`grammar`, `heading`, `body`, `divider`, `button voice`).
 2. **Compact ASCII layout skeleton** (desktop + narrow/mobile adaptation note) showing exact region geometry, focal anchor, navigation shape, and where the signature element lives.
 3. **Real-copy headline / primary action draft** written in concrete local/domain language (no lorem ipsum, no `"Stop X. Start Y."` clichés, no `"Supercharge your workflow"`, no `"Get Started"` + `"Learn More"` defaults).
 
-Example structural proof fragment:
+Example structural proof fragment (a `place` brief—notice zero SaaS chrome and zero hairline ledger):
 
 ```text
-Containment Mode: Mode 4 (Asymmetric Split / Sticky Specimen) + Mode 2 hairline instrument rail — zero floating cards
+Kind: place | Grammar: photo-chapters | Containment: Mode 3 (Full-Bleed Tonal & Photo Field)
 +------------------------------------------------------------------+
-| [Mark] Field Ledger   Routes | Calibration | Exports    [Cmd+K]  |
-+----------------------+-------------------------------------------+
-| LIVE INSTRUMENT RAIL |  SPECIMEN 042 — Alpine Soil Core (2,180m) |
-| - Core depth: 1.42m  |  [ Interactive depth-profile cross-cut ]  |
-| - Moisture: 18.4%    |                                           |
-| - Last sync: 09:14   |  [ Log core sample ]   [ Export CSV ]     |
-+----------------------+-------------------------------------------+
-Mobile (<640px): Top live summary strip + full-width cross-cut + sticky bottom [Log core sample].
+|  CEDAR ROASTERS                 Menu   Visit   Wholesale         |
++------------------------------------------------------------------+
+|                                                                  |
+|   [ Full-bleed daylight espresso bar photograph — edge to edge ] |
+|                                                                  |
+|   Small-batch roasts every Tuesday in Portland, OR.              |
+|   [ See today's pour-over menu ]                                 |
++------------------------------------------------------------------+
+|  VISIT US — 418 NW Couch St, Portland · Open 7 AM–6 PM daily     |
++------------------------------------------------------------------+
+Mobile (<640px): 4:5 portrait bar photo + headline below + sticky [Visit & Hours] bar.
 ```
 
 ## 4. Design Approval `<HARD-GATE>`
