@@ -17,6 +17,7 @@ Design handoff is translation under uncertainty, not screenshot copying. Visual 
 - Read [references/design-translation.md](references/design-translation.md) for the translation contract, evidence hierarchy, Hybrid Anti-Rigidity Guard, component reuse, token mapping, stack-specific translation, missing states, `< 10m` clean-clone setup, license/account ownership handoff, **Client Autonomy (`No Black-Box Build`)**, handover training & support boundaries, and the visual-qa fidelity loop.
 - Read [references/image-to-code.md](references/image-to-code.md) when translating an approved AI mockup (Mockup-First), screenshot, wireframe, photo, or hybrid multimodal bundle (`PNG + DESIGN.md / JSON / MCP`) into production code on any target stack (Web, Mobile, Desktop, Embedded, Spatial, Game HUD, Email, Document).
 - Read [references/motion-handoff.md](references/motion-handoff.md) when a design/prototype includes triggers, timing, easing, stagger, interruption, focus, or reduced-motion behavior.
+- Read [references/design-md.md](references/design-md.md) when reading, honoring at Authority Level 2, extracting, or exporting a portable root `DESIGN.md` design-system file.
 - Read [references/fidelity-tolerance.md](references/fidelity-tolerance.md) before declaring acceptance tolerance, freezing fixtures, or interpreting visual diffs.
 
 ## Required workflow

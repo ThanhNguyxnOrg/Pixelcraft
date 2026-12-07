@@ -13,6 +13,7 @@ UX precedes styling. Establish user intent, task sequence, state coverage, and r
 ## References
 
 - Read [references/flows-ia.md](references/flows-ia.md) for JTBD, task analysis, connected multi-page flow shape, inline disclosure before modals (zero nested modals), anti-dark-pattern flows (symmetric Accept/Reject, same-channel cancel), IA depth, deep links, and navigation conventions.
+- Read [references/flow-budgets.md](references/flow-budgets.md) when auditing happy-path click/field budgets (KLM + 9 friction-reduction levers) or walking the 14-state unhappy-path recovery-cost matrix.
 - Read [references/cognitive-walkthrough.md](references/cognitive-walkthrough.md) when judging first-use learnability or step-by-step task completion.
 - Read [references/usability-testing.md](references/usability-testing.md) when behavioral uncertainty requires real-user evidence rather than inspection.
 - Read [references/state-matrix.md](references/state-matrix.md) whenever data, network, permission, input, or async behavior exists.
