@@ -250,3 +250,18 @@ All notable changes to Pixelcraft are documented in this file.
 - docs(skills): deepen mobile-native recipes, learn-taste conflict tree, prototype picker code, and CLS root-cause catalog + --click ([48be3a1](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/48be3a18ccca2f13829399e75e2bb786fe910641))
 - docs: list all 21 scripts in README table and sync architecture QA CLI mentions ([490a90d](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/490a90d15a774c22d01984d8078b994ad1c069f2))
 
+## [0.6.0] - 2026-12-07
+
+### Features
+
+- color-journey reference and palette-forge.mjs for one-accent OKLCH palettes ([0caed72](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/0caed7202b729e034a003d97564730498b36fc25))
+- upgrade color-journey & palette-forge with hue shifting, split-toning, eased glow, obsidian noir, and 4-tier ink hierarchy ([e419240](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/e4192402040e5c0ef6318eba3556920d556ac2af))
+- universal 360-degree perceptual hue-shift physics, 4-tier ink/surface tokens, and auto-contrast CTA across all hues ([ce06cfb](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/ce06cfb994b4bd5744de6a890cd786aae2fc825d))
+- add Color & Material Grill branch and Sanzo Wada 2% tension tokens to palette-forge.mjs ([f518ae8](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/f518ae8f00ebc01515c3c94fdd671ae5d6115da7))
+
+### Other changes
+
+- docs(craft): add Anti-AI color craft (Sanzo Wada pigment tension, Albers simultaneous contrast, attention hierarchy) ([e62bfda](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/e62bfdae7db401f25faf29d207d0a7bbc3c5aec3))
+- refactor(craft): replace hardcoded hex/sector tables with continuous perceptual hue-shift physics & split-complement math ([d1a2e52](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/d1a2e528f6953de84fdb4fee94b1fce3fed0a4f7))
+- chore: mark gallery exhibits as linguist-documentation in .gitattributes ([1b78561](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/1b78561362a76aa8754e7de9d8ca8fcb1b5dad23))
+
