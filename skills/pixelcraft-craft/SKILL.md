@@ -26,7 +26,7 @@ Craft is controlled decision-making under constraints. Apply the committed direc
 3. Preserve existing project tokens and component conventions unless explicitly asked to redesign them.
 4. Test choices against real content: long and short strings, empty/error/loading states, dark/light themes, text scaling, RTL/script coverage, and the actual input modality.
 5. Let mode control intensity. Operate prioritizes scanability and consistency; Persuade/Experience can carry stronger composition and imagery; Communicate must survive constrained renderers.
-6. Do not use decoration to hide missing hierarchy. Establish position, scale, weight, spacing, and grouping first.
+6. Do not use decoration to hide missing hierarchy, and do not confuse minimalism with simplicity: strip the unnecessary so the core task shines, while keeping helpful context visible rather than burying common actions behind hidden menus. Establish position, scale, weight, spacing, and grouping first.
 7. Keep platform translation idiomatic: CSS pixels are not pt/dp/sp/native units; desktop windows are not mobile screens; terminal cells and email clients are not browsers.
 8. Measure a craft choice in its own units: text scaling or terminal cells for hierarchy, actual output/client crop for geometry and color, and input-to-feedback or frame stability for motion. A web corpus range is not a quota for native or exported surfaces.
 
@@ -39,7 +39,7 @@ Craft is controlled decision-making under constraints. Apply the committed direc
 | **`B3` Tactile physics, subtle exits & theme switch** | Trigger-anchored `0.95→1.0` overlays, lighter partial-travel exits (`100–130ms`), press compression (`scale(0.97)`), icon scale+blur cross-fade, interruptible live-value Apple Gesture Physics (independent X/Y springs, velocity blending, rubber-band, `>0.11` momentum dismiss), flicker-free 3-state theme switching | `references/motion.md` |
 | **`B4` Luminance elevation, shadow-rings & grain** | Dark `+5–8%` OKLCH `L` steps & `1px` specular edges (`7–12%` white), hue-tinted shadow-ring edges (`1px` ring + contact + ambient on floating overlays), `5–10%` static anti-banding noise on large dark/subtle gradients, `1px` `10%` inset photo/avatar outlines, deliberate color restraint, opaque reduced-transparency fallback | `references/color.md` |
 | **`B5` Forgiving pointer & touch mechanics** | `+6–10` unit invisible hit-slop around compact `24–28` unit icons, Safe Triangle diagonal submenu corridor (or `120–180ms` grace), pointer capture + multi-touch guard on drags/sliders + `Shift`/arrow fine-step | `references/layout.md` |
-| **`B6` Tabular numerals, stable weights & typography** | Cross-platform tabular figures (`tnum`) on counters/timers/prices/tables, zero hover/selected `font-weight` layout jitter, and true glyphs (`−` `U+2212`, `“ ”`, `…`, `–`, `×`, `&nbsp;` for units/shortcuts) | `references/typography.md` |
+| **`B6` Optical tracking, tabular numerals & typography** | Size-specific tracking & inverse leading (tighten tracking and leading on large display type; loosen slightly on small body/UI text; build hierarchy from coupled `weight + size + leading`), cross-platform tabular figures (`tnum`) on counters/timers/prices/tables, zero hover/selected `font-weight` layout jitter, and true glyphs (`−` `U+2212`, `“ ”`, `…`, `–`, `×`, `&nbsp;` for units/shortcuts) | `references/typography.md` |
 
 ## Anti-boxiness separation & positive-paired neo-slop refusals ("Do X instead of Y")
 
