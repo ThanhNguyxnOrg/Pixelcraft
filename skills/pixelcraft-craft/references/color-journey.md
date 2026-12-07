@@ -72,6 +72,19 @@ Emits CSS custom properties (hue-shifted ramp, split-toned `light-dark()` surfac
 | Reverse scroll | Link directly to scroll progress (scrubbed) | One-shot animation that breaks on scroll back |
 | Reduced motion | Render the illuminated resting state statically | Strip the color lighting with the motion |
 
+## Anti-AI color craft (Sanzo Wada + Albers + attention hierarchy)
+
+Correct OKLCH math still looks "AI-generated" if wrapped in AI color clichés. Break the fingerprint deliberately:
+
+- **Attention hierarchy over uniform polish:** never light up every section. Keep 70%+ of the page in quiet, flat pigment (warm paper or matte obsidian) so **one** color plate or focal action commands the entire viewport.
+- **Pigment & tension pairing (Sanzo Wada principle):** avoid monochrome-everything (11 shades of one digital hue). Pair a lead pigment with an earthy/unexpected anchor and at most one tiny (<3% area) tension accent:
+  - **Pink / Rose:** Cameo/Carmine rose + **Oxblood-Plum (`#260c14`)** + unbleached paper (`#f6efe8`) + tiny olive-moss (`#3b4d2b`) punctuation.
+  - **Green:** Emerald/Viridian + **Raw Umber / Deep Pine** + warm chalk (`#f5f1e8`) + tiny vermilion/ochre mark.
+  - **Blue:** Cobalt/Cerulean + **Abyssal Indigo** + bone paper + tiny warm terracotta/amber signal.
+  - **Yellow / Ochre:** Saffron/Amber + **Charcoal-Indigo** + warm ivory + tiny carmine dot.
+- **Albers simultaneous contrast:** judge every accent *against its actual neighbor*, never in isolation. Dusty pink looks sugary on `#fff` but luminous beside deep oxblood; pale mint looks washed out on white but crisp beside deep pine.
+- **Editorial color-blocking ≠ atmospheric glow:** solid, flat pigment bands with hairline rules often beat radial glows. Never combine `dark canvas + bottom neon orb + pill eyebrow badge + gradient-clipped H1 + glass nav + 3 rounded metric cards`—that stack is the #1 AI-slop tell.
+
 ## 5-point visual audit
 
 1. **Squint test:** blur the capture—one dominant light/accent zone must lead.
