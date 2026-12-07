@@ -39,10 +39,11 @@ function Progress() {
   );
 }
 
-export function Header() {
+export function Header({ onOpenPalette }: { onOpenPalette?: () => void }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
+  const { paused, setPaused } = useMotionPause();
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
@@ -74,7 +75,7 @@ export function Header() {
         Skip to content
       </a>
       <div
-        className={`gborder mx-auto flex h-14 max-w-[72rem] items-center gap-3 rounded-full px-2.5 backdrop-blur-xl transition-colors duration-200 motion-reduce:transition-none ${scrolled ? "bg-void/80 shadow-lift" : "bg-void/50"}`}
+        className={`gborder mx-auto flex h-14 max-w-[72rem] items-center gap-2 rounded-full px-2.5 backdrop-blur-xl transition-colors duration-200 motion-reduce:transition-none sm:gap-2.5 ${scrolled ? "bg-void/80 shadow-lift" : "bg-void/50"}`}
       >
         <a
           href="#top"
@@ -98,7 +99,7 @@ export function Header() {
               <li key={href}>
                 <a
                   href={href}
-                  className="inline-flex min-h-10 items-center rounded-full px-3.5 text-[0.9375rem] text-ink-muted transition-colors hover:bg-white/8 hover:text-ink motion-reduce:transition-none"
+                  className="inline-flex min-h-10 items-center rounded-full px-3 text-[0.9375rem] text-ink-muted transition-colors hover:bg-white/8 hover:text-ink motion-reduce:transition-none"
                 >
                   {label}
                 </a>
@@ -106,9 +107,37 @@ export function Header() {
             ))}
           </ul>
         </nav>
+        {onOpenPalette ? (
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            aria-label="Quick jump to skills, scripts, and sections (Ctrl+K)"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/12 px-3 font-mono text-[0.75rem] text-ink-muted transition-colors hover:border-white/30 hover:bg-white/6 hover:text-ink max-xl:ms-auto motion-reduce:transition-none"
+          >
+            <PixelIcon name="search" size={12} />
+            <span className="hidden sm:inline">Jump</span>
+            <kbd className="hidden rounded border border-white/15 px-1.5 py-0.5 text-[0.6875rem] text-ink-faint md:inline">
+              ⌘K
+            </kbd>
+          </button>
+        ) : null}
+        <button
+          type="button"
+          aria-pressed={paused}
+          onClick={() => setPaused(!paused)}
+          aria-label={paused ? "Resume page motion" : "Pause page motion"}
+          title={paused ? "Resume page motion" : "Pause page motion"}
+          className={`inline-flex size-10 items-center justify-center rounded-full border transition-colors motion-reduce:transition-none ${
+            paused
+              ? "border-action bg-action/15 text-action"
+              : "border-white/12 text-ink-muted hover:border-white/30 hover:bg-white/6 hover:text-ink"
+          }`}
+        >
+          <PixelIcon name={paused ? "play" : "pause"} size={11} />
+        </button>
         <a
           href={REPO_URL}
-          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-action px-5 font-mono text-[0.8125rem] font-medium text-on-action shadow-glow-action transition-[background-color,transform] duration-150 hover:bg-ink active:scale-[0.97] max-xl:ms-auto motion-reduce:transition-none"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-action px-4 font-mono text-[0.8125rem] font-medium text-on-action shadow-glow-action transition-[background-color,transform] duration-150 hover:bg-ink active:scale-[0.97] sm:px-5 motion-reduce:transition-none"
         >
           <PixelIcon name="star" size={12} />
           <span className="max-sm:sr-only">GitHub</span>

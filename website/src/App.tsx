@@ -2,6 +2,7 @@ import { MotionConfig } from "motion/react";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Footer, Header } from "./components/Chrome";
 import { Authority } from "./components/Authority";
+import { CommandPalette } from "./components/CommandPalette";
 import { Faq } from "./components/Faq";
 import { Floor } from "./components/Floor";
 import { Masthead } from "./components/Hero";
@@ -20,6 +21,7 @@ const Gallery = lazy(loadGallery);
 
 export default function App() {
   const [paused, setPaused] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useGlobalMotion(root, paused);
 
@@ -28,6 +30,17 @@ export default function App() {
       void loadGallery();
     }, 120);
     return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   return (
@@ -39,7 +52,11 @@ export default function App() {
           data-motion={paused ? "paused" : "running"}
           className="min-h-screen bg-void text-ink"
         >
-          <Header />
+          <Header onOpenPalette={() => setPaletteOpen(true)} />
+          <CommandPalette
+            open={paletteOpen}
+            onClose={() => setPaletteOpen(false)}
+          />
           <main id="main">
             <Masthead />
             <MotionDemos />

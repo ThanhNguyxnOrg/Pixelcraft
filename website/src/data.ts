@@ -76,10 +76,10 @@ export const PHASES: Phase[] = [
   {
     id: "plan",
     name: "Plan",
-    does: "Map the existing repository systematically, or intake a greenfield brief and justify the stack with a weighted matrix.",
+    does: "Read .pixelcraft/lessons.md, map the repository or run one-question-at-a-time Grill-Me discovery, justify the stack, and lock acceptance thresholds.",
     skills: ["pixelcraft-plan"],
-    artifact: ".pixelcraft/plan.md",
-    gate: "No visual direction before stack, constraints, and ownership are recorded.",
+    artifact: ".pixelcraft/plan.md · acceptance.json",
+    gate: "No visual direction before stack, thresholds, and verify contract are recorded.",
   },
   {
     id: "frame",
@@ -92,15 +92,15 @@ export const PHASES: Phase[] = [
   {
     id: "diverge",
     name: "Diverge",
-    does: "Sample 3–5 far-apart directions with conventional-choice probabilities, score them, and log why each loser lost.",
+    does: "Deal 3–5 far-apart directions with deal-direction.mjs across containment modes, score them, and log why each loser lost.",
     skills: ["pixelcraft-direction", "pixelcraft-brandkit"],
-    artifact: ".pixelcraft/history.json",
-    gate: "Every pair of directions differs on at least three axes. Approved designs are never rediverged.",
+    artifact: ".pixelcraft/history.json · ASCII / mockups",
+    gate: "Every pair differs on at least three axes. Pre-code approval required; approved designs are never rediverged.",
   },
   {
     id: "specify",
     name: "Specify",
-    does: "Write the direction card, DTCG tokens, flows, and the state matrix before component trivia.",
+    does: "Commit the direction card, DTCG 2025.10 tokens, portable root DESIGN.md, KLM flow budgets, and the 14-state recovery matrix.",
     skills: [
       "pixelcraft-tokens",
       "pixelcraft-ux",
@@ -108,13 +108,13 @@ export const PHASES: Phase[] = [
       "pixelcraft-dataviz",
       "pixelcraft-handoff",
     ],
-    artifact: "direction card · tokens.json",
-    gate: "One signature element, explicit taboos, and every empty, loading, error, and offline state named.",
+    artifact: "direction.md · tokens.json · DESIGN.md",
+    gate: "One signature element, positive-paired taboos, click/field budgets, and every unhappy-path state named.",
   },
   {
     id: "build",
     name: "Build",
-    does: "Translate the direction idiomatically into the actual stack, with the floor applied by default rather than as cleanup.",
+    does: "Translate the direction idiomatically into the actual stack, with the floor applied by default and zero TODO stubs or dead handlers.",
     skills: [
       "pixelcraft-web",
       "pixelcraft-mobile",
@@ -123,26 +123,26 @@ export const PHASES: Phase[] = [
       "+9 more",
     ],
     artifact: "code in the resolved stack",
-    gate: "Version-sensitive APIs are checked against official docs; no floating @latest in CI.",
+    gate: "Version-sensitive APIs are verified against official docs; reproducible lockfiles committed.",
   },
   {
     id: "verify",
     name: "Verify",
-    does: "Slop scan, heuristic critique, accessibility and state review, then rendered capture through the finish gate.",
+    does: "Run pixelcraft verify (conformance, slop-scan --fail-on p2, cross-platform CLIs, acceptance rubric), rendered capture, and targeted steering passes.",
     skills: [
       "pixelcraft-review",
       "pixelcraft-visual-qa",
       "pixelcraft-accessibility",
     ],
-    artifact: "slop-scan.mjs · shoot.mjs · finish-gate.mjs",
-    gate: "At most three repair rounds, then remaining defects are reported as OPEN.",
+    artifact: "verify-loop.mjs · shoot.mjs · finish-gate.mjs",
+    gate: "Scan-until-clean on deterministic checks; monotonic accept ledger blocks regressions.",
   },
   {
     id: "report",
     name: "Report",
-    does: "State decisions, the selected direction and why, verification by evidence label, waivers, and open risks.",
+    does: "Record newly learned lessons in .pixelcraft/lessons.md and report the 3-tier Studio verdict with every claim labeled by evidence.",
     skills: ["pixelcraft"],
-    artifact: "final report",
+    artifact: "final report · .pixelcraft/lessons.md",
     gate: "No claim of visual quality because the app compiled or a page loaded.",
   },
 ];
@@ -625,7 +625,7 @@ export const AUTHORITY: { rank: number; name: string; detail: string }[] = [
     rank: 2,
     name: "Your project",
     detail:
-      "Existing design system, tokens, components, content, and conventions.",
+      "Existing design system, root DESIGN.md, tokens, components, content, and conventions.",
   },
   {
     rank: 3,
@@ -646,42 +646,146 @@ export const AUTHORITY: { rank: number; name: string; detail: string }[] = [
   },
 ];
 
-export type Tool = { id: string; file: string; blurb: string; command: string };
+export type ToolCategory = "Verify & QA" | "Tokens & Handoff" | "Direction";
+
+export type Tool = {
+  id: string;
+  file: string;
+  skill: string;
+  category: ToolCategory;
+  blurb: string;
+  command: string;
+};
 
 export const TOOLS: Tool[] = [
   {
     id: "scan",
     file: "slop-scan.mjs",
+    skill: "pixelcraft-review",
+    category: "Verify & QA",
     blurb:
-      "Static scan for the fingerprints models converge on. Prints file:line, severity, and a fix.",
-    command: "node slop-scan.mjs <dir> [--json] [--waivers FILE]",
+      "Static scan across 62 UI extensions for fingerprints models converge on. Prints file:line, severity, and a fix.",
+    command:
+      "node skills/pixelcraft-review/scripts/slop-scan.mjs <dir> --fail-on p2 [--json]",
   },
   {
     id: "shoot",
     file: "shoot.mjs",
+    skill: "pixelcraft-visual-qa",
+    category: "Verify & QA",
     blurb:
-      "Captures rendered pages at three breakpoints with Playwright when it is installed.",
-    command: "node shoot.mjs <url|file|dir> --out visual-qa",
+      "Captures rendered pages at three breakpoints, light/dark/reduced-motion modes, and Tab focus probes.",
+    command:
+      "node skills/pixelcraft-visual-qa/scripts/shoot.mjs <url|file> --keyboard --out visual-qa",
   },
   {
     id: "inventory",
     file: "style-inventory.mjs",
+    skill: "pixelcraft-visual-qa",
+    category: "Verify & QA",
     blurb:
-      "Measures rendered type, color, estimated geometry, motion signals, and payload.",
-    command: "node style-inventory.mjs <url|file> --out inventory.json",
+      "Measures rendered type, color clusters, estimated geometry, motion signals, and payload.",
+    command:
+      "node skills/pixelcraft-visual-qa/scripts/style-inventory.mjs <url|file> --out inventory.json",
   },
   {
     id: "gate",
     file: "finish-gate.mjs",
+    skill: "pixelcraft-visual-qa",
+    category: "Verify & QA",
     blurb:
-      "Checks that evidence is complete before a UI change is called done.",
-    command: "node finish-gate.mjs evidence.json",
+      "Surface-typed evidence manifest gate that rejects reused screenshots and lazy n/a excuses.",
+    command:
+      "node skills/pixelcraft-visual-qa/scripts/finish-gate.mjs visual-qa/evidence.json",
   },
   {
     id: "tokens",
     file: "export-tokens.mjs",
-    blurb: `Exports DTCG 2025.10 design tokens to ${repoMeta.totalTokenFormats} targets with no dependencies.`,
-    command: "node export-tokens.mjs tokens.json --format all",
+    skill: "pixelcraft-tokens",
+    category: "Tokens & Handoff",
+    blurb: `Exports DTCG 2025.10 design tokens ($root, $deprecated, modes) to ${repoMeta.totalTokenFormats} targets with zero dependencies.`,
+    command:
+      "node skills/pixelcraft-tokens/scripts/export-tokens.mjs tokens.json --format all",
+  },
+  {
+    id: "verify-loop",
+    file: "verify-loop.mjs",
+    skill: "pixelcraft-visual-qa",
+    category: "Verify & QA",
+    blurb:
+      "Unified verification runner (pixelcraft verify): checks direction/token conformance, slop-scan, platform CLIs, acceptance rubric, and monotonic regressions.",
+    command:
+      "node skills/pixelcraft-visual-qa/scripts/verify-loop.mjs --target src [--json]",
+  },
+  {
+    id: "design-md",
+    file: "export-design-md.mjs",
+    skill: "pixelcraft-tokens",
+    category: "Tokens & Handoff",
+    blurb:
+      "Exports DTCG .pixelcraft/tokens.json and optional .pixelcraft/direction.md into a portable root DESIGN.md readable by any coding agent.",
+    command:
+      "node skills/pixelcraft-tokens/scripts/export-design-md.mjs --tokens .pixelcraft/tokens.json --out DESIGN.md",
+  },
+  {
+    id: "deal",
+    file: "deal-direction.mjs",
+    skill: "pixelcraft-direction",
+    category: "Direction",
+    blurb:
+      "Deterministically deals 3–5 contrasting 8-axis visual directions filtered by business kind and cleared against cross-project history.",
+    command:
+      "node skills/pixelcraft-direction/scripts/deal-direction.mjs deal --kind software --n 3",
+  },
+  {
+    id: "acceptance",
+    file: "check-acceptance.mjs",
+    skill: "pixelcraft-review",
+    category: "Verify & QA",
+    blurb:
+      "Studio Acceptance Checklist & Hybrid Weighted 100-Point Rubric across 14 platforms enforcing Rule #0.3 rendered evidence.",
+    command:
+      "node skills/pixelcraft-review/scripts/check-acceptance.mjs --init web --out .pixelcraft/acceptance.json",
+  },
+  {
+    id: "contrast",
+    file: "check-contrast.mjs",
+    skill: "pixelcraft-visual-qa",
+    category: "Verify & QA",
+    blurb:
+      "Exact WCAG 2.2 luminance contrast + APCA Lc (SAPC 0.0.98G-4g) directly on DTCG token JSON across modes.",
+    command:
+      "node skills/pixelcraft-visual-qa/scripts/check-contrast.mjs tokens.json --mode dark [--json]",
+  },
+  {
+    id: "email",
+    file: "check-email.mjs",
+    skill: "pixelcraft-visual-qa",
+    category: "Verify & QA",
+    blurb:
+      "HTML email QA: Gmail 102 KB clip threshold, Outlook Word-engine unsafe CSS, WebP/SVG traps, plaintext parity, and RFC 8058 headers.",
+    command:
+      "node skills/pixelcraft-visual-qa/scripts/check-email.mjs receipt.html --plaintext receipt.txt",
+  },
+  {
+    id: "tui",
+    file: "check-tui.mjs",
+    skill: "pixelcraft-visual-qa",
+    category: "Verify & QA",
+    blurb:
+      "Terminal QA: inspects output under NO_COLOR=1 and non-TTY pipes for ANSI leaks, UAX #29 grapheme widths, and clean teardown.",
+    command:
+      "node skills/pixelcraft-visual-qa/scripts/check-tui.mjs --cols 80 -- ./my-cli status",
+  },
+  {
+    id: "pdf",
+    file: "check-pdf.mjs",
+    skill: "pixelcraft-visual-qa",
+    category: "Verify & QA",
+    blurb:
+      "Static PDF binary inspector for PDF/UA-1, PDF/UA-2/WTPDF structure markers, embedded fonts, ToUnicode CMap, and PDF/X prepress gates.",
+    command:
+      "node skills/pixelcraft-visual-qa/scripts/check-pdf.mjs invoice.pdf [--prepress]",
   },
 ];
 
@@ -723,8 +827,8 @@ export const COMMANDS: { cmd: string; does: string }[] = [
 
 export const FAQ: { q: string; a: string }[] = [
   {
-    q: "Does it replace my design system?",
-    a: "No. The authority order puts your brief and your existing project conventions above Pixelcraft’s own guidance. If they conflict, the agent flags it instead of silently replacing your decision.",
+    q: "Does it replace my design system or DESIGN.md?",
+    a: "No. Authority level 2 puts your existing design system, root DESIGN.md, tokens, and components above Pixelcraft’s own guidance. If they conflict, the agent flags it instead of silently replacing your decision—and can export a portable DESIGN.md from your DTCG tokens.",
   },
   {
     q: "What if my design is already approved?",
@@ -737,6 +841,10 @@ export const FAQ: { q: string; a: string }[] = [
   {
     q: "Does a clean scan mean the design is good?",
     a: "No, and the scanner says so on every run. A zero score means only that the known fingerprints were not detected. That is why every claim in a Pixelcraft report carries one of five evidence labels.",
+  },
+  {
+    q: "Can verification run automatically before an agent stops?",
+    a: "Yes. Run pixelcraft init-hook --agent <host|all|git> to wire pixelcraft verify into native agent stop-hooks (Claude Code, Cursor, Gemini CLI, Copilot, Codex, Droid, Kiro, Windsurf, Cline) or a universal Git pre-commit fallback.",
   },
   {
     q: "What does installing change in my project?",

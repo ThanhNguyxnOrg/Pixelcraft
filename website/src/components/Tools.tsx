@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   COMMANDS,
   GALLERY,
@@ -6,6 +7,8 @@ import {
   SHOOT_BREAKPOINTS,
   TOKEN_FORMATS,
   TOOLS,
+  TOTAL_SCRIPTS,
+  type ToolCategory,
 } from "../data";
 import { PixelIcon, SectionHead, SpotTile } from "./pixel";
 
@@ -17,15 +20,57 @@ const SEV: Record<string, string> = {
 };
 const scan = GALLERY[0].scanBefore;
 
-// Output of `export-tokens.mjs ... --format css` on assets/tokens.example.json (first lines).
-const TOKEN_SAMPLE = [
-  ":root {",
-  "  --color-brand: oklch(0.55 0.16 250);",
-  "  --color-ink: oklch(0.22 0.02 265);",
-  "  --space-base: 4px;",
-  "  --radius-medium: 10px;",
-  "  --motion-duration-fast: 120ms;",
-  "}",
+type TokenPreviewId = "css" | "tailwind" | "design-md";
+
+const TOKEN_PREVIEWS: Record<
+  TokenPreviewId,
+  { label: string; script: string; lines: string[] }
+> = {
+  css: {
+    label: "CSS",
+    script: "export-tokens.mjs --format css",
+    lines: [
+      ":root {",
+      "  --color-brand: oklch(0.55 0.16 250);",
+      "  --color-ink: oklch(0.22 0.02 265);",
+      "  --space-base: 4px;",
+      "  --radius-medium: 10px;",
+      "  --motion-duration-fast: 120ms;",
+      "}",
+    ],
+  },
+  tailwind: {
+    label: "Tailwind v4",
+    script: "export-tokens.mjs --format tailwind",
+    lines: [
+      "@theme {",
+      "  --color-brand: oklch(0.55 0.16 250);",
+      "  --color-ink: oklch(0.22 0.02 265);",
+      "  --spacing-base: 4px;",
+      "  --radius-medium: 10px;",
+      "}",
+    ],
+  },
+  "design-md": {
+    label: "DESIGN.md",
+    script: "export-design-md.mjs --out DESIGN.md",
+    lines: [
+      "# DESIGN.md — Sample System",
+      "## Colors",
+      "| Token | Value | Role / Notes |",
+      "| `color.brand` | `oklch(0.55 0.16 250)` | Primary subject accent |",
+      "## Do's and Don'ts",
+      "- Do consume semantic tokens over raw hex literals.",
+    ],
+  },
+};
+
+type ToolFilter = "All" | ToolCategory;
+const TOOL_FILTERS: ToolFilter[] = [
+  "All",
+  "Verify & QA",
+  "Tokens & Handoff",
+  "Direction",
 ];
 
 function Head({ i }: { i: number }) {
@@ -46,6 +91,27 @@ function Head({ i }: { i: number }) {
 }
 
 export function Tools() {
+  const [tokenPreview, setTokenPreview] = useState<TokenPreviewId>("css");
+  const [toolFilter, setToolFilter] = useState<ToolFilter>("All");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const visibleTools =
+    toolFilter === "All"
+      ? TOOLS
+      : TOOLS.filter((t) => t.category === toolFilter);
+
+  const copyCmd = async (id: string, command: string) => {
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopiedId(id);
+      window.setTimeout(() => {
+        setCopiedId((cur) => (cur === id ? null : cur));
+      }, 1800);
+    } catch {
+      // Clipboard API unavailable in restricted contexts; command stays selectable.
+    }
+  };
+
   const device = (w: number, h: number) => {
     const k = 120 / 1440;
     return {
@@ -53,18 +119,22 @@ export function Tools() {
       height: Math.round(h * k * (w > 1000 ? 1 : 1.9)),
     };
   };
+
+  const activePreview = TOKEN_PREVIEWS[tokenPreview];
+
   return (
     <section id="tools" aria-labelledby="tools-title" className="relative">
       <div className="mx-auto max-w-[88rem] px-5 py-24 sm:px-8 lg:py-36">
         <SectionHead
           id="tools-title"
           kicker="Scripts that actually run"
-          title="Not just prose. Five tools you can execute."
+          title={`Not just prose. ${TOTAL_SCRIPTS} tools you can execute.`}
         >
           <p>
-            Skills are instructions, but five of them ship zero-dependency
-            scripts. They are what turns “looks fine” into a number, a
-            screenshot, or an exit code.
+            Skills are instructions, backed by {TOTAL_SCRIPTS} zero-dependency
+            Node.js scripts across direction dealing, DTCG and DESIGN.md export,
+            multi-stack scanning, and rendered QA. They turn “looks fine” into a
+            number, a screenshot, or an exit code.
           </p>
         </SectionHead>
 
@@ -125,9 +195,9 @@ export function Tools() {
                       style={d}
                       className="rounded-[10px] border-2 border-action/70 bg-action/8"
                     />
-                    <figcaption className="text-center font-mono text-[0.6875rem] leading-tight text-ink-faint">
-                      {b.label}
-                      <span className="block tabular">
+                    <figcaption className="flex flex-col items-center font-mono text-[0.6875rem] leading-tight text-ink-faint">
+                      <span>{b.label}</span>
+                      <span className="tabular">
                         {b.w}×{b.h}
                       </span>
                     </figcaption>
@@ -156,8 +226,35 @@ export function Tools() {
 
           <SpotTile className="rounded-card p-7 sm:p-8 lg:col-span-3">
             <Head i={4} />
-            <pre className="mt-6 overflow-x-auto rounded-tile bg-void/60 p-5 text-[0.8125rem] leading-relaxed text-ink-muted">
-              <code>{TOKEN_SAMPLE.join("\n")}</code>
+            <div
+              role="group"
+              aria-label="Token output format preview"
+              className="mt-5 flex flex-wrap items-center gap-1.5"
+            >
+              {(Object.keys(TOKEN_PREVIEWS) as TokenPreviewId[]).map((id) => {
+                const active = tokenPreview === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setTokenPreview(id)}
+                    className={`min-h-9 rounded-full border px-3.5 font-mono text-[0.75rem] transition-colors duration-150 motion-reduce:transition-none ${
+                      active
+                        ? "border-action bg-action text-on-action"
+                        : "border-white/12 text-ink-muted hover:border-white/30 hover:text-ink"
+                    }`}
+                  >
+                    {TOKEN_PREVIEWS[id].label}
+                  </button>
+                );
+              })}
+              <span className="ms-auto font-mono text-[0.6875rem] text-ink-faint">
+                {activePreview.script}
+              </span>
+            </div>
+            <pre className="mt-3 overflow-x-auto rounded-tile bg-void/60 p-5 text-[0.8125rem] leading-relaxed text-ink-muted">
+              <code>{activePreview.lines.join("\n")}</code>
             </pre>
             <ul className="mt-5 flex flex-wrap gap-1.5">
               {TOKEN_FORMATS.map((f) => (
@@ -168,6 +265,9 @@ export function Tools() {
                   {f}
                 </li>
               ))}
+              <li className="rounded-full border border-action/40 px-3 py-1 font-mono text-[0.75rem] text-ink">
+                DESIGN.md
+              </li>
             </ul>
           </SpotTile>
 
@@ -194,7 +294,100 @@ export function Tools() {
           </SpotTile>
         </div>
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-12 lg:items-center">
+        {/* Hairline index of all 13 zero-dependency scripts (Mode 2: zero nested cards). */}
+        <div className="mt-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-pixel text-[0.75rem] tracking-[0.06em] text-action uppercase">
+                Complete script ledger · {TOOLS.length} CLIs
+              </p>
+              <p className="mt-2 max-w-[54ch] text-[0.9375rem] leading-relaxed text-ink-muted">
+                Every script is zero-dependency Node.js (≥ 18) and supports{" "}
+                <code className="text-ink">--help</code>. Run them individually
+                or orchestrate QA through{" "}
+                <code className="text-ink">pixelcraft verify</code>.
+              </p>
+            </div>
+            <fieldset>
+              <legend className="sr-only">Filter scripts by role</legend>
+              <div className="flex flex-wrap gap-1.5">
+                {TOOL_FILTERS.map((cat) => {
+                  const selected = toolFilter === cat;
+                  const count =
+                    cat === "All"
+                      ? TOOLS.length
+                      : TOOLS.filter((t) => t.category === cat).length;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setToolFilter(cat)}
+                      className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 font-mono text-[0.75rem] transition-colors duration-150 motion-reduce:transition-none ${
+                        selected
+                          ? "border-action bg-action text-on-action"
+                          : "border-white/12 text-ink-muted hover:border-white/30 hover:text-ink"
+                      }`}
+                    >
+                      {cat}
+                      <span
+                        className={`tabular ${selected ? "text-on-action" : "text-ink-faint"}`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          </div>
+
+          <ul className="mt-6 border-t border-line-strong">
+            {visibleTools.map((t) => {
+              const copied = copiedId === t.id;
+              return (
+                <li
+                  key={t.id}
+                  id={`tool-${t.id}`}
+                  className="grid gap-3 border-b border-line py-4 sm:py-5 lg:grid-cols-[15rem_1fr_auto] lg:items-center lg:gap-6"
+                >
+                  <div className="min-w-0">
+                    <p className="font-mono text-[0.9375rem] font-medium text-ink">
+                      {t.file}
+                    </p>
+                    <p className="mt-1 font-mono text-[0.75rem] text-ink-faint">
+                      {t.skill}
+                    </p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[0.875rem] leading-relaxed text-ink-muted">
+                      {t.blurb}
+                    </p>
+                    <code className="mt-2 block overflow-x-auto text-[0.75rem] whitespace-nowrap text-action/90">
+                      $ {t.command}
+                    </code>
+                  </div>
+                  <div className="flex items-center gap-2 lg:justify-end">
+                    <button
+                      type="button"
+                      onClick={() => void copyCmd(t.id, t.command)}
+                      aria-label={`Copy command for ${t.file}`}
+                      className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 font-mono text-[0.75rem] text-ink transition-colors duration-150 hover:border-action hover:text-action motion-reduce:transition-none"
+                    >
+                      <PixelIcon name={copied ? "check" : "copy"} size={11} />
+                      {copied ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="sr-only" aria-live="polite">
+            {copiedId ? `Copied command for ${copiedId}.` : ""}
+          </p>
+        </div>
+
+        <div className="mt-16 grid gap-6 lg:grid-cols-12 lg:items-center">
           <div className="min-w-0 lg:col-span-4">
             <p className="font-pixel text-[0.75rem] tracking-[0.06em] text-ink-faint uppercase">
               Installed for Claude Code
