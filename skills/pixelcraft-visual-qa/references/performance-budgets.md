@@ -78,3 +78,20 @@ Watch for two recurring live-production regressions:
 ## Style inventory evidence
 
 Use `scripts/style-inventory.mjs` when a browser runtime is available. Its JSON output separates typography, palette, layout geometry, cursor/motion signals, initial/deferred payload and resource-type breakdowns, and basic semantic checks so critique starts from measurements rather than taste adjectives.
+
+## CLS root-cause & fix catalog (`check-cls.mjs`)
+
+Run `node scripts/check-cls.mjs <url> --network slow4g --record-video` (and `--click "<selector>"` for interactive flows), then fix the **root cause** rather than papering over symptoms with arbitrary `min-height`:
+
+| Root cause | Signal in `cls-report.json` | Root-cause fix (never band-aid) |
+|---|---|---|
+| **Webfont metric swap** | Headings/body shift `200–1200ms` after load | Self-host `.woff2`, pair `font-display: swap` (or `optional` for body) with matched `@font-face` `size-adjust`, `ascent-override`, `descent-override`, `line-gap-override` |
+| **Unsized media / embeds** | `img`, `video`, `iframe`, or sibling below jumps when media decodes | Always set explicit `width`/`height` attributes and CSS `aspect-ratio` on media and embed wrappers |
+| **Late cookie / promo / auth banner** | Entire `<main>` shifts down by `48–96px` | Mount banners as `position: fixed` overlays (non-pushing) or reserve their exact height server-side |
+| **Async data / skeleton mismatch** | List or card block snaps vertically after fetch resolves | Match skeleton row count, line height, and padding 1:1 to real data; never render `0px` empty containers before fetch |
+| **Client-only hydration branch** | Auth button / nav badge / locale label pops in after hydration | Render neutral-width server placeholder matching final width (`min-width` / `tabular-nums`) or move state to SSR cookies |
+| **Scrollbar appearance jump** | Centered content shifts horizontally `15px` when page grows or modal opens | Set `scrollbar-gutter: stable` on `html` and avoid toggling `overflow: hidden` without gutter compensation |
+| **Inline validation / toast push** | Form submit or delayed error banner pushes buttons down (`>500ms` after click) | Reserve an inline error slot (`min-height: 1.25em`) or surface transient feedback in a fixed overlay toast |
+
+After fixing, re-run `check-cls.mjs` and verify zero regression with `node scripts/check-cls.mjs --compare before/cls-report.json after/cls-report.json`.
+

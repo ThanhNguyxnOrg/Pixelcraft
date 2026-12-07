@@ -56,4 +56,9 @@ export function createEffectRuntime(renderStatic: (t: number) => void, startLoop
 }
 ```
 
+## 3D/WebGL readability & layered cutout relighting
+
+- **Keep foreground copy legible under moving 3D lighting:** When a Three.js/WebGPU camera or sky light shifts behind text, mount a localized directional sibling scrim (never a full-screen dark veil) tuned to the brightest frame along the camera path, and verify worst-case contrast with `shoot-scroll.mjs` (`pixelcraft-visual-qa`).
+- **Relight & animate genuine alpha cutouts:** Pair a clean background plate with a verified transparent PNG cutout (checked on both light and dark grounds for matte halos); drive subtle specular relighting or ink-line reveals from normalized fine-pointer coordinates `(hover: hover) and (pointer: fine)` while keeping the resting static composition complete for touch and `prefers-reduced-motion: reduce`.
+
 Record asset provenance and never bundle third-party example textures/models without license verification.
