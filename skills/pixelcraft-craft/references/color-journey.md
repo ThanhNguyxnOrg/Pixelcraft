@@ -15,6 +15,22 @@ Use when a page's color feels flat, "Tailwind default", or AI-generic; when buil
 | 7 | **Material response** | Pair colored light with **3-layer chromatic shadows** (umbra + penumbra + ambient in shadow hue, never `rgba(0,0,0)`), **1px directional specular rim** facing the light source, and `backdrop-filter: blur(...) saturate(160%)`. | Floating navs/buttons looking pasted on top of the light |
 | 8 | **Optical grain** | `4–8%` static fine grain blended with `overlay` or `soft-light`. | 8-bit banding on dark or subtle gradients |
 
+## 360° perceptual hue-shift map (works for every hue family)
+
+Never apply one blind hue-shift sign around the wheel—blue and orange bend in *opposite* directions under real light:
+
+| Hue family (OKLCH `H`) | Shadow shift (`700–950`) | Highlight shift (`50–300`) | Failure prevented |
+|---|---|---|---|
+| **Crimson / Red (`0–30°`)** | `-14°` → deep wine/burgundy | `+18°` → coral/peach | Chalky pink highlights & muddy brown shadows |
+| **Orange / Amber (`30–70°`)** | `-18°` → oxblood/espresso | `+16°` → sunlit gold/peach | Flat traffic-cone orange |
+| **Yellow / Gold (`70–115°`)** | `-20°` → rich ochre/amber | `+6°` → warm ivory/cream | Sickly muddy olive-green shadows |
+| **Emerald / Green (`115–175°`)** | `+22°` → deep pine/teal | `-16°` → sunlit lime-mint | Flat neon or murky swamp shadows |
+| **Teal / Cyan (`175–225°`)** | `+24°` → abyssal cobalt | `-12°` → ice-aqua | Washed-out hospital cyan |
+| **Cobalt / Blue (`225–275°`)** | `+16°` → deep ultramarine/indigo | `-22°` → luminous cyan-sky | Plastic Tailwind-default blue |
+| **Indigo / Violet (`275–325°`)** | `-16°` → midnight indigo | `+14°` → orchid-lavender | Generic AI purple-neon |
+| **Magenta / Rose (`325–360°`)** | `-16°` → deep plum | `+20°` → warm blush-coral | Harsh hot-pink glare |
+| **Achromatic / Black / White (`C < 0.03`)** | Cool or warm shadow (`255°` / `38°`, `C ≈ 0.008`) | Opposite-temp highlight (`72°` / `212°`) | Hollow `#000` / dull `#222` dead grays |
+
 ## Grading "Black" (Obsidian / Noir)
 
 True black (`#000000`) everywhere looks hollow; flat `#111/#222/#333` looks dull. Grade black by controlling **temperature + specular light**:
