@@ -95,6 +95,102 @@ function groupedFindings(findings: ScanFinding[]) {
   );
 }
 
+const liveHtmlCache = new Map<string, string>();
+
+function injectBaseHref(html: string, src: string): string {
+  const abs =
+    typeof window !== "undefined"
+      ? new URL(src, window.location.href).href
+      : src;
+  const escaped = abs.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const baseTag = `<base href="${escaped}" />`;
+  if (/<head(\s[^>]*)?>/i.test(html)) {
+    return html.replace(/<head(\s[^>]*)?>/i, (m) => `${m}\n${baseTag}`);
+  }
+  return `${baseTag}\n${html}`;
+}
+
+function LiveDemoFrame({
+  src,
+  title,
+  style,
+  className,
+}: {
+  src: string;
+  title: string;
+  style?: CSSProperties;
+  className?: string;
+}) {
+  const [doc, setDoc] = useState<string | null>(
+    () => liveHtmlCache.get(src) ?? null,
+  );
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const cached = liveHtmlCache.get(src);
+    if (cached) {
+      setDoc(cached);
+      setFailed(false);
+      return;
+    }
+    const ctrl = new AbortController();
+    setDoc(null);
+    setFailed(false);
+    fetch(src, { signal: ctrl.signal, credentials: "same-origin" })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((html) => {
+        const prepared = injectBaseHref(html, src);
+        liveHtmlCache.set(src, prepared);
+        setDoc(prepared);
+      })
+      .catch((err) => {
+        if (err instanceof Error && err.name === "AbortError") return;
+        setFailed(true);
+      });
+    return () => ctrl.abort();
+  }, [src]);
+
+  if (failed) {
+    return (
+      <div className="flex h-full min-h-[18rem] flex-col items-start justify-center gap-3 bg-void p-6 font-mono text-[0.75rem] text-ink-muted">
+        <p>Could not load the inline live specimen.</p>
+        <a
+          href={src}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-action px-3.5 text-action hover:bg-action hover:text-on-action"
+        >
+          Open demo in new tab <PixelIcon name="external" size={10} />
+        </a>
+      </div>
+    );
+  }
+
+  if (!doc) {
+    return (
+      <div
+        role="status"
+        className="flex h-full min-h-[18rem] items-center justify-center bg-void font-mono text-[0.75rem] text-ink-muted"
+      >
+        Loading live specimen…
+      </div>
+    );
+  }
+
+  return (
+    <iframe
+      srcDoc={doc}
+      title={title}
+      sandbox="allow-scripts allow-same-origin allow-forms"
+      style={style}
+      className={className}
+    />
+  );
+}
+
 function ExhibitWorkbench({ item }: { item: GalleryItem }) {
   const [tab, setTab] = useState<StageTab>(() => {
     const raw = readParam("view") as StageTab | null;
@@ -389,13 +485,12 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                         {liveSide === "after" ? "Pixelcraft UI" : "Default UI"}
                       </span>
                     </div>
-                    <iframe
+                    <LiveDemoFrame
                       key={`${item.id}-${liveSide}-mobile`}
                       src={
                         liveSide === "after" ? item.liveAfter : item.liveBefore
                       }
                       title={`${item.title} mobile view (${liveSide === "after" ? "with Pixelcraft" : "default agent"})`}
-                      sandbox="allow-scripts allow-same-origin allow-forms"
                       className="block h-[34rem] w-full border-0 bg-void sm:h-[40rem]"
                     />
                   </div>
@@ -414,7 +509,7 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                 >
                   {tab === "live" ? (
                     <div className="absolute inset-0 overflow-hidden bg-void">
-                      <iframe
+                      <LiveDemoFrame
                         key={`${item.id}-${liveSide}-desktop`}
                         src={
                           liveSide === "after"
@@ -422,7 +517,6 @@ function ExhibitWorkbench({ item }: { item: GalleryItem }) {
                             : item.liveBefore
                         }
                         title={`${item.title} (${liveSide === "after" ? "with Pixelcraft" : "default agent"})`}
-                        sandbox="allow-scripts allow-same-origin allow-forms"
                         style={{
                           width: `${w}px`,
                           height: `${h}px`,
