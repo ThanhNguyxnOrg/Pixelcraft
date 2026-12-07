@@ -455,6 +455,50 @@ try {
   assert.equal(fullRubricJson.rubric.band, 'STUDIO_10K_PLUS');
   console.log('ok 7 - check-acceptance.mjs enforces Hybrid Weighted 100-Point Rubric (25/25/20/15/15) + Hard-Floor Lock and --require-rubric');
 
+  // 8. shoot-scroll.mjs, encode-scrub.mjs, and deal-direction.mjs grammarForbids contracts
+  const scrollHelp = runScript('shoot-scroll.mjs', ['--help']);
+  assert.equal(scrollHelp.status, 0, scrollHelp.stderr);
+  assert.match(scrollHelp.stdout, /--per-act/);
+  assert.match(scrollHelp.stdout, /--act-selector/);
+  assert.match(scrollHelp.stdout, /--fail-on-defect/);
+  for (const [args, pattern] of [
+    [['--per-act', '1'], /--per-act must be an integer between 2 and 20/],
+    [['--width', '100'], /--width must be an integer >= 240/],
+    [['--timeout', '0'], /--timeout must be a positive number/],
+  ]) {
+    const failRes = runScript('shoot-scroll.mjs', ['https://example.com', ...args]);
+    assert.notEqual(failRes.status, 0, `expected shoot-scroll failure for ${args.join(' ')}`);
+    assert.match(failRes.stderr, pattern);
+  }
+
+  const encodeScript = path.join(root, 'skills/pixelcraft-media/scripts/encode-scrub.mjs');
+  const runEncode = (args) => spawnSync(process.execPath, [encodeScript, ...args], { encoding: 'utf8' });
+  const encHelp = runEncode(['--help']);
+  assert.equal(encHelp.status, 0, encHelp.stderr);
+  assert.match(encHelp.stdout, /--doctor/);
+  assert.match(encHelp.stdout, /--sequence/);
+  const encDoc = runEncode(['--doctor', '--json']);
+  const docJson = JSON.parse(encDoc.stdout);
+  assert.equal(typeof docJson.ok, 'boolean');
+  assert.ok(docJson.node && docJson.platform);
+  for (const [args, pattern] of [
+    [['--mode', 'cinema'], /--mode must be 'desktop', 'mobile', or 'both'/],
+    [['--crf', '99'], /--crf must be an integer between 0 and 51/],
+    [['--format', 'bmp'], /--format must be 'webp', 'avif', or 'jpg'/],
+  ]) {
+    const failRes = runEncode(['in.mp4', 'out.mp4', ...args]);
+    assert.notEqual(failRes.status, 0, `expected encode-scrub failure for ${args.join(' ')}`);
+    assert.match(failRes.stderr, pattern);
+  }
+
+  const dealScript = path.join(root, 'skills/pixelcraft-direction/scripts/deal-direction.mjs');
+  const dealRes = spawnSync(process.execPath, [dealScript, 'deal', '--kind', 'product', '--seed', 'test42', '--json'], { encoding: 'utf8' });
+  assert.equal(dealRes.status, 0, dealRes.stderr);
+  const dealJson = JSON.parse(dealRes.stdout);
+  assert.ok(Array.isArray(dealJson.deals) && dealJson.deals.length === 3);
+  assert.ok(dealJson.deals.every((d) => Array.isArray(d.grammarForbids) && d.grammarForbids.length > 0), 'every dealt grammar must emit structural grammarForbids');
+  console.log('ok 8 - shoot-scroll.mjs, encode-scrub.mjs, and deal-direction.mjs grammarForbids pass CLI contracts');
+
   console.log('cross-platform QA CLI tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

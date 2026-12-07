@@ -53,9 +53,10 @@ Write the committed direction to **`.pixelcraft/direction.md`** when the workspa
 - Reduced path: <instant/static/opacity-only alternative>
 
 ## Experiential pacing (Persuade / Experience modes only)
-- Energy vs. feeling curve: <one line per act/chapter: intended emotion + exact on-screen cause; separate loudness/density from emotional intensity>
-- Peak moment ("tell-someone" sentence): <"It's the site where ___" — describe the visitor's experience, never a library or effect name, plus which act holds it>
-- Authored silence (optional): <exact act/window of intentional calm or hold so motion QA distinguishes deliberate stillness from dead scroll>
+- Energy vs. feeling curve: <one line per act/chapter: intended emotion + exact on-screen cause; separate loudness/density from emotional intensity; **no two adjacent acts share the same emotion** (adjacent duplicates signal filler)>
+- Single engineered peak ("tell-someone" sentence): <"It's the site where ___" — describe the visitor's experience, never a library or effect name, plus which single act holds it; give that peak the asset budget, a quieter preceding act, and the largest scroll/time span — a page with three competing peaks has none>
+- Resolved ending: <how the closing beat arrives and holds — never trailing off or fading into a generic footer>
+- Authored silence (optional): <exact act/window of intentional calm or hold (tagged `data-authored-silence` on web) so motion QA distinguishes deliberate stillness from dead scroll>
 
 ## Imagery and icons
 - Source/provenance: <real assets, generated, diagrammatic, none>

@@ -1,0 +1,199 @@
+<!doctype html>
+<!--
+  Pixelcraft Real-Device Video Scrub Diagnostic
+  Deploy beside your production/staging page (same origin as the clips) when a
+  scrubbed video works in headless Chrome but freezes on a physical phone
+  (iOS Safari decoder limits, Low Power Mode, autoplay policy, or blob: URLs).
+
+  Edit the CLIPS array below, open on the physical device, scroll up and down
+  several times, and read the three verdicts:
+    A FROZEN, B MOVING -> blob: URL seek path failed on this device; use direct URL
+    A+B FROZEN, C MOVING -> clip encoding/GOP/codec issue on the suspect file
+    ALL MOVING -> clips decode fine; defect is in page scroll/visibility logic
+    ALL FROZEN -> device blocks scrub decode (e.g. Low Power Mode); show poster fallback
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pixelcraft — Real-Device Scrub Diagnostic</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      min-height: 500svh;
+      background: #0b0f14;
+      color: #e6edf3;
+      font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .hud {
+      position: fixed;
+      inset: 0;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    h1 { font-size: 14px; font-weight: 600; }
+    .sub { color: #8b9bb0; font-size: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .card { display: flex; flex-direction: column; gap: 4px; }
+    video {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      background: #000;
+      border: 1px solid #263241;
+      border-radius: 6px;
+    }
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .wait { background: #263241; color: #dbe5f0; }
+    .ok { background: #0f5132; color: #b7f2cf; }
+    .bad { background: #6b1220; color: #ffc2cd; }
+    .meta { color: #9fb0c4; font-size: 11px; white-space: pre-line; }
+    #log {
+      flex: 1;
+      overflow: auto;
+      padding: 8px;
+      background: #10161e;
+      border: 1px solid #263241;
+      border-radius: 6px;
+      color: #9fb4c8;
+      font-size: 11px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <h1>Real-Device Scrub Diagnostic — scroll up and down several times</h1>
+    <p class="sub">A: suspect clip (blob:) · B: suspect clip (direct) · C: known-good control clip (direct)</p>
+    <div class="grid" id="grid"></div>
+    <pre id="log"></pre>
+  </div>
+  <script>
+    (function () {
+      // Edit these paths relative to this diagnostic page on the same origin.
+      const CLIPS = [
+        { id: 'A-blob', src: './assets/hero-mobile.mp4', mode: 'blob' },
+        { id: 'B-direct', src: './assets/hero-mobile.mp4', mode: 'direct' },
+        { id: 'C-control', src: './assets/control-mobile.mp4', mode: 'direct' },
+      ];
+
+      const grid = document.getElementById('grid');
+      const logEl = document.getElementById('log');
+      const entries = [];
+
+      function log(msg) {
+        const line = `[${(performance.now() / 1000).toFixed(2)}s] ${msg}`;
+        logEl.textContent = `${line}\n${logEl.textContent}`.slice(0, 6000);
+      }
+
+      log(`UA: ${navigator.userAgent}`);
+      log(`Reduced motion: ${matchMedia('(prefers-reduced-motion: reduce)').matches}`);
+
+      CLIPS.forEach((cfg) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+        const title = document.createElement('div');
+        title.textContent = cfg.id;
+        const badge = document.createElement('span');
+        badge.className = 'badge wait';
+        badge.textContent = 'WAITING';
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        card.append(video, title, badge, meta);
+        grid.appendChild(card);
+
+        const state = {
+          cfg, video, badge, meta,
+          seekAttempts: 0,
+          distinctTimes: new Set(),
+          ready: false,
+          err: null,
+        };
+        entries.push(state);
+
+        video.addEventListener('loadedmetadata', () => {
+          state.ready = true;
+          log(`${cfg.id}: loadedmetadata dur=${video.duration.toFixed(2)}s ${video.videoWidth}x${video.videoHeight}`);
+        });
+        video.addEventListener('error', () => {
+          state.err = video.error ? `code=${video.error.code}` : 'decode error';
+          log(`${cfg.id}: ERROR ${state.err}`);
+        });
+
+        if (cfg.mode === 'blob') {
+          fetch(cfg.src)
+            .then((r) => {
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              return r.blob();
+            })
+            .then((blob) => {
+              video.src = URL.createObjectURL(blob);
+              video.load();
+              log(`${cfg.id}: blob ready (${Math.round(blob.size / 1024)} KB)`);
+            })
+            .catch((e) => {
+              state.err = e.message;
+              log(`${cfg.id}: fetch failed (${e.message})`);
+            });
+        } else {
+          video.src = cfg.src;
+          video.load();
+        }
+      });
+
+      let lastY = -1;
+      function tick() {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const y = window.scrollY;
+        const p = Math.max(0, Math.min(1, y / max));
+
+        entries.forEach((st) => {
+          if (st.ready && Number.isFinite(st.video.duration) && st.video.duration > 0 && Math.abs(y - lastY) > 2) {
+            const target = p * Math.max(0, st.video.duration - 0.04);
+            st.seekAttempts += 1;
+            try {
+              st.video.currentTime = target;
+            } catch (e) {
+              st.err = e.message;
+            }
+          }
+          if (st.ready) st.distinctTimes.add(st.video.currentTime.toFixed(2));
+
+          if (st.err) {
+            st.badge.className = 'badge bad';
+            st.badge.textContent = 'ERROR';
+          } else if (st.distinctTimes.size >= 3) {
+            st.badge.className = 'badge ok';
+            st.badge.textContent = 'MOVING';
+          } else if (st.seekAttempts >= 8) {
+            st.badge.className = 'badge bad';
+            st.badge.textContent = 'FROZEN';
+          }
+          st.meta.textContent =
+            `t=${st.video.currentTime.toFixed(2)}s / rs=${st.video.readyState}\n` +
+            `seeks=${st.seekAttempts} unique=${st.distinctTimes.size}` +
+            (st.err ? `\n${st.err}` : '');
+        });
+
+        lastY = y;
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
