@@ -801,6 +801,35 @@ try {
   assert.match(ddHelp.stdout, /--render/);
   console.log('ok 13 - extract-design-md.mjs, shoot.mjs --fold-cap, and check-deck-diagram.mjs --render pass CLI contracts');
 
+  // 14. palette-forge.mjs generates tinted OKLCH palettes with static contrast evidence
+  const forgeScript = path.join(root, 'skills/pixelcraft-craft/scripts/palette-forge.mjs');
+  const forgeRes = spawnSync(process.execPath, [forgeScript, '--accent', '#e8550f', '--json'], { encoding: 'utf8' });
+  assert.ok([0, 2].includes(forgeRes.status), forgeRes.stderr);
+  const forge = JSON.parse(forgeRes.stdout);
+  assert.equal(forge.evidence, 'static');
+  assert.equal(forge.ramp.length, 11);
+  assert.match(forge.gradient, /in oklch/);
+  assert.ok(forge.light.surface.C > 0, 'neutrals must be hue-tinted');
+  assert.equal(spawnSync(process.execPath, [forgeScript, '--accent', 'nope'], { encoding: 'utf8' }).status, 1);
+  assert.equal(spawnSync(process.execPath, [forgeScript, '--help'], { encoding: 'utf8' }).status, 0);
+  assert.notEqual(forge.ramp[0].H, forge.ramp[10].H, 'ramp must hue-shift across lightness');
+  assert.match(forge.radialGlow, /radial-gradient/);
+  assert.ok(forge.chromaticShadow.includes('color-mix'));
+  const noirRes = spawnSync(process.execPath, [forgeScript, '--accent', '#09090b', '--json'], { encoding: 'utf8' });
+  assert.equal(noirRes.status, 0, noirRes.stderr);
+  const noir = JSON.parse(noirRes.stdout);
+  assert.equal(noir.mode, 'noir-split-tone');
+  assert.equal(noir.splitTone.shadowH, 255);
+  assert.equal(noir.splitTone.highlightH, 72);
+  const blue = JSON.parse(spawnSync(process.execPath, [forgeScript, '--accent', '#0a6cff', '--json'], { encoding: 'utf8' }).stdout);
+  assert.ok(blue.splitTone.highlightH < blue.accent.H, 'blue highlights must shift toward cyan');
+  assert.ok(blue.splitTone.shadowH > blue.accent.H, 'blue shadows must shift toward indigo');
+  const green = JSON.parse(spawnSync(process.execPath, [forgeScript, '--accent', '#10b981', '--json'], { encoding: 'utf8' }).stdout);
+  assert.ok(green.cta.dark.contrast >= 4.5 && green.cta.light.contrast >= 4.5, 'auto-contrast CTA must clear 4.5:1');
+  assert.equal(green.tension.angle, 145);
+  assert.ok(green.tension.light.bg.startsWith('#') && green.tension.dark.bg.startsWith('#'));
+  console.log('ok 14 - palette-forge.mjs emits 360-degree hue-shifted ramp, 4-tier ink, auto-contrast CTA, Sanzo Wada tension, noir split-tone, and eased glow');
+
   console.log('cross-platform QA CLI tests passed');
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

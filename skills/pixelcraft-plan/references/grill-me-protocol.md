@@ -24,8 +24,9 @@ Walk only the **unresolved** branches below, in dependency order. Skip any branc
 | 2 | **Anti-Goals & Hate-List** | Which competitor tropes, visual clichés, or UX patterns does the user **hate** or explicitly refuse (e.g., cluttered SaaS cards, modal traps, generic dark-neon AI styling, bloated wizards)? | User already supplied explicit taboos or an approved locked design. |
 | 3 | **Core Workflow, 5-Second Hierarchy & Content/CMS Ownership** | What must a user grasp and see where to act within **5 seconds**, what is the primary IA/workspace shape, and **who owns/updates copy & media** (static repo files, Git Markdown, headless/integrated CMS, localization pipeline)? | Existing app IA, content/CMS pipeline, or approved wireframes fix these. |
 | 4 | **Transformation, Motion Ambition Tier & Workflow Track** | Let the user explicitly pick their transformation bar: **(1) Preserve & Polish (`Harden`)** — keep existing layout/IA and fix craft/a11y/states; **(2) Structural Elevate (`Bold Editorial`)** — re-architect hierarchy, cut card clutter, raise typographic scale contrast and purposeful micro-interactions while preserving brand identity; or **(3) Cinematic / Scroll-Craft (`Experiential`, recommended for flagship launches, showcases, and redesigns)** — full-bleed `100svh` pinned/scrubbed centerpiece (`<canvas>`, `SVG`, or `clip-path` morph driven continuously by scroll), kinetic pacing, and ruthless deletion of generic sections (with full `prefers-reduced-motion` and mobile fallbacks). Also confirm **Mockup-First** (flat orthographic UI mockups on visual-suitable surfaces—never raster PNGs for TUI/Voice—under Tier 1 Native/MCP or Tier 2 Prompt Export) vs **Code-First** (Direction Cards + ASCII skeletons straight to native code). | Approved brand/design spec locks both layout and motion tier. |
-| 5 | **Stack & Library Craft Bar** | Confirm target platform(s), runtime stack (rejecting lazy defaults), and purpose-built libraries for complex sub-stack capabilities (editors, charts, tables, drawers, search, maps, PDF) instead of DIY hand-rolls. | Brownfield stack and approved libraries already cover every capability. |
-| 6 | **Regulatory/Store Regime, Critical States & Acceptance** | Confirm target **regulatory/distribution regime** (App Store, Google Play, Chrome `MV3`, EU `EAA` / `EN 301 549`, Steam Deck/Console `TRC`, Commercial Print `PDF/X-4`, Bulk Email `RFC 8058`), non-happy-path states, and acceptance proof. | Brief + repo configs already specify distribution regime, states, and acceptance checks. |
+| 5 | **Color, Substrate & Material Direction** | Resolve the visual color system *before* coding so the user actively steers taste instead of getting AI defaults: **(a) Substrate & Light Posture** — Warm Editorial Paper (flat quiet pigment + chromatic print ink), Graded Chromatic Dark / Noir (split-toned obsidian/velour + specular rim), or Dual-Mode; **(b) Lead Pigment & 2% Tension Accent** — 1 material pigment with 360° hue-shift (`palette-forge.mjs` in `pixelcraft-craft`) + optional Sanzo Wada counterpoint (<3% area, e.g. olive on rose, vermilion on saffron) vs. pure tonal restraint; and **(c) Color-in-Motion Role** — crisp flat color-blocking, 1 scroll-scrubbed pigment wash, or 4-layer eased optical light. | Locked brand design system or approved comp already fixes palette, substrate, and light posture. |
+| 6 | **Stack & Library Craft Bar** | Confirm target platform(s), runtime stack (rejecting lazy defaults), and purpose-built libraries for complex sub-stack capabilities (editors, charts, tables, drawers, search, maps, PDF) instead of DIY hand-rolls. | Brownfield stack and approved libraries already cover every capability. |
+| 7 | **Regulatory/Store Regime, Critical States & Acceptance** | Confirm target **regulatory/distribution regime** (App Store, Google Play, Chrome `MV3`, EU `EAA` / `EN 301 549`, Steam Deck/Console `TRC`, Commercial Print `PDF/X-4`, Bulk Email `RFC 8058`), non-happy-path states, and acceptance proof. | Brief + repo configs already specify distribution regime, states, and acceptance checks. |
 
 ## Step 3: Per-Decision Frame & Option Contract
 
@@ -40,7 +41,7 @@ Compact turn shape:
 ```markdown
 **Observed context:** [1–2 lines citing repo/brief facts already established — omit after turn 1 unless new facts were inspected]
 
-**Decision [N/6] — [Branch topic]**
+**Decision [N/7] — [Branch topic]**
 Why it matters: [one concrete sentence tied to user outcome or architecture].
 
 1. **(Recommended) [Option A]** — [concrete shape + why it fits observed constraints; key trade-off].
@@ -52,7 +53,7 @@ Reply with a number, combine parts, give a custom answer, or say "you decide" / 
 
 ## Step 4: Exit Condition & Handoff
 
-Stop grilling immediately once all 6 branches are either **resolved by the user**, **constrained by observed repo/artifact facts**, or **recorded as explicit reversible assumptions** (typically 2–5 turns total—never drag out trivia).
+Stop grilling immediately once all 7 branches are either **resolved by the user**, **constrained by observed repo/artifact facts**, or **recorded as explicit reversible assumptions** (typically 2–5 turns total—never drag out trivia).
 
 Before writing any implementation code:
 
