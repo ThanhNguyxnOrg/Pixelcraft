@@ -76,6 +76,7 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     background: var(--color-void);
     color: var(--color-ink);
     font-family: var(--font-sans);
