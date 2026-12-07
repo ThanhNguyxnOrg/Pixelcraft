@@ -99,16 +99,21 @@ function lerpHue(h0, h1, t) {
   return normHue(h0 + d * t);
 }
 
-// Perceptual 360° hue-shift physics: returns [shadowDeltaDeg, highlightDeltaDeg, sectorName]
-function sectorHueShift(H) {
-  if (H < 30) return [-14, 18, 'crimson-red'];      // shadow → wine, highlight → coral/peach
-  if (H < 70) return [-18, 16, 'orange-amber'];     // shadow → oxblood/espresso, highlight → gold/peach
-  if (H < 115) return [-20, 6, 'yellow-gold'];      // shadow → rich ochre/amber (avoid muddy olive), highlight → warm cream
-  if (H < 175) return [22, -16, 'emerald-green'];   // shadow → deep pine/teal, highlight → sunlit lime-mint
-  if (H < 225) return [24, -12, 'teal-cyan'];       // shadow → abyssal cobalt, highlight → ice-aqua
-  if (H < 275) return [16, -22, 'cobalt-blue'];     // shadow → deep ultramarine/indigo, highlight → luminous cyan-sky
-  if (H < 325) return [-16, 14, 'indigo-violet'];   // shadow → midnight indigo, highlight → orchid-lavender
-  return [-16, 20, 'magenta-rose'];                 // shadow → deep plum, highlight → warm blush-coral
+// Continuous 360° perceptual hue-shift physics (Bezold-Brücke / natural light attraction):
+// Highlights bend smoothly toward the warm luminous pole (~95°) or cyan-sky (~195°) for blues;
+// Shadows bend smoothly toward the deep spectral anchor (~280° indigo-plum), with warm-ochre pull on yellows.
+function perceptualHueShift(H) {
+  const rad = (deg) => (deg * Math.PI) / 180;
+  // Shortest signed angular pull toward luminous pole (95° for warm/green, 195° for cool blue)
+  const coolWeight = Math.exp(-(((H - 255 + 540) % 360 - 180) ** 2) / (2 * 38 * 38));
+  const hiPullWarm = 18 * Math.sin(rad(95 - H));
+  const hiPullCool = 22 * Math.sin(rad(195 - H));
+  const dLight = +(hiPullWarm * (1 - coolWeight) + hiPullCool * coolWeight).toFixed(1);
+
+  // Smooth pull toward deep shadow anchor (~285° indigo-plum), avoiding muddy olive on yellow (70–115°)
+  const yellowGuard = Math.exp(-(((H - 92 + 540) % 360 - 180) ** 2) / (2 * 24 * 24));
+  const dDark = +(18 * Math.sin(rad(285 - H)) - 18 * yellowGuard).toFixed(1);
+  return [dDark, dLight];
 }
 
 const accent = parseColor(opt('--accent', ''));
@@ -121,7 +126,7 @@ const defaultTint = isNoir ? 0.008 : 0.012;
 const tint = clamp(parseFloat(opt('--tint', String(defaultTint))) || defaultTint, 0, 0.03);
 const stopsN = clamp(parseInt(opt('--stops', '11'), 10) || 11, 5, 15);
 const curve = opt('--curve', 'ease-in-out');
-const [autoDark, autoLight, sector] = isNoir ? [0, 0, 'noir-achromatic'] : sectorHueShift(accent.H);
+const [autoDark, autoLight] = isNoir ? [0, 0] : perceptualHueShift(accent.H);
 const hueShiftOpt = opt('--hue-shift', '');
 const [dDark, dLight] = hueShiftOpt
   ? hueShiftOpt.split(',').map((v) => parseFloat(v) || 0)
@@ -131,7 +136,7 @@ const baseH = isNoir ? 255 : accent.H;
 const [shadowH, highlightH] = splitOpt
   ? splitOpt.split(',').map((v) => normHue(parseFloat(v) || 0))
   : isNoir
-    ? [255, 72] // default achromatic split-tone: cool titanium shadow + warm bone highlight
+    ? [255, 72] // default achromatic split-tone: cool shadow + warm highlight
     : [normHue(baseH + dDark), normHue(baseH + dLight)];
 
 // 11-step hue-shifted ramp with asymmetric chroma curve
@@ -193,23 +198,13 @@ const cta = {
   dark: isNoir ? { bg: dark.ink.hex, ink: pickOnInk(dark.ink.hex).hex, contrast: pickOnInk(dark.ink.hex).ratio } : pickCtaStep([4, 3, 5, 2]),
 };
 
-// Sanzo Wada 2% unexpected tension accent per 360° hue sector (breaks AI monochrome tunnel)
-const tensionHues = {
-  'crimson-red': [128, 'botanical-olive'],
-  'magenta-rose': [128, 'botanical-olive'],
-  'orange-amber': [256, 'prussian-cobalt'],
-  'yellow-gold': [24, 'vermilion-carmine'],
-  'emerald-green': [36, 'burnt-terracotta'],
-  'teal-cyan': [68, 'warm-saffron'],
-  'cobalt-blue': [38, 'burnt-terracotta'],
-  'indigo-violet': [112, 'citrine-olive'],
-  'noir-achromatic': [26, 'vermilion-signal'],
-};
-const [tHue, tName] = tensionHues[sector] || [26, 'vermilion-signal'];
+// Continuous mathematical split-complementary 2% tension accent (default +145°, overridable via --tension-angle)
+const tensionAngle = parseFloat(opt('--tension-angle', '145')) || 145;
+const tHue = +normHue(baseH + tensionAngle).toFixed(1);
 const tLightHex = toHex(0.42, 0.11, tHue);
 const tDarkHex = toHex(0.74, 0.12, tHue);
 const tension = {
-  name: tName,
+  angle: tensionAngle,
   hue: tHue,
   light: { bg: tLightHex, ink: pickOnInk(tLightHex).hex, contrast: pickOnInk(tLightHex).ratio },
   dark: { bg: tDarkHex, ink: pickOnInk(tDarkHex).hex, contrast: pickOnInk(tDarkHex).ratio },
@@ -268,7 +263,6 @@ if (args.includes('--json')) {
     JSON.stringify(
       {
         mode: isNoir ? 'noir-split-tone' : 'chromatic-hue-shift',
-        sector,
         accent,
         splitTone: { shadowH: +shadowH.toFixed(1), highlightH: +highlightH.toFixed(1) },
         ramp,
@@ -289,7 +283,7 @@ if (args.includes('--json')) {
   );
 } else {
   const lines = [
-    `:root { /* sector: ${sector} · shadowH=${shadowH.toFixed(1)}° highlightH=${highlightH.toFixed(1)}° · tension: ${tName} */`,
+    `:root { /* mode: ${isNoir ? 'noir-split-tone' : 'chromatic-hue-shift'} · shadowH=${shadowH.toFixed(1)}° highlightH=${highlightH.toFixed(1)}° · tensionH=${tHue}° (+${tensionAngle}°) */`,
   ];
   for (const r of ramp) lines.push(`  --accent-${r.step}: oklch(${r.L} ${r.C} ${r.H}); /* ${r.hex} */`);
   lines.push(`  --surface-sunken: light-dark(${light.sunken.hex}, ${dark.sunken.hex});`);

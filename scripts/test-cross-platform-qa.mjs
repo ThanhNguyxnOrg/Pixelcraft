@@ -822,13 +822,11 @@ try {
   assert.equal(noir.splitTone.shadowH, 255);
   assert.equal(noir.splitTone.highlightH, 72);
   const blue = JSON.parse(spawnSync(process.execPath, [forgeScript, '--accent', '#0a6cff', '--json'], { encoding: 'utf8' }).stdout);
-  assert.equal(blue.sector, 'cobalt-blue');
   assert.ok(blue.splitTone.highlightH < blue.accent.H, 'blue highlights must shift toward cyan');
   assert.ok(blue.splitTone.shadowH > blue.accent.H, 'blue shadows must shift toward indigo');
   const green = JSON.parse(spawnSync(process.execPath, [forgeScript, '--accent', '#10b981', '--json'], { encoding: 'utf8' }).stdout);
-  assert.equal(green.sector, 'emerald-green');
   assert.ok(green.cta.dark.contrast >= 4.5 && green.cta.light.contrast >= 4.5, 'auto-contrast CTA must clear 4.5:1');
-  assert.equal(green.tension.name, 'burnt-terracotta');
+  assert.equal(green.tension.angle, 145);
   assert.ok(green.tension.light.bg.startsWith('#') && green.tension.dark.bg.startsWith('#'));
   console.log('ok 14 - palette-forge.mjs emits 360-degree hue-shifted ramp, 4-tier ink, auto-contrast CTA, Sanzo Wada tension, noir split-tone, and eased glow');
 

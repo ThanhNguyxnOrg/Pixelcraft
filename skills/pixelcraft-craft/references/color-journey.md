@@ -72,18 +72,14 @@ Emits CSS custom properties (hue-shifted ramp, split-toned `light-dark()` surfac
 | Reverse scroll | Link directly to scroll progress (scrubbed) | One-shot animation that breaks on scroll back |
 | Reduced motion | Render the illuminated resting state statically | Strip the color lighting with the motion |
 
-## Anti-AI color craft (Sanzo Wada + Albers + attention hierarchy)
+## Anti-AI color craft (principles, never hardcoded hex recipes)
 
-Correct OKLCH math still looks "AI-generated" if wrapped in AI color clichés. Break the fingerprint deliberately:
+Correct OKLCH math still looks "AI-generated" if wrapped in AI color clichés. Apply these generalizable core laws to **any** hue or brief:
 
-- **Attention hierarchy over uniform polish:** never light up every section. Keep 70%+ of the page in quiet, flat pigment (warm paper or matte obsidian) so **one** color plate or focal action commands the entire viewport.
-- **Pigment & tension pairing (Sanzo Wada principle):** avoid monochrome-everything (11 shades of one digital hue). Pair a lead pigment with an earthy/unexpected anchor and at most one tiny (<3% area) tension accent:
-  - **Pink / Rose:** Cameo/Carmine rose + **Oxblood-Plum (`#260c14`)** + unbleached paper (`#f6efe8`) + tiny olive-moss (`#3b4d2b`) punctuation.
-  - **Green:** Emerald/Viridian + **Raw Umber / Deep Pine** + warm chalk (`#f5f1e8`) + tiny vermilion/ochre mark.
-  - **Blue:** Cobalt/Cerulean + **Abyssal Indigo** + bone paper + tiny warm terracotta/amber signal.
-  - **Yellow / Ochre:** Saffron/Amber + **Charcoal-Indigo** + warm ivory + tiny carmine dot.
-- **Albers simultaneous contrast:** judge every accent *against its actual neighbor*, never in isolation. Dusty pink looks sugary on `#fff` but luminous beside deep oxblood; pale mint looks washed out on white but crisp beside deep pine.
-- **Editorial color-blocking ≠ atmospheric glow:** solid, flat pigment bands with hairline rules often beat radial glows. Never combine `dark canvas + bottom neon orb + pill eyebrow badge + gradient-clipped H1 + glass nav + 3 rounded metric cards`—that stack is the #1 AI-slop tell.
+- **Attention hierarchy over uniform polish:** never light up every section. Keep `60–70%` of the viewport in quiet, flat substrate (matte warm/cool paper or deep chromatic dark) so **one** color plate or focal action commands the room.
+- **Pigment & split-complement tension (`60 / 30 / 8 / 2`):** avoid painting an entire UI in 11 shades of one digital hue. Pair a quiet tinted substrate (`60%`), a deep chromatic ink anchored to the shadow hue (`30%`), one hue-shifted lead pigment (`8%`), and—when the brief permits—one unexpected counterpoint (`≤ 2%` area) positioned `135–155°` away on the OKLCH wheel (split-complement) at restrained chroma.
+- **Albers simultaneous contrast:** judge every color *against its actual neighbor*, never as an isolated swatch. A light pastel reads flat against sterile white but luminous against a deep shadow-shifted ink; a warm accent gains energy beside a cool-tinted ink.
+- **Editorial color-blocking ≠ atmospheric glow:** solid, flat pigment bands separated by crisp hairlines are an equal first-class alternative to radial glows. Never combine `dark canvas + bottom neon orb + pill eyebrow badge + gradient-clipped H1 + glass nav + 3 rounded metric cards`—that stack is the #1 AI-slop fingerprint.
 
 ## 5-point visual audit
 
