@@ -27,6 +27,9 @@ Options:
   --allow-http-error     Capture HTTP 4xx/5xx pages without failing the run
   --keyboard             Probe the first eight real Tab stops on a safe fixture
                          (including WCAG 2.4.11 focus-not-obscured checks)
+  --rhythm               Audit landing/marketing section rhythm (hero-alone above
+                         the fold, sparse/awkward section screen ratios, equal
+                         horizontal content edges)
   --light-only           Skip dark-mode captures
   --no-reduced-motion    Skip reduced-motion captures
   --help                 Show this help
@@ -70,6 +73,7 @@ function parse(args) {
     lightOnly: false,
     reducedMotion: true,
     keyboard: false,
+    rhythm: false,
     help: false,
   };
   const positional = [];
@@ -80,6 +84,7 @@ function parse(args) {
     else if (arg === '--no-reduced-motion') options.reducedMotion = false;
     else if (arg === '--allow-http-error') options.allowHttpError = true;
     else if (arg === '--keyboard') options.keyboard = true;
+    else if (arg === '--rhythm') options.rhythm = true;
     else if (arg === '--out') { options.out = optionValue(args, index, '--out'); index += 1; }
     else if (arg.startsWith('--out=')) options.out = inlineValue(arg, '--out=', '--out');
     else if (arg === '--breakpoints') { options.breakpoints = optionValue(args, index, '--breakpoints'); index += 1; }
@@ -643,6 +648,59 @@ async function main() {
             const keyboard = await auditKeyboard(page);
             audit.keyboard = keyboard.stops;
             audit.findings.push(...keyboard.findings);
+          }
+          if (options.rhythm) {
+            const rhythm = await page.evaluate(() => {
+              const vh = window.innerHeight;
+              const vw = window.innerWidth;
+              const findings = [];
+              const sections = Array.from(document.querySelectorAll('main > section, section[id], [data-section]'))
+                .filter((el) => el.getBoundingClientRect().height >= 40);
+              const describe = (el, idx) => el.id ? `section#${el.id}` : `section[${idx + 1}]`;
+              if (sections.length >= 2) {
+                const secondHeading = sections[1].querySelector('h2, h3');
+                const target = secondHeading || sections[1];
+                const r2 = target.getBoundingClientRect();
+                if (r2.top < vh - 16 && r2.top > 0) {
+                  findings.push({
+                    type: 'hero-not-alone-above-fold',
+                    severity: 'medium',
+                    element: describe(sections[1], 1),
+                    detail: `second section peeks ${Math.round(vh - r2.top)}px into the initial ${vh}px viewport`,
+                  });
+                }
+              }
+              sections.forEach((sec, idx) => {
+                const r = sec.getBoundingClientRect();
+                const ratio = r.height / Math.max(1, vh);
+                const label = describe(sec, idx);
+                if (ratio > 1.15 && ratio < 1.65) {
+                  findings.push({
+                    type: 'section-rhythm-awkward-span',
+                    severity: 'low',
+                    element: label,
+                    detail: `section height is ${Math.round(r.height)}px (${ratio.toFixed(2)}x viewport); tighten to ~1 screen or compose cleanly across 2 screens`,
+                  });
+                }
+                const wrap = sec.querySelector(':scope > .wrap, :scope > .container, :scope > div');
+                if (wrap) {
+                  const wr = wrap.getBoundingClientRect();
+                  const leftEdge = Math.round(wr.left);
+                  const rightEdge = Math.round(vw - wr.right);
+                  if (leftEdge >= 16 && rightEdge >= 16 && Math.abs(leftEdge - rightEdge) > 16) {
+                    findings.push({
+                      type: 'unequal-content-edges',
+                      severity: 'low',
+                      element: label,
+                      detail: `left margin (${leftEdge}px) and right margin (${rightEdge}px) differ by ${Math.abs(leftEdge - rightEdge)}px`,
+                    });
+                  }
+                }
+              });
+              return { sectionsChecked: sections.length, findings };
+            });
+            audit.rhythm = { sectionsChecked: rhythm.sectionsChecked };
+            audit.findings.push(...rhythm.findings);
           }
           report.captures.push({ file: name, viewport, colorScheme, reducedMotion: reducedMotion === 'reduce', status, ...(settle.waitForTimedOut ? { waitFor: options.waitFor, waitForTimedOut: true } : {}), ...audit });
           console.log(`captured: ${name}; findings=${audit.findings.length}`);

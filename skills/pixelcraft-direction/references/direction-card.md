@@ -43,7 +43,8 @@ Write the committed direction to **`.pixelcraft/direction.md`** when the workspa
 - Script/localization: <coverage, fallback, tabular numerals, line breaking risks>
 
 ## Color and material
-- Posture: <light/dark/chromatic/neutral; symbolic or physical rationale>
+- Commitment strategy: <Restrained | Committed (30–60% saturated field) | Full Palette (3–4 roles) | Drenched (chromatic ground)>
+- Posture: <light/dark/chromatic/neutral; one-sentence physical lighting scene justifying polarity>
 - Semantic roles: <surface/ink/accent/state/data roles mapped to `.pixelcraft/tokens.json`>
 - Material/texture/depth: <paper/metal/flat/terminal/etc.; single-mechanism framing rule (crisp border OR directional elevation, never ghost-card double-framing)>
 
@@ -59,7 +60,8 @@ Write the committed direction to **`.pixelcraft/direction.md`** when the workspa
 - Authored silence (optional): <exact act/window of intentional calm or hold (tagged `data-authored-silence` on web) so motion QA distinguishes deliberate stillness from dead scroll>
 
 ## Imagery and icons
-- Source/provenance: <real assets, generated, diagrammatic, none>
+- Subject-kind discipline: <Tech (live UI / <=1 WebGL/shader) | Place (real photography leads, flat grounds, zero shaders) | Physical Product/Service (whole-product & in-use photos, zero gratuitous shaders)>
+- Source/provenance: <real assets, authored plates (zero fake SVG illustrations), diagrammatic, none>
 - Rules: <crop, treatment, color, aspect, density>
 - Icon system: <metaphor family, stroke/fill, optical size — zero sparkle AI clichés>
 

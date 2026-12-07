@@ -29,6 +29,7 @@ Craft is controlled decision-making under constraints. Apply the committed direc
 6. Do not use decoration to hide missing hierarchy, and do not confuse minimalism with simplicity: strip the unnecessary so the core task shines, while keeping helpful context visible rather than burying common actions behind hidden menus. Establish position, scale, weight, spacing, and grouping first.
 7. Keep platform translation idiomatic: CSS pixels are not pt/dp/sp/native units; desktop windows are not mobile screens; terminal cells and email clients are not browsers.
 8. Measure a craft choice in its own units: text scaling or terminal cells for hierarchy, actual output/client crop for geometry and color, and input-to-feedback or frame stability for motion. A web corpus range is not a quota for native or exported surfaces.
+9. Commit to the brief's page-scale color strategy (`Restrained`, `Committed`, `Full Palette`, or `Drenched`), avoid over-indexed reflex fonts on expressive surfaces without a concrete non-association reason, respect `Tech` vs `Place/Physical` media discipline, and ship authored raster/3D plates instead of crude inline SVG approximations (`pixelcraft-direction` calibration rules).
 
 ## Studio Invisible Craft (`B1–B6`)
 

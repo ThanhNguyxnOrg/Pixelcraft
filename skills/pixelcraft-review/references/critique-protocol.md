@@ -113,6 +113,17 @@ When reviewing a narrative, scroll-driven, or experiential surface, evaluate emo
 3. Confirm that the peak is the largest visual/experiential shift, has quiet contrast before it, and that the ending resolves and holds rather than trailing off into a footer.
 4. Wherever the felt curve disagrees with the intended curve, treat the **build** as the defect (`model-judgment` paired with `rendered` frame evidence)—do not rewrite the brief to rationalize a flat section.
 
+## Fresh-Context Finish Reviewer (`ship | fix | rebuild | recapture`)
+
+On flagship builds, redesigns, and `Mockup-First` deliveries, avoid self-certifying inside the same authoring transcript (which inherits the builder's optimism and abstractions). Run a **fresh-context finish pass** (zero inherited build history—handing over only the brief, `.pixelcraft/direction.md`, rendered viewport captures, and `comp-diff.mjs` / `verify-loop.mjs` reports) and return exactly one of four binding dispositions:
+
+| Disposition | Meaning | Required action |
+|---|---|---|
+| **`recapture`** | Evidence is invalid (blank frame, mid-animation shot, wrong viewport, missing mobile capture) | Recapture cleanly first; never issue a ship/fix verdict on invalid evidence |
+| **`rebuild`** | Structural or comp fidelity failed wholesale (e.g., `comp-diff.mjs` hard vetoes across multiple regions, fake SVG substituting for authored plates) | Skip band-aid patches; re-derive the failing regions cleanly and run a fresh full review |
+| **`fix`** | Targeted material defects on a sound structure | Apply all material fixes in one batch, recapture the same viewports, and score each defect `resolved | partial | unresolved` |
+| **`ship`** | Hard floor, direction contract, and visual fidelity hold | Record final evidence labels and close |
+
 ## Decision log
 
 ```markdown
