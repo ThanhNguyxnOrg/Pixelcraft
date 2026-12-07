@@ -50,6 +50,7 @@ Overlays and interactive surfaces must preserve spatial causality and dismiss wi
 
 - **Crisp utilitarian easing over bounce/elastic overshoot:** use critically-damped springs (`ζ ≥ 0.85`) or brisk `ease-out` on utilitarian buttons, menus, forms, tabs, and dialogs—instead of `animate-bounce` or rubbery overshoot `cubic-bezier` curves (`bounce-elastic-easing`) that make operational software feel toy-like and slow down targeting. Reserve playful bounce strictly for explicit `Play` / game-juice moments when the direction calls for it.
 - **Verified live telemetry over decorative pulsing dots:** reserve pulsing indicator dots (`animate-ping` / animated beacons) strictly for real, live-connected telemetry (active WebSocket stream, active recording/call, live sensor feed) paired with accessible status text—instead of attaching pulsing dots to static hero badges, `"New"` / `"v2.0"` pills, or marketing status chips (`decorative-pulsing-dot`).
+- **Causal chaining & vector continuity over idle wobble or mirrored seams:** launch reactions on the **exact causing frame** (`click → squash → spring → impact → recoil`) scaled to implied mass, keep multi-scene transitions on the same axis and scale-change sign (`d(scale)/dt` never flips from receding exit into grow-from-small entry), and replace decorative idle sine loops (floating, breathing, pulsing filler) with purposeful state or narrative progression.
 
 ## Interruptible motion, Apple Gesture Physics & choreography discipline
 
