@@ -26,6 +26,8 @@ Options:
   --widths LIST          Viewport WxH list (default: 390x844,1440x900)
   --network PRESET       slow4g | 3g | none (default: slow4g)
   --settle-ms N          Extra observation window after load in ms (default: 2500)
+  --click SELECTOR       Optional CSS selector(s) to click after load to capture
+                         post-interaction layout shifts (repeatable)
   --threshold N          Max acceptable CLS score (default: 0.10)
   --out DIR              Output directory for cls-report.json & videos (default: visual-qa-cls)
   --record-video         Record WebM video with red outlines flashing on shifted elements
@@ -57,6 +59,7 @@ function parse(args) {
     widths: '390x844,1440x900',
     network: 'slow4g',
     settleMs: 2500,
+    clicks: [],
     threshold: 0.1,
     out: 'visual-qa-cls',
     recordVideo: false,
@@ -91,6 +94,8 @@ function parse(args) {
     else if (a.startsWith('--network=')) options.network = inlineValue(a, '--network=', '--network');
     else if (a === '--settle-ms') { options.settleMs = Number(optionValue(args, i, '--settle-ms')); i += 1; }
     else if (a.startsWith('--settle-ms=')) options.settleMs = Number(inlineValue(a, '--settle-ms=', '--settle-ms'));
+    else if (a === '--click') { options.clicks.push(optionValue(args, i, '--click')); i += 1; }
+    else if (a.startsWith('--click=')) options.clicks.push(inlineValue(a, '--click=', '--click'));
     else if (a === '--threshold') { options.threshold = Number(optionValue(args, i, '--threshold')); i += 1; }
     else if (a.startsWith('--threshold=')) options.threshold = Number(inlineValue(a, '--threshold=', '--threshold'));
     else if (a === '--out') { options.out = optionValue(args, i, '--out'); i += 1; }
@@ -298,6 +303,7 @@ async function main() {
         // Inject LayoutShift PerformanceObserver before any page script runs.
         await page.addInitScript((outline) => {
           window.__pcShifts = [];
+          window.__pcPhase = 'load';
           const describe = (node) => {
             if (!node) return '(removed)';
             let el = node.nodeType === 1 ? node : node.parentElement;
@@ -333,7 +339,12 @@ async function main() {
                   flash(curr);
                   return { element: describe(src.node), from: prev, to: curr };
                 });
-                window.__pcShifts.push({ tMs: Math.round(entry.startTime), value: Number(entry.value.toFixed(4)), sources });
+                window.__pcShifts.push({
+                  tMs: Math.round(entry.startTime),
+                  phase: window.__pcPhase,
+                  value: Number(entry.value.toFixed(4)),
+                  sources,
+                });
               }
             }).observe({ type: 'layout-shift', buffered: true });
           } catch {
@@ -352,6 +363,16 @@ async function main() {
         const url = route.startsWith('http') ? route : `${baseUrl}${route.startsWith('/') ? route : `/${route}`}`;
         await page.goto(url, { waitUntil: 'load', timeout: options.timeout });
         if (options.settleMs > 0) await page.waitForTimeout(options.settleMs);
+
+        // Optional post-interaction phase: click each requested selector and watch for delayed shifts (>500ms after input)
+        for (const sel of options.clicks) {
+          await page.evaluate((s) => { window.__pcPhase = `interaction:${s}`; }, sel);
+          const loc = page.locator(sel).first();
+          if (await loc.count() > 0) {
+            await loc.click({ timeout: Math.min(options.timeout, 5000) }).catch(() => {});
+            await page.waitForTimeout(900);
+          }
+        }
 
         const shifts = await page.evaluate(() => window.__pcShifts || []);
         const cls = Number(shifts.reduce((sum, s) => sum + s.value, 0).toFixed(4));

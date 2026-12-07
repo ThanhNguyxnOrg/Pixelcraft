@@ -49,12 +49,63 @@ When studying a strong live interaction, motion sequence, or landing-page refere
 
 ## Live isolated variant picker (`prototype` exploration)
 
-When diverging on a high-leverage component or hero section where prose or ASCII wireframes are not enough to judge tactile feel, build a **live interactive picker**:
+When diverging on a high-leverage component or hero section where prose or ASCII wireframes are not enough to judge tactile feel, build a **live interactive picker** so the user can flip through real working variants before anything touches production code.
 
-1. **Isolate completely:** render 3–5 genuinely working variants (diverging on a named axis: layout, density, interaction model, motion—never color-tint swaps) on an isolated route (`/prototypes/<slug>`) or standalone HTML file with **zero imports into production code**.
-2. **Full-size in real context:** render **one variant at a time at 100% scale** inside realistic surrounding context (a toast over a page, a card beside siblings, a button inside a form)—never postage-stamp side-by-side thumbnails.
-3. **Instant `0ms` switcher:** mount a minimal fixed floating picker (`1–5` / `← →` keys) with **zero swap animation** (switching is a high-frequency action).
-4. **Honest trade-off table & cleanup:** present a short table (*Variant · Axis · When it wins · Its cost*) without pre-picking a favorite. Once the user picks a winner (`keep <variant>`), integrate it on the project's real tokens and **delete the prototype harness** unless asked to keep it.
+### Invocation grammar
+
+| Prompt pattern | Behavior |
+|---|---|
+| `<description>` | Scope 1 component → build **3** genuinely divergent variants → launch picker → wait for choice |
+| `<description> x5` | Build up to 5 variants (cap at 5 so comparison stays sharp) |
+| `riff <variant>` | Keep the harness and generate a fresh set diverging *around* that variant's direction |
+| `keep <variant>` | Promote the winner onto real project tokens/conventions and **delete the prototype harness** |
+| `keep <variant>, leave the picker` | Promote the winner while intentionally keeping the prototype route/file |
+
+### Hard rules
+
+1. **Zero production contamination:** render variants on an isolated route (`/prototypes/<slug>`) or a single self-contained HTML file with **zero imports from the prototype into production code**.
+2. **Diverge on a named axis:** name each variant after its direction (`Quiet`, `Editorial`, `Tactile`, `Dense`—never `Option A/B/C`) and state its axis (layout, density, interaction model, motion). Two variants differing only in accent color or copy are one direction; replace one.
+3. **Full-size in realistic context:** render **one variant at a time at 100% scale** inside real surrounding context (a toast over a real page, a card beside siblings, a button inside a form)—never postage-stamp thumbnails.
+4. **Instant `0ms` switcher:** switching variants is a high-frequency comparison action, so the swap gets **zero animation**. Keep the picker minimal, fixed, and isolated so its chrome never leaks into variant styles:
+
+```html
+<!-- Minimal isolated variant picker bar (0ms instant swap, keys 1-5 & arrows) -->
+<nav id="pc-picker" aria-label="Variant picker" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;gap:4px;padding:4px;border-radius:999px;background:#111318;color:#f5f7fa;box-shadow:0 8px 24px rgba(0,0,0,.28);font:500 13px/1 system-ui,sans-serif">
+  <button type="button" data-v="0" style="all:unset;cursor:pointer;padding:8px 14px;border-radius:999px">1 · Quiet</button>
+  <button type="button" data-v="1" style="all:unset;cursor:pointer;padding:8px 14px;border-radius:999px">2 · Editorial</button>
+  <button type="button" data-v="2" style="all:unset;cursor:pointer;padding:8px 14px;border-radius:999px">3 · Tactile</button>
+</nav>
+<script>
+  (() => {
+    const panels = [...document.querySelectorAll('[data-variant]')];
+    const btns = [...document.querySelectorAll('#pc-picker [data-v]')];
+    let active = 0;
+    const show = (i) => {
+      active = (i + panels.length) % panels.length;
+      panels.forEach((p, idx) => { p.hidden = idx !== active; });
+      btns.forEach((b, idx) => { b.style.background = idx === active ? '#fff' : 'transparent'; b.style.color = idx === active ? '#111318' : '#cbd5e1'; });
+    };
+    btns.forEach((b, idx) => b.addEventListener('click', () => show(idx)));
+    window.addEventListener('keydown', (e) => {
+      if (e.target.closest('input,textarea,select,[contenteditable]')) return;
+      if (e.key >= '1' && e.key <= String(panels.length)) show(Number(e.key) - 1);
+      if (e.key === 'ArrowRight') show(active + 1);
+      if (e.key === 'ArrowLeft') show(active - 1);
+    });
+    show(0);
+  })();
+</script>
+```
+
+### Honest trade-off handoff (do not pre-pick)
+
+Verify every variant has zero console errors, then stop and present the URL/file path, keyboard shortcuts, and an honest trade-off table:
+
+| # | Variant | Axis | When it wins | Its cost |
+|---:|---|---|---|---|
+| 1 | Quiet | Hairline separation, minimal motion | High-frequency daily tool | Least memorable |
+| 2 | Editorial | Generous vertical air, large display scale | Flagship launch or narrative beat | Uses more vertical space |
+| 3 | Tactile | Spring press + live micro-preview | Interactive consumer surface | Higher motion QA surface |
 
 ## Reference record
 
