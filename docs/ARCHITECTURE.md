@@ -39,7 +39,7 @@ The architecture has five layers: **Plan** (`pixelcraft-plan`), **Core** (orches
 | `pixelcraft-dataviz` | Patterns layer for evidence communication: chart choice, encoding, color/accessibility, tables/dashboards, streaming, node graphs, maps/PMTiles/Turf, BI plugins (Grafana/Superset), rendering scale, cross-language libraries |
 | `pixelcraft-accessibility` | WCAG 2.2 floor + platform translations (incl. AccessKit), native HTML APG replacements, reduced-motion, canvas/graphics alternatives, media controls, and verification split |
 | `pixelcraft-review` | Adversarial audit / critique / polish: heuristic + DIY-slop scoring with evidence + confidence, aesthetic steering passes (`bolder`/`quieter`/`distill`/`delight`), persona walkthroughs, multi-language slop scan script (`--fail-on`) |
-| `pixelcraft-visual-qa` | Quality-layer render/screenshot/video/trace/critique/fix loop (incl. scroll-motion & composited-frame contrast checks), surface-typed `finish-gate.mjs`, and cross-platform zero-dep CLIs (`check-contrast`, `check-email`, `check-tui`, `check-pdf`) |
+| `pixelcraft-visual-qa` | Quality-layer render/screenshot/video/trace/critique/fix loop (incl. scroll-motion & composited-frame contrast checks), surface-typed `finish-gate.mjs`, and cross-platform zero-dep CLIs (`check-contrast`, `check-email`, `check-tui`, `check-pdf`, `check-cls`, `comp-diff`, `shoot-scroll`) |
 | `pixelcraft-extensions` | Host-constrained extension/plugin surfaces: MV3 browser UI (WXT/Plasmo/Safari), content-script Shadow DOM, VS Code webviews/Chat/MCP, Raycast, Figma plugins/widgets, Office, JetBrains, Obsidian, Shopify/Forge |
 | `pixelcraft-web` | HTML/CSS/JS & non-JS web frameworks (incl. Filament, Symfony UX, WordPress Gutenberg, ViewComponent/Phlex, MudBlazor/FluentUI Blazor, Gomponents, Jaspr), styling/component/interaction-search primitives (`cmdk`/`vaul`/`sonner`/`embla`/Pagefind/Orama), editors, grids, sync, GSAP/Motion/Theatre.js/Spline/Three.js/WebGPU, and browser media players |
 | `pixelcraft-mobile` | SwiftUI (incl. TCA), UIKit, Jetpack Compose, Flutter, React Native/Expo, LynxJS, KMP, NativeScript/Skip, HarmonyOS ArkUI/ArkTS, Elixir LiveView Native, Taro/uni-app, Ionic/Capacitor, .NET MAUI, Flet, Kivy |
@@ -74,7 +74,7 @@ many stacks via progressive disclosure.
 3. **Specify** – direction card + tokens (`pixelcraft-tokens`) + UX plan (flows + state matrix,
    `pixelcraft-ux`).
 4. **Build** – via the platform skill; floor rules and zero-stub discipline applied by default, not repaired later.
-5. **Verify** – `pixelcraft-review` plus `pixelcraft-visual-qa`: adversarial defect-hunt, multi-language slop scan, WCAG+APCA contrast & surface checks (`check-email`/`check-tui`/`check-pdf`), rendered screenshots/captures, finish gate.
+5. **Verify** – `pixelcraft-review` plus `pixelcraft-visual-qa`: adversarial defect-hunt, multi-language slop scan, WCAG+APCA contrast & surface checks (`check-email`/`check-tui`/`check-pdf`/`check-cls`), rendered screenshots/captures, finish gate.
 6. **Report** – what was verified and how, open risks, decisions.
 
 ## Conventions for SKILL.md
