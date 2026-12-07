@@ -86,13 +86,20 @@ function extractSection(md, heading) {
   return m ? m[1].trim() : '';
 }
 
+function escapeCell(value) {
+  return String(value)
+    .replace(/\\/g, '\\\\')
+    .replace(/\|/g, '\\|')
+    .replace(/\r?\n/g, ' ');
+}
+
 function renderTable(rows) {
   if (!rows.length) return '_None defined in token source._';
   const lines = ['| Token | Value | Role / Notes |', '|---|---|---|'];
   for (const r of rows) {
     const dep = r.deprecated ? ' *(deprecated)*' : '';
-    const notes = (r.description || '').replace(/\|/g, '\\|') + dep;
-    lines.push(`| \`${r.path}\` | \`${formatValue(r.value).replace(/\|/g, '\\|')}\` | ${notes || '—'} |`);
+    const notes = escapeCell(r.description || '') + dep;
+    lines.push(`| \`${escapeCell(r.path)}\` | \`${escapeCell(formatValue(r.value))}\` | ${notes || '—'} |`);
   }
   return lines.join('\n');
 }
