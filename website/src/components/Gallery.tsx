@@ -98,10 +98,12 @@ function groupedFindings(findings: ScanFinding[]) {
 const liveHtmlCache = new Map<string, string>();
 
 function injectBaseHref(html: string, src: string): string {
-  const abs =
-    typeof window !== "undefined"
-      ? new URL(src, window.location.href).href
-      : src;
+  let abs = src;
+  try {
+    if (typeof window !== "undefined") {
+      abs = new URL(src, window.location.href).href;
+    }
+  } catch {}
   const escaped = abs.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   const baseTag = `<base href="${escaped}" />`;
   if (/<head(\s[^>]*)?>/i.test(html)) {
@@ -124,19 +126,19 @@ function LiveDemoFrame({
   const [doc, setDoc] = useState<string | null>(
     () => liveHtmlCache.get(src) ?? null,
   );
-  const [failed, setFailed] = useState(false);
+  const [fallbackToSrc, setFallbackToSrc] = useState(false);
 
   useEffect(() => {
     const cached = liveHtmlCache.get(src);
     if (cached) {
       setDoc(cached);
-      setFailed(false);
+      setFallbackToSrc(false);
       return;
     }
     const ctrl = new AbortController();
     setDoc(null);
-    setFailed(false);
-    fetch(src, { signal: ctrl.signal, credentials: "same-origin" })
+    setFallbackToSrc(false);
+    fetch(src, { signal: ctrl.signal })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.text();
@@ -148,24 +150,20 @@ function LiveDemoFrame({
       })
       .catch((err) => {
         if (err instanceof Error && err.name === "AbortError") return;
-        setFailed(true);
+        setFallbackToSrc(true);
       });
     return () => ctrl.abort();
   }, [src]);
 
-  if (failed) {
+  if (fallbackToSrc) {
     return (
-      <div className="flex h-full min-h-[18rem] flex-col items-start justify-center gap-3 bg-void p-6 font-mono text-[0.75rem] text-ink-muted">
-        <p>Could not load the inline live specimen.</p>
-        <a
-          href={src}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-action px-3.5 text-action hover:bg-action hover:text-on-action"
-        >
-          Open demo in new tab <PixelIcon name="external" size={10} />
-        </a>
-      </div>
+      <iframe
+        src={src}
+        title={title}
+        sandbox="allow-scripts allow-same-origin allow-forms"
+        style={style}
+        className={className}
+      />
     );
   }
 
