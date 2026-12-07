@@ -184,3 +184,44 @@ All notable changes to Pixelcraft are documented in this file.
 - merge: bring PR #43 Codex and CodeRabbit review fixes into Wave 4 branch ([0a9e816](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/0a9e8164d45b45e325f88b507ab6e3d0047e9fa8))
 - test,docs(evals,website): add 5 cross-stack Mockup-First & Image-to-Code evals, update rationale, and sync docs/metadata ([662fe9b](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/662fe9b761572b97da8f397da1d4e2b2deeb18df))
 
+## [0.4.0] - 2026-12-07
+
+### Features
+
+- add page grammars, experiential pacing, continuous-world rules, and scroll-motion QA ([6ee2fdd](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/6ee2fddb937ab7e4e7079f528c475d6c267d0597))
+- add subtree re-inking, directional scrims, compositing guards, and media preflight ([5682dbf](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/5682dbf574fcf59af21903d4144bc7c7809ff67b))
+- add scrub-video encoding, first-frame poster, Blob seek, and full-life clip mapping rules ([fc86663](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/fc866636b0eaefdd2fff4896b80dbe44641217c9))
+- add HyperFrames runtime and scene-seam vector/causal motion doctrine ([dca7c6e](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/dca7c6e760fbb48e8bebc74486c5dbb39eb8e024))
+- add deterministic direction dealer, business-kind routing, and steering passes ([8784260](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/87842606bfd6db9fedb475742af16796dc90a77a))
+- add Last-30-Days ecosystem and design trend recency sweep ([1b1d656](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/1b1d656a6b48ddd4b046a77a6a3d4b117e59860c))
+- add DESIGN.md exporter/interop and happy/unhappy-path UX budgets ([4d52949](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/4d52949293b506658f84a6b19572e212a7496be2))
+- upgrade showcase with 13-script ledger, live Direction Dealer, DESIGN.md preview, and Cmd+K palette ([3d8ea18](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/3d8ea18cb0a28394ef62f13f7903d4e6360dafe8))
+- hide gallery pins by default and add scroll-craft pinned thesis & scrubbed transitions ([55f4ec2](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/55f4ec23e0ea93aeb618091e27ca5699f719bd80))
+- upgrade ScrollThesis to full-bleed canvas scroll-craft and remove header pause button ([e728b34](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/e728b348a49de8d7b7ef676ed2992bfd78ea5ce8))
+- add Elevate mode, user-selected Ambition Tiers in Grill-Me, and front-line Scroll-Craft floor ([7071982](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/707198215124bfbace993f0f3208deef3992466f))
+- promote direction dealing, steering passes, KLM budgets, DESIGN.md, HyperFrames, and live freshness to front-line SKILL.md ([b39b565](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/b39b5652ba908a33f9cb82a9b0a8b650febc7d56))
+- add React ViewTransition failure modes, optical tracking/leading, and simplicity vs minimalism rules ([f823a4a](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/f823a4a25bf5bb4380a36c8aa182ba80555583bc))
+- apply taste-skill anti-boxiness pass across Hero, Loop, Floor, Evidence, and dark-mode CSS ([f9181eb](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/f9181eb0895265fe9d084764536468856722058b))
+- upgrade MotionDemos with multi-stack specimen switcher and scene-seam motion ([0b657f3](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/0b657f3901c85cfeb8fcc2a3eb3ca670af179cd3))
+- add real native source files for all 22 gallery exhibits and differentiate swiftui & document visual themes ([cc4988a](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/cc4988a8c944422c17799f87e7525e7eb9b5a3c0))
+- display full native source files inline in Gallery Prompt & Code tab ([4a2b6f0](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/4a2b6f094a560c0080bc055506a0870ca6e04c92))
+
+### Bug Fixes and Performance
+
+- scope Chrome lookup by OS env vars and grade contrast by minimum patch ratio ([b444e8c](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/b444e8c43e5184479e7e785e8c272d6edfccedab))
+- prevent contradictory chrome and excluded-trope deals ([d68bec2](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/d68bec2f177b38d60efc04bd16a7754c2a2e564c))
+- escape backslashes in export-design-md.mjs for CodeQL and sync docs ([91be0f1](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/91be0f1a25f7363c677c703ab214c3e50a8b3889))
+- allow same-origin and forms in Gallery Live UI iframes ([77967b0](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/77967b027ec97953967ce312d7f540f80c244d38))
+- render Gallery Live UI via srcDoc and frame Flutter exhibit as Mobile + Tablet studio ([acb3e9b](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/acb3e9b7b4eb28df0417ad076d6bc625558b7abf))
+- fall back to direct iframe src in LiveDemoFrame when fetch is blocked by preview proxy ([70f937f](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/70f937fe0308bcae0fda1d713e06ef03c6835dd1))
+
+### Other changes
+
+- Run the canonical test suite on Node 18 and 24 ([36ffaf8](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/36ffaf80e02508eade395d6c0db40849bac42d49))
+- Use major action tags for the website workflow (#48) ([7d8cd73](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/7d8cd73604ef8706363809cc4b6c204a88910cf3))
+- ci(release): call shared publish-npm.yml via @ci-v1 tag ([84dac22](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/84dac224ec44d993ce94f5def835df86c46c84d7))
+- docs(direction): use US English example in creative-brainstorming.md ([bc5276f](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/bc5276fa04442986b157bcd808261c267a426af0))
+- docs: sync reference and script counts in README.md ([fc98c55](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/fc98c550d38fe87325d3c627739372e1133796dc))
+- docs(plan,direction): generalize live freshness verification and trim bot config boilerplate ([182d073](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/182d073b8049bf9a9efd64851918cabda9687e91))
+- refactor(website): keep Prompt & Code tab compact with direct native source link ([032cf0f](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/032cf0f1e295006242f470a1fca2510115325e31))
+
