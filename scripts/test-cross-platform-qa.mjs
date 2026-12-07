@@ -812,7 +812,16 @@ try {
   assert.ok(forge.light.surface.C > 0, 'neutrals must be hue-tinted');
   assert.equal(spawnSync(process.execPath, [forgeScript, '--accent', 'nope'], { encoding: 'utf8' }).status, 1);
   assert.equal(spawnSync(process.execPath, [forgeScript, '--help'], { encoding: 'utf8' }).status, 0);
-  console.log('ok 14 - palette-forge.mjs emits tinted ramp, in-oklch journey, and static contrast checks');
+  assert.notEqual(forge.ramp[0].H, forge.ramp[10].H, 'ramp must hue-shift across lightness');
+  assert.match(forge.radialGlow, /radial-gradient/);
+  assert.ok(forge.chromaticShadow.includes('color-mix'));
+  const noirRes = spawnSync(process.execPath, [forgeScript, '--accent', '#09090b', '--json'], { encoding: 'utf8' });
+  assert.equal(noirRes.status, 0, noirRes.stderr);
+  const noir = JSON.parse(noirRes.stdout);
+  assert.equal(noir.mode, 'noir-split-tone');
+  assert.equal(noir.splitTone.shadowH, 255);
+  assert.equal(noir.splitTone.highlightH, 72);
+  console.log('ok 14 - palette-forge.mjs emits hue-shifted ramp, noir split-tone, eased glow, and static contrast checks');
 
   console.log('cross-platform QA CLI tests passed');
 } finally {

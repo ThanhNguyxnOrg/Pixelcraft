@@ -1,54 +1,65 @@
-# Color journey: one accent, tinted neutrals, gradients that move
+# Color journey: hue shifting, split-toning, eased light, and color in motion
 
-Use when a page's color feels flat, noisy, or "AI default", when a hero or scroll sequence needs color to carry the story, or before committing a palette. Extends `references/color.md` (ramps, restraint, APCA) with the system that makes a palette look designed.
+Use when a page's color feels flat, "Tailwind default", or AI-generic; when building atmospheric dark/obsidian surfaces; or when a hero/scroll sequence uses color and light to carry hierarchy. Extends `references/color.md` (OKLCH ramps, restraint, B4 elevation, APCA) with optical color grading.
 
-## The system in order
+## The grading system (in order)
 
-| # | Decision | Rule | Failure it prevents |
+| # | Technique | Rule | Failure it prevents |
 |---|---|---|---|
-| 1 | One accent | One brand hue plus tinted ground plus ink. A second hue needs a semantic role (status, data). | Evenly saturated rainbow, no focal point |
-| 2 | Perceptual ramp | Build 11 steps (50–950) in OKLCH, vary `L` evenly, taper chroma toward both ends, clip to sRGB by lowering `C`. | Hex/HSL ramps where yellow looks brighter than blue |
-| 3 | Tinted neutrals | Put the accent hue at chroma `0.005–0.02` into every neutral (surface, ink, muted, borders). | Cold gray under a warm accent: the page looks assembled from kits |
-| 4 | Area budget | About 60% ground, 30% secondary surface and ink, 5–10% accent. | Accent everywhere means nothing stands out |
-| 5 | Journey, not swap | Color changes between sections as a gradient or sweep, never a hard cut, unless the cut is the design. | Jarring section changes |
-| 6 | Interpolation | Write `linear-gradient(in oklch ...)` (or `in oklab`). Drift hue by 15–30° across the sweep. | Muddy gray midpoint from sRGB mixing; flat single-hue ramps |
-| 7 | Ink follows ground | Text color changes with the ground it sits on, on the same timeline, and is legible only once the ground arrives. | Text unreadable mid-transition |
-| 8 | Grain | `5–10%` static noise over large gradients. | 8-bit banding |
+| 1 | **One accent** | Commit to one brand hue plus tinted surfaces and ink. Any second hue requires a semantic role (status, data). | Competing saturated colors with no focal hierarchy |
+| 2 | **Hue-shifted ramp** | Never lock `H` constant across steps `50–950`. Shift shadows `12–20°` deeper/cooler (orange → oxblood/espresso; blue → abyssal indigo) and highlights `10–18°` toward the light source (orange → peach/gold; blue → cyan/seafoam). | Plastic, flat "mathematical" ramps |
+| 3 | **Asymmetric chroma curve** | Peak chroma in mid-shadows (`500–600`); keep deep shadows chromatically rich; mix light tints toward a chromatic highlight (`oklch(0.96 0.04 H_hi)`), never pure `#fff`. | Chalky washed-out pastels and muddy dead blacks |
+| 4 | **Split-toned neutrals** | Give shadows and highlights *opposing temperatures* at micro-chroma (`C = 0.005–0.015`): e.g. cool titanium-slate shadows (`255°`) + warm bone/champagne highlights (`72°`). | Sterile gray or monotonous all-cool / all-warm flat pages |
+| 5 | **Eased gradients** | Space `8–15` stops along `ease-in-out` or `ease-out` in `oklch`/`oklab`. Never rely on 2-stop linear alpha ramps (`color 0%, transparent 70%`). | Visible "corner" where a linear fade begins (cheap oval glow) |
+| 6 | **4-layer optical light** | Build luminous fields from 4 layers: (1) low-chroma **Fill**, (2) off-center or horizon **Eased Key Light**, (3) smaller higher-`L`, hue-shifted **Core Bloom** (`screen` / `plus-lighter`), (4) hue-tinted **Vignette Anchor**. | Flat single-blob CSS tutorial gradient |
+| 7 | **Material response** | Pair colored light with **3-layer chromatic shadows** (umbra + penumbra + ambient in shadow hue, never `rgba(0,0,0)`), **1px directional specular rim** facing the light source, and `backdrop-filter: blur(...) saturate(160%)`. | Floating navs/buttons looking pasted on top of the light |
+| 8 | **Optical grain** | `4–8%` static fine grain blended with `overlay` or `soft-light`. | 8-bit banding on dark or subtle gradients |
 
-## Generate it, then judge it
+## Grading "Black" (Obsidian / Noir)
+
+True black (`#000000`) everywhere looks hollow; flat `#111/#222/#333` looks dull. Grade black by controlling **temperature + specular light**:
+
+- **Base obsidian:** `L = 0.10–0.15`, `C = 0.006–0.012` at a cool or warm shadow hue (e.g. `255°` titanium-graphite or `45°` smoked espresso).
+- **Split-tone the light:** keep surfaces cool-obsidian while highlights and primary ink lean subtly warm-bone (`oklch(0.955 0.008 72)`), or vice versa.
+- **Sculpt with rim light, not drop shadows:** use an eased horizon/overhead spotlight + `1px` top specular hairline (`oklch(1 0 0 / 12%)` fading down to `3%`) so dark surfaces read like anodized metal or glass.
+
+## Theme & text-color hierarchy (never flat white + gray)
+
+Pick text colors from the theme's **highlight hue (`highlightH`)** on dark grounds and **shadow hue (`shadowH`)** on light grounds, split into 4 deliberate tiers:
+
+| Tier | Dark ground (`L ≈ 0.12`) | Light ground (`L ≈ 0.97`) | Role & craft note |
+|---|---|---|---|
+| **Display ink** | `L 0.96 → 0.78` vertical sheen (`C 0.006–0.012`, `highlightH`) | `L 0.16 → 0.28` (`shadowH`) | Subtle top-to-bottom luminance gradient makes large type feel lit, not pasted |
+| **Primary / UI ink** | `L 0.93–0.95` (`C 0.006`, `highlightH`) | `L 0.19` (`C 0.012`, `shadowH`) | Never pure `#fff` on dark (causes halation); tint gently to match light temperature |
+| **Body ink** | `L 0.78–0.84` (`C 0.006`, `highlightH`) | `L 0.30–0.34` (`C 0.010`, `shadowH`) | Comfortable long-form reading (`APCA |Lc| ≥ 75`, `WCAG ≥ 7:1`) |
+| **Muted / meta ink** | `L 0.58–0.64` (`C 0.008`, `shadowH`/`highlightH`) | `L 0.46–0.50` (`C 0.010`, `shadowH`) | Captions, timestamps, inactive nav—still clears `4.5:1` |
+| **Primary CTA** | Inverted luminous pill (`L 0.95` bone/platinum fill + `L 0.14` obsidian ink) or lifted accent | Deep obsidian/accent fill + `L 0.96` ink | One high-contrast focal anchor per viewport |
+
+## Generate and verify
 
 ```bash
-node skills/pixelcraft-craft/scripts/palette-forge.mjs --accent "#e8550f" --stops 5 --journey -20,8
+# Chromatic hue-shifted + eased glow
+node skills/pixelcraft-craft/scripts/palette-forge.mjs --accent "#0a6cff" --hue-shift -18,16 --stops 11
+
+# Obsidian / Noir split-tone (auto-detects low chroma, or pass --split-tone)
+node skills/pixelcraft-craft/scripts/palette-forge.mjs --accent "#09090b" --split-tone 255,72
 ```
 
-Outputs CSS custom properties (ramp, `light-dark()` surface and ink, `--journey` gradient) and WCAG 2.2 checks (evidence label: `static`). Exit `2` means at least one pair fails; fix the stop or the ink, do not hide the line. Pass `--json` for tooling.
-
-- Treat a failing mid-gradient stop as a design signal: either shift that stop's lightness, or restrict text there to large display size (WCAG large text needs `3:1`; state the size).
-- The script never replaces a rendered check. Verify composited pixels with `shoot-scroll.mjs` in `pixelcraft-visual-qa`.
+Emits CSS custom properties (hue-shifted ramp, split-toned `light-dark()` surfaces/inks, `--journey` eased linear gradient, `--glow-eased` radial light, `--shadow-chromatic`) and WCAG 2.2 checks (`static` evidence). Exit `2` flags a failing stop—adjust lightness or restrict text at that stop to large display (`≥ 3:1`). Always confirm composited pixels with `shoot-scroll.mjs` in `pixelcraft-visual-qa` (`rendered` evidence).
 
 ## Color tied to scroll or state
 
 | Moment | Do | Don't |
 |---|---|---|
-| Accent enters | Grow a soft radial mass (blurred, no hard edge) from one edge as scroll progresses | Switch the whole background at a threshold |
-| Text on the changing ground | Animate color and blur-to-sharp together so contrast crosses the threshold when the ground does | Fade text opacity alone on a mid-tone |
-| Return trip | Make reverse scroll reverse the color (scrub-linked) | Play a one-shot animation that desyncs on scroll back |
-| Reduced motion | Show the final color state statically | Remove the color story with the motion |
+| Light enters | Rise an eased radial key-light + hue-shifted core bloom as scroll progresses | Swap section background color abruptly |
+| Text over shifting ground | Sync ink illumination and blur-to-sharp with the arriving light so contrast crosses threshold on cue | Fade opacity alone over a mid-tone |
+| Reverse scroll | Link directly to scroll progress (scrubbed) | One-shot animation that breaks on scroll back |
+| Reduced motion | Render the illuminated resting state statically | Strip the color lighting with the motion |
 
-## Quick judgment tests
+## 5-point visual audit
 
-1. **Squint:** blur the screenshot; one focal accent should remain. If three compete, remove two.
-2. **Grayscale:** hierarchy must survive. If it collapses, color was doing structure's job.
-3. **Neutral probe:** sample the "gray"; if chroma is zero beside a warm accent, tint it.
-4. **Midpoint probe:** sample the gradient midpoint; if it is gray or muddy, interpolate in OKLCH and drift hue.
-5. **Both modes:** re-run the generator's dark surfaces; do not invert light values mechanically.
-
-## Do / Don't
-
-| Do | Don't |
-|---|---|
-| `linear-gradient(in oklch to top, #1b0002, #de3c12, #fef2ec)` | `linear-gradient(#6a00f4, #00c2ff)` purple-to-blue default |
-| Cream ink on saturated accent only at large display sizes, with measured ratio | Claim a pass without a ratio or a rendered capture |
-| One hue family with lightness doing the work | Add a color per section |
-
-Palette direction (hue, mood) still belongs to the committed direction card; this file only governs how the chosen color is built, moved, and verified.
+1. **Squint test:** blur the capture—one dominant light/accent zone must lead.
+2. **Grayscale test:** typographic and spatial hierarchy must survive without hue.
+3. **Edge-corner probe:** inspect where a radial glow meets the canvas; if you can point to the oval boundary, replace with an eased 10+ stop ramp.
+4. **Neutral temperature probe:** sample dark cards and light surfaces; zero chroma next to a rich accent reads disconnected.
+5. **Shadow probe:** inspect shadows on colored or light grounds; pure black alpha looks muddy—tint to `shadowH`.
