@@ -34,6 +34,7 @@ Resolve the **narrowest** mode from the user's verb before acting; a URL, path, 
 |---|---|---|
 | **Shape** | brainstorm, plan, explore, wireframe, spec | Produce `.pixelcraft/plan.md`, directions, wireframes, or specs; **do not** edit production UI files until approved. |
 | **Implement** | build, create, add, redesign, migrate | Run the full applicable Pixelcraft loop and deliver code verified through Phase 5. |
+| **Elevate** | upgrade, elevate, re-choreograph, make next-level | Re-architect layout, pacing, typographic scale, and scroll/kinetic choreography on an existing surface according to the user-selected Ambition Tier in `pixelcraft-plan`, while keeping brand truth, core user flows, and the accessibility floor. |
 | **Review** | audit, critique, review, inspect, score | Inspect code/renders and deliver evidence-labeled findings via `pixelcraft-review`; **do not** edit files unless asked. |
 | **Copy** | rewrite, tighten copy, localize, microcopy | Update visible copy/strings/locales only; **do not** redesign layout, tokens, or component architecture. |
 | **Harden** | fix, polish, debug, a11y/perf pass, secure | Repair defects, edge cases, contrast, performance, or runtime errors while preserving approved IA and visual direction. |
@@ -61,7 +62,7 @@ Resolve the **narrowest** mode from the user's verb before acting; a URL, path, 
 ## Frame before designing
 
 Inspect available context first (repository, tokens, manifests, existing screens, and `.pixelcraft/lessons.md` when present). Then select the planning mode in `pixelcraft-plan`:
-- **Grill-Me / Deep Shaping:** greenfield products, vague briefs, major redesigns, or when the user asks to brainstorm/grill — walk unresolved branches **one question per turn** with 2–4 options leading with **(Recommended)**.
+- **Grill-Me / Deep Shaping:** greenfield products, vague briefs, major redesigns, or when the user asks to brainstorm/grill — walk unresolved branches **one question per turn** with 2–4 options leading with **(Recommended)**, explicitly letting the user pick their **Transformation & Motion Ambition Tier** (`Preserve & Polish` vs `Structural Elevate` vs `Cinematic / Scroll-Craft`).
 - **Fast Confirm:** clear feature with a few open direction/library choices.
 - **Direct Execution:** narrow bug fix, copy edit, or already-approved design.
 
@@ -77,6 +78,8 @@ Classify the surface using evidence in the repository rather than assumptions:
 | Communicate | receive a clear message across clients/locales | constrained by medium | email, notifications, documents |
 
 Hybrid surfaces pick one primary mode per screen or region. Do not let a persuasive visual system leak into high-frequency operational UI.
+
+**Creative Ambition Floor (Persuade / Experience):** When the user selects **Structural Elevate** or **Cinematic / Scroll-Craft** in `pixelcraft-plan`, a clean `slop-scan === 0` score on a flat stack of static cards and passive opacity fade-ups is **not sufficient**. The build must ship the committed ambition bar—at least one full-viewport (`100svh`) continuous scroll-scrubbed or interactive `<canvas>`/`SVG`/`clip-path` centerpiece, clear typographic scale contrast, and ruthless removal of filler card grids—while preserving `prefers-reduced-motion` and the accessibility floor.
 
 ## The Pixelcraft loop
 

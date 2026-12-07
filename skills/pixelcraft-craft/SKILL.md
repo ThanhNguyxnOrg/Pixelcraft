@@ -56,6 +56,15 @@ Execute the committed Containment Mode from `.pixelcraft/direction.md` across st
 | Let heading scale, weight, and spacing announce sections, and write direct prose using periods, commas, colons, or structured lists | Eyebrow label spam (`>40%` of sections), `"Stop X. Start Y."` antithesis copy, or heavy em-dash overuse (`>= 4` in short UI copy) | `references/typography.md` |
 | Pair AI/assisted controls with concrete capability verbs (`Summarize diff`, `Generate SQL`) and a domain-coherent icon from the unified icon system | Sparkle AI icon clichés (`✨`), emoji-as-icons, untouched starter zinc skins, or ambient purple-pink mesh/border-beam glows | `references/imagery-icons.md` |
 
+## Scroll-Craft & Experiential Choreography (Tier 3 / Flagship Persuade & Experience)
+
+When `.pixelcraft/plan.md` commits to **Cinematic / Scroll-Craft** (or an `Experience` / flagship `Persuade` surface), apply these front-line rules alongside `B1–B6`—do not fall back to passive opacity fade-up slideshows:
+
+1. **Continuous scroll-scrubbed morph over opacity slideshows:** Drive real visual geometry (`<canvas>` particle/pixel/vector morphs, `SVG` path interpolation, `clip-path` wipes, or kinetic type scale) continuously from scroll progress `0 → 1` (`scrub`). Four separate boxes cross-fading `opacity` is a slideshow, not scroll choreography.
+2. **Full-bleed `100svh` pinned centerpiece:** Commit at least one full-viewport pinned chapter on desktop (`>= 1024px` + `prefers-reduced-motion: no-preference`) with a single dominant editorial headline and clean scrim—never a cramped sidebar of tiny cards beside a small box. On narrow viewports and `prefers-reduced-motion: reduce`, degrade cleanly to a static non-pinned editorial stack (zero scroll trap).
+3. **Ruthless chrome & card deletion:** Strip redundant boxes, floating badge clutter, and unnecessary header buttons so typography and the centerpiece own the viewport.
+4. **Strict GPU & native-scroll budget:** Animate only `transform`, `opacity`, `clip-path`, or `<canvas>`/`WebGL`. Never hijack native scrolling (`wheel` interception) or animate layout properties (`width`, `height`, `top`, `left`).
+
 ## Pre-submit checklist
 
 - [ ] First fixation point and 5-second scan path are established by scale, position, spacing, and contrast (`≤ 2` font families + `1` mono; `45–75ch` prose measure; deliberate color restraint).

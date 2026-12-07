@@ -13,14 +13,14 @@ This skill runs **first**, before `pixelcraft-direction`, UX specification, plat
 ## Request mode & adaptive discovery
 
 Resolve the **narrowest Request Mode** from the user's verb first—before planning depth or file edits:
-- **`Shape`** (plan/brainstorm/wireframe/spec — no production UI edits until approved) | **`Implement`** (full build/redesign) | **`Review`** (audit/critique only — no file edits) | **`Copy`** (copy/locale edits only — no layout/token redesign) | **`Harden`** (fix/a11y/perf/security pass preserving approved IA and visual direction). A URL, path, or screenshot identifies scope without authorizing edits; treat shipped code as evidence of what exists, not automatic precedent.
+- **`Shape`** (plan/brainstorm/wireframe/spec — no production UI edits until approved) | **`Implement`** (full build/redesign) | **`Elevate`** (re-architect layout, pacing, and scroll/kinetic choreography on an existing surface per the user-selected Ambition Tier while keeping brand truth and accessibility) | **`Review`** (audit/critique only — no file edits) | **`Copy`** (copy/locale edits only — no layout/token redesign) | **`Harden`** (fix/a11y/perf/security pass preserving approved IA and visual direction). A URL, path, or screenshot identifies scope without authorizing edits; treat shipped code as evidence of what exists, not automatic precedent.
 
 Always inspect the repository, manifests, tokens, and supplied artifacts **first** (never ask the user facts readable from the repo), then choose the matching discovery mode:
 
 | Mode | Trigger | Required behavior |
 |---|---|---|
-| **Grill-Me / Deep Shaping** | Greenfield product, vague/ambiguous brief, major redesign, or user asks to brainstorm / grill / compare options | Read [references/grill-me-protocol.md](references/grill-me-protocol.md). Walk unresolved decision branches **one principal question per turn** with 1-sentence stakes + 2–4 concrete options leading with **(Recommended)** + trade-offs. Stop once actionable. |
-| **Fast Confirm** | Clear feature or scoped surface with 1–2 undecided design, IA, or stack/library choices | Read [references/discovery-interview.md](references/discovery-interview.md). Summarize observed evidence, propose concrete recommended defaults + trade-offs in one focused turn, and confirm before coding. |
+| **Grill-Me / Deep Shaping** | Greenfield product, vague/ambiguous brief, major redesign/elevation, or user asks to brainstorm / grill / compare options | Read [references/grill-me-protocol.md](references/grill-me-protocol.md). Walk unresolved decision branches **one principal question per turn** with 1-sentence stakes + 2–4 concrete options leading with **(Recommended)** + trade-offs—explicitly letting the user pick their **Transformation & Motion Ambition Tier** (`Preserve & Polish`, `Structural Elevate`, or `Cinematic / Scroll-Craft`). Stop once actionable. |
+| **Fast Confirm** | Clear feature or scoped surface with 1–2 undecided design, IA, ambition, or stack/library choices | Read [references/discovery-interview.md](references/discovery-interview.md). Summarize observed evidence, propose concrete recommended defaults + trade-offs in one focused turn, and confirm before coding. |
 | **Direct Execution** | Narrow bug fix, copy tweak, visual polish, behavior-preserving refactor, or already-approved design spec | Skip discovery interviewing. Record a concise scoped `.pixelcraft/plan.md`, use reversible defaults for trivia, and proceed directly. |
 
 ## Brownfield/greenfield decision
