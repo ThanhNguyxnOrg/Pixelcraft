@@ -96,6 +96,21 @@ export default makeScene2D(function* (view) {
 - **Never start frame `0` (`0.0s`) empty or at `opacity={0}`**: paused embeds, reduced-motion fallbacks, and social feed scrubbers display `0.0s` whenever no external poster overrides it—render a legible title/poster state at `0.0s` before secondary transitions;
 - use signals/layout references rather than visual guesses, pin project resolution/fps, and verify fonts in both editor and headless render.
 
+## HyperFrames (HTML/GSAP to MP4)
+
+Use **HyperFrames** (open-source HTML-to-MP4 renderer) when a launch, changelog, or product explainer video is authored directly in standard HTML/CSS/GSAP rather than React (Remotion) or generator canvases (Motion Canvas/Revideo).
+
+## Scene-seam continuity & motion doctrine (all video runtimes)
+
+Whether rendering with Remotion, Motion Canvas, Revideo, or HyperFrames, enforce these seam and pacing laws so scenes do not die at every cut:
+
+- **The Vector Law ("Cut the Curve"):** Scene A's exit dictates Scene B's entry—**same axis, same direction, matched velocity, cut mid-motion on both sides**. Pair mirrored eases (`power4.in` exit + `power4.out` entry, same duration and **~12% partial travel** rather than full off-screen slides) so the cut feels like one continuous curve.
+- **Z-axis sign discipline:** Preserve the sign of `d(scale)/dt` across every Z cut: **Zoom-Through** grows on both sides (`1 → 1.2` cut to `0.75 → 1`); **Inverse Zoom-Through** shrinks on both sides (`1 → 0.8` cut to `1.25 → 1`). Never answer a receding exit with a default grow-from-small entry (mirrored Z-vector collision).
+- **Scale blur to subject size:** Cap transition blur at **`≤ 10px`** for text-scale headlines (20px smears letterforms like a glitch) and **`18–20px`** for full-frame surfaces; always blur the scene wrapper, never individual children.
+- **One dominant current (no ping-pong):** Pick one default forward direction (e.g., leftward) for ordinary beats. Reserve direction reversals strictly for a visible physical cause (click, bounce, impact) or a chapter boundary.
+- **No idle wobble:** Ban decorative sine loops (breathe, float, drift, glow pulse) as filler between entry and exit. Own every mid-scene second with real story: *staged reveals on narration beats*, *mapped camera pan/scale*, *live sequenced UI state*, *animated assembly*, or *cursor-led interaction*.
+- **White-flash guard & audio clock:** Paint an **opaque stage ground** (`#root { background: var(--canvas-deep, #000); }`) so transition frames where summed wrapper opacity drops below `1` never flash white on dark films. Treat **voiceover audio as the master clock**: align scene cuts to real spoken word timestamps rather than rushing narration to fit arbitrary slots.
+
 ## FFmpeg export pipeline
 
 Standardize web and social video exports with explicit pixel format, container atom ordering, codec budget, loudness normalization, and caption tracks:
