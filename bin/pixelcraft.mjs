@@ -556,6 +556,40 @@ function runDoctor({ options }) {
   if (installedRoots === 0) {
     console.log(`No Pixelcraft installations found in ${options.global ? 'global' : 'project'} agent directories.`);
   }
+
+  // Advisory Visual QA / motion media preflight (non-blocking)
+  const chromeCandidates = [process.env.PIXELCRAFT_CHROME];
+  if (process.platform === 'win32') {
+    const winRoots = [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean);
+    for (const root of winRoots) {
+      chromeCandidates.push(
+        path.join(root, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+        path.join(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+      );
+    }
+  } else if (process.platform === 'darwin') {
+    chromeCandidates.push(
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+    );
+  } else {
+    chromeCandidates.push('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser');
+  }
+  let detectedChrome = null;
+  for (const candidate of chromeCandidates.filter(Boolean)) {
+    if (path.isAbsolute(candidate)) {
+      if (fs.existsSync(candidate)) { detectedChrome = candidate; break; }
+    } else {
+      const res = spawnSync(candidate, ['--version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      if (res.status === 0 && (res.stdout || '').trim()) { detectedChrome = `${candidate} (${res.stdout.trim()})`; break; }
+    }
+  }
+  const ffRes = spawnSync('ffmpeg', ['-hide_banner', '-filters'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const ffFilters = ffRes.status === 0 ? (ffRes.stdout || '').split('\n').length : 0;
+  console.log(`Visual QA media preflight (advisory):`);
+  console.log(`  Chrome/H.264: ${detectedChrome || 'not found (video scrub QA requires installed Chrome/Edge; bundled Chromium lacks H.264)'}`);
+  console.log(`  FFmpeg: ${ffFilters > 200 ? `full build (${ffFilters} filters)` : ffFilters > 0 ? `stripped build (${ffFilters} filters; install full ffmpeg for frame extraction/webp)` : 'not found (optional; needed for video frame extraction)'}`);
+
   if (issues.length > 0) {
     process.exitCode = 1;
   }

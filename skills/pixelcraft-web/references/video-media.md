@@ -63,6 +63,17 @@ function scheduleFrame(video: HTMLVideoElement, uploadTexture: () => void) {
 - Set `video.crossOrigin = 'anonymous'` (with matching CORS headers on the media host) before uploading to WebGL/WebGPU textures, handle play promise rejections and decode stalls, and dispose GPU textures on unmount.
 - Keep a static poster or normal `<video>` fallback when GPU contexts fail.
 
+## Scroll-scrubbed video & media runtime rules
+
+Ordinary playback encodes place keyframes every 2–5 s, making reverse/random scroll scrubbing stall while the decoder walks back to the previous keyframe. When a clip is scrubbed by scroll:
+
+- **Encode for scrubbing, not playback**: Use dense fixed GOP (`-g 8 -keyint_min 8 -sc_threshold 0` at `1080p` CRF `20` for desktop; `-g 4` at `720p` CRF `24` for mobile), `format=yuv420p`, `-movflags +faststart`, and strip audio (`-an`) so muted tracks add zero bytes and never trip autoplay policies. Raise CRF to `22–23` on heavy-grain/smoke scenes where dense GOPs double file size.
+- **Extract the poster from frame 1 of the clip itself**: Run `ffmpeg -y -i clip.mp4 -frames:v 1 -vf scale=1600:-2 -c:v libwebp -quality 82 poster.webp`. Never generate a separate lookalike image—any mismatch causes a visible jump when the video first paints.
+- **Load scrub clips via `Blob` (`URL.createObjectURL`)** when feasible so arbitrary `currentTime` seeks stay instant even on static hosts with slow or partial HTTP Range handling; skip clip fetch entirely under `prefers-reduced-motion: reduce` and display the poster.
+- **Map clip time across the stage's full on-screen life** (including entry and exit slides before/after pinning), not only pinned travel, so the clip never sits frozen while sliding into or out of the viewport.
+- **Never re-hide revealed flow content on scroll-up**: Use one-shot `IntersectionObserver` reveals; content that disappears when scrolling back up is a defect. Gate pointer-only effects (tilt, magnet, spotlight) to `@media (hover: hover) and (pointer: fine)` and disable them under `prefers-reduced-motion: reduce`.
+- **Grade supplied flat/log footage** before delivery so downscaled real footage does not render washed out; when generating multiple still assets for one sequence, reuse a verbatim lighting/lens preamble and pass the real brand object as reference so labels never drift between shots.
+
 Official docs:
 - HTMLVideoElement: https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement
 - `requestVideoFrameCallback`: https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/requestVideoFrameCallback

@@ -27,6 +27,18 @@ Choose the simplest coupling that communicates the story without fighting user c
 - Prefer linear chapters with inline static or compact interactive visuals on phones and narrow split panes.
 - If offering a horizontal step sequence, expose explicit Previous/Next buttons, visible step indicators (`2 of 6`), keyboard arrow controls, and direct chapter links—never scale down a wide desktop pinned canvas into an illegible thumbnail.
 
+## Seamless continuous-world & layered depth rules
+
+When a narrative commits to a **continuous-world** or **layered-depth** stage instead of discrete chapters, prevent the most common visual seams and contrast failures regardless of runtime (GSAP, Motion, CSS Scroll-Driven Animations, or vanilla JS):
+
+- **Single fixed stage + `svh` landing runway**: Mount all legs inside one `position: fixed` stage driven by a single scroll spacer of `(sum(legWeights) + 1)` measured in `svh` (or resolved pixels). The `+ 1` viewport guarantees the final leg has room to settle instead of terminating at scroll-end.
+- **One-sided crossfade (no background flash)**: At leg boundaries, fade the incoming leg `0 → 1` on top while holding the outgoing leg at `1.0` underneath; drop the outgoing leg to `0` only after it is completely covered. Never crossfade both simultaneously (which bleeds the page ground through the seam) and never swap `<video src>` mid-flight (which flashes a black frame).
+- **Plateau copy windows & bounded drift**: Opening hero copy starts visible at `scrollY = 0` (never fades in over a blank first frame). Mid-track copy uses a **plateau window** (ramp in → flat `opacity: 1` hold → ramp out) so readers never land on half-faded headings. Cap vertical copy drift to `≤ 4vh` across its window so it reads as an overlay rather than a second scrolling page; enable `pointer-events` only when `opacity > 0.5`.
+- **Sibling scrims, never child pseudo-elements**: Mount contrast scrims/plates as **siblings** of the text layer, never as `::before`/`::after` on the copy element itself, so composited-frame contrast checks and opacity fades do not hide or double-multiply the scrim.
+- **Layered hero depth with static fallback**: Build depth from a clean background plate (with the extracted subject rebuilt behind it so motion never exposes a duplicate or hole), genuine alpha foreground cutouts (inspect alpha + remove matte halos/color spill), shared contact-point pivots (so scaling never makes a grounded subject float), and semantic HTML typography between planes. Load all required scene layers atomically before switching off the complete poster fallback, and keep the layered depth readable in the static composition under `prefers-reduced-motion: reduce`.
+- **Natural-flow progress & reset hygiene**: Never divide scroll progress by `elementHeight - viewportHeight` when the two can be equal (causes a 1 px jump on natural-flow heroes); map natural-flow motion across an explicit visible interval. When resetting CSS rotation on mobile breakpoints, use valid angle units (`rotate: 0deg`, not `0`).
+- **Stateful visitor agency**: When an experiential or narrative page includes interactive presets, filters, or configurators, carry the visitor's chosen state into downstream examples, exports, or CTA inputs rather than resetting to a generic blank CTA.
+
 ## Do/don't pairs
 
 | Do | Don't |
@@ -35,3 +47,4 @@ Choose the simplest coupling that communicates the story without fighting user c
 | Derive visual state from semantic chapter IDs and deep links | Hardcode magic pixel offsets (`y > 2400`) that drift on text resize |
 | Fall back to stacked inline visuals on narrow or short viewports | Pin a 500 px diagram inside a 560 px tall laptop window |
 | Provide chapter jumps and a skip-section link | Force readers to scrub through 8 screens to reach the summary |
+| Use one-sided crossfades and sibling scrims on continuous stages | Fade both legs through the page ground, swap `video.src`, or nest scrims in `::before` |

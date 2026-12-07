@@ -51,6 +51,16 @@ mkdir -p visual-qa/frames
 ffmpeg -i visual-qa/videos/transition.webm -vf "fps=12" visual-qa/frames/frame-%03d.png
 ```
 
+## Scroll-motion & composited-frame defect checks
+
+Static screenshots miss scroll-driven defects. When verifying scroll choreography or scrubbed video/canvas stages, run these concrete checks over a **local HTTP server** (never `file://`, which blocks Blob fetches and silently falls back to posters) using **installed Chrome** (not codec-stripped bundled Chromium, which lacks H.264 and falsely passes against static posters):
+
+- **Per-act contact sheet (`sheet.png`)**: Sample fixed positions *inside each act/chapter* (e.g., 6 per act) rather than uniformly down `document.body.scrollHeight`, so unrelated height edits do not shift sample coordinates. Inspect the stitched contact sheet side by side across desktop, mobile (`390×844`), and `prefers-reduced-motion: reduce`.
+- **Dead Scroll**: Flag consecutive samples where nothing visible changes (no cue moves, no playhead advances, no stage state updates) unless that span is explicitly marked as *authored silence* in `.pixelcraft/direction.md`. For bespoke fixed stages (canvas/WebGL/split), expose a compact rendered-state signature (e.g., `data-verify-state`) reflecting painted values—never raw scroll progress alone.
+- **Frozen Clip**: Sample each scrubbed media act's **entry and exit slides**, not only its pinned travel. If the stage moves across the viewport while `video.currentTime` stays frozen on frame 0 or the final frame (outside a deliberate dwell settle or reduced-motion fallback), fail the gate.
+- **Cues That Never Peak**: Flag any text/cue element (or split-line unit) that never reaches full `opacity: 1` at any sampled position, or whose fade-out straddles a sample as ghost text. Shorten ramps so copy holds a full plateau.
+- **Composited-frame contrast over dynamic media**: Static color checks cannot catch headlines that pass over a poster yet fail 300 px later over a bright or matching-midtone video frame. Hide the text and fixed chrome, re-capture the exact composited frame underneath (preserving sibling scrims, gradients, and video frames), clamp the sampled box to the viewport, and evaluate every sampled patch under the box to report the **minimum contrast ratio** (the closest-luminance patch—not merely the brightest or darkest extreme, which can miss near-matching midtones). If strengthening a scrim leaves measured contrast unchanged, check whether the scrim was mistakenly mounted as a child/pseudo-element (`::before`) and hidden alongside the text.
+
 ## Determinism
 
 - Freeze random seeds and virtual clocks when possible.

@@ -52,6 +52,11 @@ Write the committed direction to **`.pixelcraft/direction.md`** when the workspa
 - Posture: <frequency-calibrated durations, critically-damped easing, choreography>
 - Reduced path: <instant/static/opacity-only alternative>
 
+## Experiential pacing (Persuade / Experience modes only)
+- Energy vs. feeling curve: <one line per act/chapter: intended emotion + exact on-screen cause; separate loudness/density from emotional intensity>
+- Peak moment ("tell-someone" sentence): <"It's the site where ___" — describe the visitor's experience, never a library or effect name, plus which act holds it>
+- Authored silence (optional): <exact act/window of intentional calm or hold so motion QA distinguishes deliberate stillness from dead scroll>
+
 ## Imagery and icons
 - Source/provenance: <real assets, generated, diagrammatic, none>
 - Rules: <crop, treatment, color, aspect, density>
