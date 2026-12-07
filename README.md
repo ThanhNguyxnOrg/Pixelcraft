@@ -6,7 +6,7 @@
   <a href="https://github.com/ThanhNguyxnOrg/Pixelcraft/actions/workflows/validate.yml"><img src="https://github.com/ThanhNguyxnOrg/Pixelcraft/actions/workflows/validate.yml/badge.svg" alt="CI Validate" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/skills-26-00b894.svg" alt="26 Skills" />
-  <img src="https://img.shields.io/badge/references-266-0984e3.svg" alt="266 References" />
+  <img src="https://img.shields.io/badge/references-270-0984e3.svg" alt="270 References" />
   <img src="https://img.shields.io/badge/QA_%26_token_CLIs-20-6c5ce7.svg" alt="20 Zero-Dependency CLIs" />
   <img src="https://img.shields.io/badge/node-%3E%3D18-339933.svg" alt="Node >= 18" />
   <a href="https://thanhnguyxnorg.github.io/Pixelcraft/"><img src="https://img.shields.io/badge/showcase-live_site-111827.svg" alt="Live Showcase" /></a>
@@ -236,7 +236,7 @@ bin/                         zero-dependency Node CLI (add, list, doctor, remove
 install.sh                   curl/bash installer (no Node required; pin with --ref <tag|sha>)
 install.ps1                  PowerShell installer (no Node required; pin with -Ref <tag|sha>)
 scripts/                     validator, adapter & ZIP builders, offline eval runner, and contract tests
-skills/                      26 self-contained Agent Skills (266 reference docs, 20 zero-dep CLIs)
+skills/                      26 self-contained Agent Skills (270 reference docs, 20 zero-dep CLIs)
 evals/                       26 behavioral eval guides + 77 machine-readable JSON fixtures
 website/                     7-section React/Vite/Tailwind showcase + 22-exhibit multi-stack gallery
 assets/                      brand artwork, banner, and icons

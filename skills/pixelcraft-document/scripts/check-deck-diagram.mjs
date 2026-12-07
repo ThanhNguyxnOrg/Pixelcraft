@@ -289,6 +289,41 @@ function auditDiagram(content, opts) {
         });
       }
     }
+
+    // 6. Static SVG visibility guard: trapped opacity="0" / opacity: 0 / visibility: hidden
+    const hiddenRe = /(?:opacity\s*(?:=\s*["']0(?:\.0+)?["']|:\s*0(?:\.0+)?(?:\s*;|\s*"|\s*\}))|visibility\s*(?:=\s*["']hidden["']|:\s*hidden))/gi;
+    let hm;
+    while ((hm = hiddenRe.exec(svg.inner)) !== null) {
+      findings.push({
+        severity: 'error',
+        rule: 'diagram-hidden-static-opacity',
+        line: lineNumberAt(content, svg.start + hm.index),
+        message: `${label} contains an element hidden in static DOM ("opacity: 0" or "visibility: hidden"); static diagrams must default to visible without requiring JS/animation.`,
+      });
+    }
+
+    // 7. Duplicate (x, y) origin overlap risk for <rect> and <text>
+    const seenCoords = new Map();
+    const coordTagRe = /<(rect|text)\b([^>]*?)>/gi;
+    let cm;
+    while ((cm = coordTagRe.exec(svg.inner)) !== null) {
+      const tag = cm[1].toLowerCase();
+      const attrs = cm[2];
+      const xm = /\bx\s*=\s*["'](-?\d+(?:\.\d+)?)["']/i.exec(attrs);
+      const ym = /\by\s*=\s*["'](-?\d+(?:\.\d+)?)["']/i.exec(attrs);
+      if (!xm || !ym) continue;
+      const key = `${tag}:${xm[1]},${ym[1]}`;
+      if (seenCoords.has(key)) {
+        findings.push({
+          severity: 'warn',
+          rule: 'diagram-overlap-risk',
+          line: lineNumberAt(content, svg.start + cm.index),
+          message: `${label} has multiple <${tag}> elements at identical origin (${xm[1]}, ${ym[1]}); verify labels/boxes do not overlap.`,
+        });
+      } else {
+        seenCoords.set(key, true);
+      }
+    }
   }
 
   return {

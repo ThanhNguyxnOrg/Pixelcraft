@@ -740,7 +740,7 @@ try {
 
   const badDiag = path.join(tmp, 'bad-diagram.svg');
   fs.writeFileSync(badDiag, `<svg width="800" height="400">
-    ${Array.from({ length: 10 }, (_, i) => `<g class="node ${i < 3 ? 'focal' : ''}"><text font-size="8px">N${i}</text></g>`).join('')}
+    ${Array.from({ length: 10 }, (_, i) => `<g class="node ${i < 3 ? 'focal' : ''}"${i === 0 ? ' opacity="0"' : ''}><text x="20" y="30" font-size="8px">N${i}</text></g>`).join('')}
   </svg>`);
   const badDiagRes = runDeckDiag([badDiag, '--mode', 'diagram', '--json']);
   assert.equal(badDiagRes.status, 1, 'missing viewBox and a11y name must fail diagram audit');
@@ -750,11 +750,13 @@ try {
   assert.ok(badDiagRules.has('diagram-node-overload'));
   assert.ok(badDiagRules.has('diagram-focal-overuse'));
   assert.ok(badDiagRules.has('diagram-tiny-text'));
+  assert.ok(badDiagRules.has('diagram-hidden-static-opacity'));
+  assert.ok(badDiagRules.has('diagram-overlap-risk'));
 
   const goodDiag = path.join(tmp, 'good-diagram.svg');
   fs.writeFileSync(goodDiag, `<svg viewBox="0 0 800 400" role="img"><title>Order pipeline</title>
-    <g class="node focal"><text font-size="14px">API</text></g>
-    <g class="node"><text font-size="14px">Worker</text></g>
+    <g class="node focal"><text x="20" y="40" font-size="14px">API</text></g>
+    <g class="node"><text x="220" y="40" font-size="14px">Worker</text></g>
   </svg>`);
   const goodDiagRes = runDeckDiag([goodDiag, '--fail-on', 'warn', '--json']);
   assert.equal(goodDiagRes.status, 0, goodDiagRes.stderr || goodDiagRes.stdout);
