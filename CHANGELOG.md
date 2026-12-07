@@ -225,3 +225,28 @@ All notable changes to Pixelcraft are documented in this file.
 - docs(plan,direction): generalize live freshness verification and trim bot config boilerplate ([182d073](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/182d073b8049bf9a9efd64851918cabda9687e91))
 - refactor(website): keep Prompt & Code tab compact with direct native source link ([032cf0f](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/032cf0f1e295006242f470a1fca2510115325e31))
 
+## [0.5.0] - 2026-12-07
+
+### Features
+
+- codify scroll-craft feeling curve, cue contract, hero depth & counter rules ([ccf87da](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/ccf87daa20ebf90af446ed5ad59ed25ee8beab29))
+- add framework-agnostic scroll QA harness, scrub encoder, emotion axis, and hero layer contract ([a64b6dc](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/a64b6dc7072c1052df7cc8a14128934c7cf7856a))
+- add aesthetic calibration, 10-verb steering, copy-lint, section-rhythm audit, and comp-diff pixel fidelity engine ([e13233d](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/e13233d6a6df283d433d4388df5b58ee3d0aadf2))
+- add throttled CLS recorder, learn-taste protocol, live variant picker, mobile-native feel & 3D readability ([5a2b9f9](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/5a2b9f97c845ff09374362997e5f3fad20004cc0))
+- add diff-scoped UI review engine, web interface checklist, shadcn composition rules, CWV field-vs-lab & screen-reader matrix ([1c94dfc](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/1c94dfc183feae277d14939bd65ea85b5e4d6920))
+- add state workbench, gestures/choreography, Break UI stress-testing, 10x slow-mo audit, and UI reverse-engineering ([bc59f2a](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/bc59f2a7268f68331a4df878ef43719b9b5a4013))
+- brand truth protocol, multi-page baton loop, fixed-stage HTML decks, technical diagrams & check-deck-diagram CLI, and reference replication ([f6a1e38](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/f6a1e38a380c93fd31c4aaa5f62f981628a1fa31))
+- add job anatomy & redesign contract, Framer/scroll cloning, fixed-stage CSS & PPTX pipeline, diagram import, PR change-stack views, and static SVG visibility/overlap guards ([adc6874](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/adc68746304ab81519e1997d23c8cab5120aab81))
+- add extract-design-md CLI, shoot.mjs --fold-cap check, and check-deck-diagram --render SVG collision check ([75c33cf](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/75c33cfe38fa391b2c246d97444e8bc85a9d8842))
+
+### Bug Fixes and Performance
+
+- use linear HTML text extractor and single-pass entity decode for CodeQL ([1aef5d3](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/1aef5d3dbc2138e4d97efb6238f448e4551d04cd))
+
+### Other changes
+
+- style(website): polish ScrollThesis Beat 01 wireframe and Beat 03 divergence compass ([b5e93a2](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/b5e93a244d051882d63305f2f9c1483734fbf91a))
+- chore: merge main (PR #59) and sync docs counts for PR #60 ([89a4bd2](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/89a4bd2c0ea0e3f36b0d802d4fcac928a155910f))
+- docs(skills): deepen mobile-native recipes, learn-taste conflict tree, prototype picker code, and CLS root-cause catalog + --click ([48be3a1](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/48be3a18ccca2f13829399e75e2bb786fe910641))
+- docs: list all 21 scripts in README table and sync architecture QA CLI mentions ([490a90d](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/490a90d15a774c22d01984d8078b994ad1c069f2))
+
