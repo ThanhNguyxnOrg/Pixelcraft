@@ -109,3 +109,27 @@ Fast transitions (`150–300ms`) hide clipping, layer-promotion jitters, and des
 
 Mark actual screen recording, extracted frames, or browser trace output `rendered`; source inspection `static`; visual taste comments `model-judgment`; inaccessible devices `not-checked`.
 
+## Scroll-position checkpoint capture
+
+For scroll-driven pages and scrollytelling, capture at **both desktop and mobile** viewports across normalized progress milestones (`0%`, `25%`, `50%`, `75%`, `100%`) plus a **reverse-scroll return to `0%`**:
+
+```js
+for (const pct of [0, 0.25, 0.5, 0.75, 1, 0]) {
+  await page.evaluate((p) => {
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    window.scrollTo({ top: Math.round(maxY * p), behavior: 'instant' });
+  }, pct);
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: `visual-qa/scroll-${Math.round(pct * 100)}.png` });
+}
+```
+
+Verify pinned stages enter and release cleanly, headlines never collide across layers, and `scroll-0` matches on return.
+
+## Interactive simulation / explainer invariant checks
+
+When verifying interactive visual explainers or 2D/3D simulations, assert runtime health inside the same browser run:
+
+- zero uncaught `pageerror` or WebGL/canvas context loss console errors;
+- zero `NaN`, `Infinity`, or `undefined` strings in live telemetry readouts after sweeping sliders to min, mid, and max;
+- zero clipped primary controls or overflowing callout labels at desktop (`1280×720`) and mobile (`390×844`).

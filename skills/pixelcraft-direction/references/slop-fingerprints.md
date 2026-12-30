@@ -7,6 +7,7 @@ Evidence base: recurring generated-UI patterns and output-homogenization evidenc
 | Fingerprint | Why it converges | Redesign move |
 |---|---|---|
 | cream paper + high-contrast serif + orange/terracotta accent | current “crafted AI” neo-slop cluster | derive palette/material from subject; use accent as a semantic system rather than one fashionable color |
+| warm parchment/cream paper + cobalt blueprint panel + uppercase mono kickers + black contrast band + 1px hairline boxes | internal editorial-blueprint house-style collapse (looks identical across unrelated apps) | ban this bundle unless the subject is literally drafting, print publishing, or engineering schematics; switch surface temperature, color posture, border language, and typographic voice via `direction-seed.mjs` |
 | near-black page + single acid green/purple accent | generic futurism | define lighting/material logic and more than one semantic state color |
 | Inter/Geist/Helvetica-like sans for every role | model default typography | choose voice by subject; use optical sizes, serif/mono/serifless contrast, native platform defaults when appropriate |
 | purple-to-blue gradient | model/default AI branding | use color posture with physical or symbolic basis; gradients only when they encode light/material/data |

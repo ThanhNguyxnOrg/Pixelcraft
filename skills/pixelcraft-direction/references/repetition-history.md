@@ -13,26 +13,48 @@ Use `.pixelcraft/history.json` in the user's project when writable. Do not commi
   "version": 1,
   "entries": [
     {
-      "date": "2026-01-01",
-      "project": "optional-project-name",
-      "surface": "marketing-home",
-      "mode": "Persuade",
-      "direction": "blueprint-instrument",
+      "date": "2026-04-12",
+      "project": "kitchen-pass",
+      "surface": "station-queue",
+      "mode": "Operate",
+      "direction": "high-contrast-ticket-rail",
       "axes": {
-        "composition": "technical-grid",
-        "type": "mono-serif-contrast",
-        "color": "paper-cobalt-signal-red",
-        "material": "flat-print",
-        "motion": "measurement-snap",
-        "imagery": "annotated-diagram",
+        "composition": "modular-tile-board",
+        "type": "geometric-sans-bold",
+        "color": "cool-slate-signal-amber",
+        "material": "flat-color-planes",
+        "motion": "snappy-spring-tactile",
+        "imagery": "icon-only",
         "density": "high",
-        "copy": "specification-led"
+        "copy": "plain-direct-verb"
       },
-      "signature": "measurement-scale-navigation",
-      "fingerprint": "stable-short-hash-of-normalized-axes",
+      "signature": "elapsed-ticket-urgency-band",
+      "fingerprint": "a91c4e2b",
       "selected": true,
       "rejectedReason": "",
-      "notes": "optional"
+      "notes": "Avoided paper/blueprint look for dark kitchen glare legibility"
+    },
+    {
+      "date": "2026-05-03",
+      "project": "sound-club",
+      "surface": "release-showcase",
+      "mode": "Experience",
+      "direction": "kinetic-poster-reel",
+      "axes": {
+        "composition": "horizontal-reel-sequence",
+        "type": "condensed-poster-caps",
+        "color": "high-chroma-primary-block",
+        "material": "grainy-print-risograph",
+        "motion": "scroll-scrubbed-stage",
+        "imagery": "archive-photo",
+        "density": "low",
+        "copy": "editorial-narrative"
+      },
+      "signature": "beat-synced-track-strip",
+      "fingerprint": "f04d88c1",
+      "selected": true,
+      "rejectedReason": "",
+      "notes": "Contrasts sharply with prior neutral operational build"
     }
   ]
 }
