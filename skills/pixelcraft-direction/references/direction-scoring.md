@@ -70,6 +70,7 @@ Do not write taste adjectives such as “clean,” “premium,” “modern,” 
 5. Record why each losing direction lost using criteria names. “Less attractive” is not a reason.
 6. If two directions tie, choose the one with lower accessibility/localization/implementation risk unless the brief explicitly prioritizes memorability.
 7. Commit before implementation. Do not keep silently blending losers into the winner; deliberate hybridization must be written into the direction card.
+8. **No-dilution rule (never split the difference):** once a bold direction is approved, execute it at full commitment. Do not quietly soften its palette, flatten its scale contrast, or retreat to safe bordered cards during Build—if a specific floor constraint (contrast, legibility, target size) collides with the concept, solve that exact constraint locally instead of diluting the whole world back to the category rut.
 
 ## Iteration budget
 
