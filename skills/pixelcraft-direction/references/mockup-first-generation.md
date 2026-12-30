@@ -70,17 +70,19 @@ Build each image prompt from its Direction Card + ASCII skeleton using all 6 par
 ### Cross-Surface Orthographic Prompt Template
 
 ```text
-Flat orthographic full-bleed [exact surface from 14-Surface Matrix, e.g., iOS mobile app / native desktop workspace / 16:9 game HUD / editorial A4 report] screen capture filling the entire [aspect ratio] frame edge-to-edge, front-facing, zero device frame, zero browser chrome, zero perspective tilt, zero drop-shadow backdrop.
+Flat orthographic full-bleed [exact surface from 14-Surface Matrix] screen capture filling the entire [aspect ratio] frame edge-to-edge, front-facing, zero device frame, zero browser chrome, zero perspective tilt, zero drop-shadow backdrop.
 
-Domain & screen: [concrete product, user job, and screen name].
-Containment & material: [Mode 1–4 or selective Mode 5 description in positive terms], [canvas hex] canvas, [secondary surface hex], [border hex] 1px rules, [primary ink hex] primary ink, [muted ink hex] secondary ink, single accent [accent hex], [corner radius].
-Safe geometry: [surface-specific safe area — e.g., clean iOS status/Dynamic Island and home-indicator margins / 8% HUD title-safe inset / 18mm print margins].
+Domain & screen: [the product's exact name, real mechanism, and primary user task from the brief].
+Visual world & containment: [Mode 1–5 containment choice + surface ground, elevation/material logic, border rule (or borderless planes), ink contrast, accent role(s), and corner geometry — derived from the approved Direction Card, never a default template].
+Safe geometry: [surface-specific safe area / inset for the target platform].
 
-Layout geometry:
-- [Region 1 with exact position/track proportion]: exact quoted labels "[Label 1]", "[Label 2]", primary action "[Real Verb CTA]" in [accent hex].
-- [Region 2]: focal domain specimen/content "[Exact Real Headline]", "[Short Subhead]", structured rows/controls showing "[Row 1]", "[Row 2]", "[Row 3]".
+Layout geometry (translated directly from the approved ASCII skeleton):
+- [Exact primary navigation shape and position]
+- [Exact spatial regions, proportions, asymmetry or grid rhythm]
+- [Exact focal artifact / primary interactive content filling the main viewport]
 
-Typography & icons: crisp legible [type posture], uniform thin vector icons, tabular numerals for figures, high-contrast legibility, render only requested labels once each, zero invented statistics or watermarks.
+Typography & icons: crisp legible [type voice & weight/scale contrast], real visual source/photography/diagram style, uniform thin vector icons, tabular numerals where figures align, high-contrast legibility, render only requested labels once each, zero invented statistics or watermarks.
+Exact visible copy: "[Headline]", "[Nav labels]", "[Primary CTA]", "[Key rows/data in quotes]".
 ```
 
 ---

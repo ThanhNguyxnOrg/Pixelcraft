@@ -26,6 +26,7 @@ Divergence is a procedure, not a mood. Never ask for “the best design” in on
 - Read [references/reference-analysis.md](references/reference-analysis.md) when researching visual examples and transferring patterns with provenance and evidence labels.
 - Read [references/wildcards.md](references/wildcards.md) when catalog directions feel repetitive, insufficiently subject-derived, or too safe.
 - Run `node scripts/deal-direction.mjs --help` before pitching directions to deterministically deal 3+ non-repeating structural/aesthetic combinations filtered by business kind (`software|gaming|hardware|product|service|place|editorial|creative`) and cleared against `.pixelcraft/history.json` or `$PIXELCRAFT_HISTORY`.
+- Run `node scripts/direction-seed.mjs --help` when you want a quick axis-level anti-algorithm seed (`--history`, `--seed`, `--count`, `--json`).
 
 ## 1. Extract brief, real material, and Productive Friction Pause
 
@@ -43,7 +44,9 @@ Before ideation, run a **Productive Friction Pause** on greenfield or redesign w
 
 Use real material as a constraint. If the subject is absent from the visual concept, the direction is decoration.
 
-## 2. Deterministic Direction Dealing & Verbalized Tail Sampling
+## 2. Deterministic Direction Dealing, Name-the-Default & Verbalized Tail Sampling
+
+Before generating options, explicitly **Name the Default** (the single most predictable cliché this prompt pulls you toward, including the internal **house-style trap** of `warm cream parchment + cobalt blueprint diagram + uppercase mono kickers + black contrast band + 1px hairline boxes`) and state the domain reason to depart from it.
 
 Before brainstorming on any greenfield or undecided redesign, run **`node scripts/deal-direction.mjs deal --kind <software|gaming|hardware|product|service|place|editorial|creative> --n 3`** (respecting `.pixelcraft/history.json` or `$PIXELCRAFT_HISTORY` for cross-project anti-monotony) so every new build starts from genuinely non-overlapping page grammars, aesthetic worlds, containment modes, and excluded tropes instead of modal LLM defaults.
 
@@ -90,7 +93,7 @@ Write the committed direction card to **`.pixelcraft/direction.md`** (`reference
 
 ## 5. Signature element
 
-Define exactly one memorable element unless the brief is explicitly maximalist. It must be derived from subject or material, repeatable without decoration spam, implementable in the target surface, legible/accessible without relying on motion or color alone, and quiet/removable in dense Operate contexts. Valid: measurement-scale nav for a precision instrument; botanical plate index for a seed archive. Invalid: random gradient blob, generic 3D shape, oversized italic word, glass card, animated grid background.
+Define exactly one memorable element unless the brief is explicitly maximalist. It must be derived from subject or material, repeatable without decoration spam, implementable in the target surface, legible/accessible without relying on motion or color alone, and quiet/removable in dense Operate contexts. Valid: live route-timeline scrubber for a transit app; tactile fader rail for an audio mixer; chromatic chapter strip for a color-graded film archive; interactive cutaway slider for an explainer. Invalid: random gradient blob, generic 3D shape, oversized italic word, glass card, animated grid background, or recycled paper-and-blueprint chrome when the subject has nothing to do with print or drafting.
 
 ## 6. Repetition history & Reflexion failure memory
 
@@ -120,7 +123,7 @@ Reject or explicitly redesign any direction whose identity depends on a fingerpr
 
 ## Pre-submit checklist
 
-- [ ] **Productive Friction Pause** completed: `.pixelcraft/lessons.md` read (when present), real brief material, local/cultural copy voice, functional tension, anti-goals, and missing provenance inventoried with zero single-screenshot fixation.
+- [ ] **Productive Friction Pause & Name-the-Default** completed: `.pixelcraft/lessons.md` read (when present), predictable cliché default + internal paper/blueprint/mono-kicker house-style trap named and rejected, real brief material, local/cultural copy voice, functional tension, anti-goals, and missing provenance inventoried with zero single-screenshot fixation.
 - [ ] **Verbalized Tail Sampling** generated 3–4+ genuinely divergent directions (at least two in the low-probability tail) across distinct Containment Modes using at least two Ideation Operators (including Ordinary Domain-Native Persona where helpful).
 - [ ] Every pitched direction includes its **Containment Mode (1–5)**, compact **ASCII structural skeleton**, and **real-copy headline/primary action draft**.
 - [ ] All 12 criteria scored with concrete evidence notes for **high scores (3–4)** as well as low/uncertain scores (0–2); losing directions logged by criterion name.

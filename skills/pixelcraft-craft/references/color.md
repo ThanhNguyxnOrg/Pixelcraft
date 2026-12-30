@@ -137,7 +137,7 @@ Color meanings are locale/domain dependent. Validate finance gain/loss, mourning
 
 ## Palette rejection test
 
-Reject the palette if removing the subject makes the same choices equally plausible for a bank, game, clinic, and AI chatbot. Also reject it if the only novelty is hue: composition, type, material, and motion must participate in the direction.
+Reject the palette if removing the subject makes the same choices equally plausible for a bank, game, clinic, and AI chatbot. Also reject it if the only novelty is hue: composition, type, material, and motion must participate in the direction. Reject **timid surface hedging** (default blank white ground + tiny accent button + pale gray card tints when the committed direction calls for a bold tonal plane or full-bleed color band)—commit color to real surfaces, not just micro-badges.
 
 ## Deliberate color restraint & rendered palette inventory
 

@@ -81,6 +81,20 @@ Every finding requires: severity, evidence (`file:line`, screenshot region/devic
 
 Apply the **Logo-Swap Proof**: ask whether swapping the brand name to a competitor or removing the subject would leave a generic boxed template. Verify that `.pixelcraft/direction.md` commitments (containment strategy, palette/type tokens, signature element, positive-paired taboos) actually exist in the built UI, and compare fingerprints with `.pixelcraft/history.json`. Repetition inside one coherent product is expected; repetition across unrelated surfaces or absence of subject-derived commitment is a finding.
 
+## Nine-pass de-slop sequence (polish / redline mode)
+
+When refactoring an existing screen that reads generic or cluttered, work strictly in order so early fixes stabilize later ones (instead of churning pixels at random):
+
+1. **Spacing** — fix rhythm, grouping, and breathing room first.
+2. **Color** — strip noisy chrome/glows and anchor a restrained domain palette.
+3. **Icons** — unify icon family, stroke weight, and optical size (remove emoji/sparkle filler).
+4. **Copy** — rewrite headings and labels into concrete domain language *before* sizing.
+5. **Type** — set scale, hierarchy, measure, and tabular numerals.
+6. **Layout** — align structure, asymmetry, and responsive flow to the primary task.
+7. **Details** — sharpen borders, hairlines, concentric radii, and one signature detail.
+8. **Visuals** — replace decorative blobs/placeholders with real product artifacts or clean negative space.
+9. **Motion** — add restrained, purposeful transitions *last*.
+
 ## Scan-until-clean & review termination
 
 When verifying or polishing an implementation, **do not stop after a single pass while deterministic scan (`P0–P2`), Design Theater drift, compiler/test, stub, state, floor-checklist, or `.pixelcraft/acceptance.json` (`fail`/`pending`) defects remain**: fix every confirmed defect and re-run `pixelcraft verify --require-rubric` (or `slop-scan.mjs --fail-on p2`, applicable `check-*` scripts, active-language checks, and `node scripts/check-acceptance.mjs .pixelcraft/acceptance.json --require-rubric` on full review/polish) until `0` `fail`/`pending` rows remain with zero monotonic regressions. Stop only once deterministic gates pass and remaining observations become purely speculative taste, require unavailable user/business facts, or depend on unavailable external hardware (`PENDING_RENDERED_ENV`, never reported as `pass`).

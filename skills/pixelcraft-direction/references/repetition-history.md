@@ -13,26 +13,48 @@ Use `.pixelcraft/history.json` in the user's project when writable. Do not commi
   "version": 1,
   "entries": [
     {
-      "date": "2026-01-01",
-      "project": "optional-project-name",
-      "surface": "marketing-home",
-      "mode": "Persuade",
-      "direction": "blueprint-instrument",
+      "date": "2026-04-12",
+      "project": "kitchen-pass",
+      "surface": "station-queue",
+      "mode": "Operate",
+      "direction": "high-contrast-ticket-rail",
       "axes": {
-        "composition": "technical-grid",
-        "type": "mono-serif-contrast",
-        "color": "paper-cobalt-signal-red",
-        "material": "flat-print",
-        "motion": "measurement-snap",
-        "imagery": "annotated-diagram",
+        "composition": "modular-tile-board",
+        "type": "geometric-sans-bold",
+        "color": "cool-slate-signal-amber",
+        "material": "flat-color-planes",
+        "motion": "snappy-spring-tactile",
+        "imagery": "icon-only",
         "density": "high",
-        "copy": "specification-led"
+        "copy": "plain-direct-verb"
       },
-      "signature": "measurement-scale-navigation",
-      "fingerprint": "stable-short-hash-of-normalized-axes",
+      "signature": "elapsed-ticket-urgency-band",
+      "fingerprint": "a91c4e2b",
       "selected": true,
       "rejectedReason": "",
-      "notes": "optional"
+      "notes": "Avoided paper/blueprint look for dark kitchen glare legibility"
+    },
+    {
+      "date": "2026-05-03",
+      "project": "sound-club",
+      "surface": "release-showcase",
+      "mode": "Experience",
+      "direction": "kinetic-poster-reel",
+      "axes": {
+        "composition": "horizontal-reel-sequence",
+        "type": "condensed-poster-caps",
+        "color": "high-chroma-primary-block",
+        "material": "grainy-print-risograph",
+        "motion": "scroll-scrubbed-stage",
+        "imagery": "archive-photo",
+        "density": "low",
+        "copy": "editorial-narrative"
+      },
+      "signature": "beat-synced-track-strip",
+      "fingerprint": "f04d88c1",
+      "selected": true,
+      "rejectedReason": "",
+      "notes": "Contrasts sharply with prior neutral operational build"
     }
   ]
 }
@@ -42,17 +64,17 @@ Record rejected candidates only when their signatures are strong enough that see
 
 ## Normalization
 
-Use stable lowercase hyphenated labels rather than prose paragraphs:
+Use stable, open-ended lowercase hyphenated descriptors derived from what you actually built — never pick from a fixed style menu:
 
-- composition family (`centered-hero-cards`, `editorial-grid`, `instrument-panel`, `split-narrative`);
+- composition family: describe the real geometry (`<axis>-<primary-structure>`, spatial rhythm and navigation shape);
 - containment mode (`mode-1-open-canvas`, `mode-2-hairline-index`, `mode-3-tonal-field`, `mode-4-asymmetric-specimen`, `mode-5-selective-bounded`);
-- type voice (`neo-grotesk-sans`, `editorial-serif-display`, `terminal-mono`, `script-accent`);
-- color posture (`paper-ink-signal`, `dark-neon`, `muted-earth`, `system-monochrome`);
-- material (`flat-print`, `glass-depth`, `paper-texture`, `industrial-metal`, `pixel-grid`);
-- motion behavior (`none`, `measurement-snap`, `scroll-narrative`, `spring-playful`, `shader-ambient`);
-- imagery/material source (`diagram`, `product-macro`, `archive-photo`, `generated-abstract`, `icon-only`);
+- type voice: `<classification>-<temperament>` (weight, width, contrast, and role pairing);
+- color posture: `<ground-temperature>-<surface-contrast>-<accent-role>` (real ground, ink, and accent relationship);
+- material: physical or graphic surface logic (flat color planes, translucent media, textured print, hardware matte, native platform chrome, pixel grid);
+- motion behavior: `<driver>-<feel>` (instant, spring-tactile, scroll-linked, stepped, ambient-shader, or none);
+- imagery/material source: what genuinely fills the frame (product photography, live UI, real data/diagrams, archive media, generated focal art, or type-only);
 - density (`low`, `medium`, `high`, `mixed`);
-- copy formula (`benefit-superlative`, `specification-led`, `documentary`, `conversation`, `sparse-label`).
+- copy formula: how headlines and actions speak (factual, documentary, conversational, specification-led, or narrative).
 
 The fingerprint may be a stable short hash of normalized axes. Never use screenshots, proprietary copy, or secrets as the fingerprint.
 
