@@ -19,6 +19,11 @@ These recipes describe reusable behavior, not a visual template. Choose only wha
 | Elastic footer | One bounded footer mark responds to entering/leaving viewport | No constant loop; avoid bounce on operational pages |
 | Progress indicator | Chapter or task progress tracks real completed/current state | Text or numeric equivalent; no false precision |
 | Stateful icon | Small icon/shape communicates a real state transition | Semantic label/state remains outside the animation |
+| Scroll stack (layered depth) | Consecutive chapters/cards pin and stack with subtle receding scale (`0.96–0.99`) and dim to pace long sequences | Normal stacked flow on short viewports & reduced motion; zero rotation/blur gimmicks |
+| Quiet cursor spotlight | Low-opacity radial edge or surface light tracks pointer over a module to highlight focus, tinted strictly from semantic tokens | Plain resting border/surface on touch & keyboard focus; zero neon glow spam |
+| Proximity dock magnification | Secondary toolbar/dock items scale subtly with pointer distance for dense compact tool strips | Keep hit-areas predictable so clicks never slip; flat fixed toolbar on touch/reduced motion |
+
+Avoid stacking flashy demo gimmicks (scramble text, click sparks, perpetual typewriters, custom crosshair cursors, heavy blur reveals) onto ordinary product UI—keep rotation, tilt, and blur near zero unless the domain truly calls for it.
 
 ## Choreography rules
 

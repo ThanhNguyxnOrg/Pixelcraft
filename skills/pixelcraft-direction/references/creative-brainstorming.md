@@ -94,7 +94,19 @@ Present the top **2–3 contrasting directions** clearly:
 - the user explicitly instructs you to decide and build directly without pausing, OR
 - the task is in **Direct Execution** (narrow fix, copy tweak, behavior-preserving refactor, or already-approved design).
 
-## 5. Feedback Loop to `pixelcraft-plan`
+## 5. Quality gates for direction pitches
+
+Before presenting options at the Design Approval `<HARD-GATE>`, pass each pitched direction through three sharp craft checks:
+
+- **The Swap Test (Template Check):** if you swapped the product name and logo for a competitor's, would the headline, layout skeleton, color posture, and signature element still work unchanged? If yes, reject and push harder on subject specificity.
+- **Vibe → Measurable Constraint:** never describe a pitch with hollow adjectives (`sleek`, `modern`, `premium`, `minimal`, `clean`). Translate every tone word into concrete constraints (e.g., *editorial calm* = `58–64ch` measure, `>= 1.5` type scale ratio, 1 accent, 0 nested cards; *poster tension* = `-0.04em` display tracking, full-bleed color planes, asymmetric edge).
+- **Directional Critique Moves:** when revising a pitch or draft, name the exact move instead of saying "polish it":
+  - `bolder` — raise scale contrast, color-plane area, or focal commitment;
+  - `quieter` — strip competing effects, glows, or secondary accents;
+  - `distill` — delete redundant containers, borders, or wrapper chrome;
+  - `sharpen` — tighten alignment, optical balance, and domain-specific copy.
+
+## 6. Feedback Loop to `pixelcraft-plan`
 
 Creative brainstorming is allowed to challenge an overly timid initial stack. If the approved direction genuinely needs a richer renderer, runtime, or purpose-built library (for example: Rive state-machine motion, Three.js/WebGPU interactive specimen, Typst/WeasyPrint publication PDF, Tauri v2 / SwiftUI / PySide6 native shell, or a dedicated charting/editor engine):
 
