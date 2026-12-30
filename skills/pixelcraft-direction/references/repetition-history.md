@@ -68,7 +68,7 @@ Use stable lowercase hyphenated labels rather than prose paragraphs:
 
 - composition family (`centered-hero-cards`, `editorial-grid`, `instrument-panel`, `split-narrative`);
 - type voice (`neo-grotesk-sans`, `editorial-serif-display`, `terminal-mono`, `script-accent`);
-- color posture (`paper-ink-signal`, `dark-neon`, `muted-earth`, `system-monochrome`);
+- color posture (`high-chroma-primary-block`, `cool-slate-signal-amber`, `sunlit-neutral-forest`, `muted-earth`, `system-monochrome`, `dark-neon`, `paper-ink-signal`);
 - material (`flat-print`, `glass-depth`, `paper-texture`, `industrial-metal`, `pixel-grid`);
 - motion behavior (`none`, `measurement-snap`, `scroll-narrative`, `spring-playful`, `shader-ambient`);
 - imagery/material source (`diagram`, `product-macro`, `archive-photo`, `generated-abstract`, `icon-only`);

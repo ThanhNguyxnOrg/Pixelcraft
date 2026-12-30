@@ -51,7 +51,7 @@ Flat orthographic full-bleed [desktop web / iOS mobile / desktop app] UI screen 
 edge-to-edge interface filling the entire [16:9 / 9:16] frame, no device frame, no browser
 chrome, no perspective tilt.
 
-Domain & screen: [concrete product & primary screen, e.g., alpine soil-core field ledger workspace].
+Domain & screen: [concrete product & primary screen, e.g., neighborhood bakery order-prep board].
 Visual posture: [surface hex] background, [raised surface hex] panels with [1px border hex],
 [primary ink hex] typography, single accent [accent hex], [radius] corners, crisp high-contrast legibility.
 
