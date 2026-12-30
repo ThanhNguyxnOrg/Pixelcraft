@@ -16,7 +16,8 @@ Use labels for semantic beats such as `intro`, `reveal`, `detail`, `exit`. Keep 
 | Tool | Use | Key idiom |
 |---|---|---|
 | `gsap.timeline` | Ordered or overlapping sequence with labels and explicit ownership | Attach to a scoped `useGSAP` / `gsap.context` / `gsap.matchMedia` |
-| `ScrollTrigger` | Progress-linked scenes, pinning, scrub, snap, enter/leave callbacks | Define `start`/`end` in content terms; call `ScrollTrigger.refresh()` only after layout-affecting media/fonts settle |
+| `ScrollTrigger` | Progress-linked scenes, pinning, scrub, snap, enter/leave callbacks | Define `start`/`end` in content terms; use `invalidateOnRefresh: true` with functional values (`() => ...`) for resize-safe distances; call `ScrollTrigger.refresh()` only after layout-affecting media/fonts settle |
+| `ScrollTrigger.batch` | Staggered reveals across grids or repeated cards | Batch matching items (`ScrollTrigger.batch('.item', { onEnter: ... })`) instead of creating dozens of individual triggers |
 | `SplitText` (3.13+) | Short headline/editorial text reveals with semantic preservation | Use `SplitText.create(el, { type: 'lines,words', mask: 'lines', autoSplit: true, aria: 'auto', onSplit(self) { ... } })` so screen readers read intact text and resize/font-load re-splits automatically |
 | `Flip` | Smooth layout transitions across DOM/grid/flex changes | `const state = Flip.getState(targets); mutateDOM(); Flip.from(state, { duration: 0.45, ease: 'power2.out', absolute: true });` |
 | `Observer` | Unified wheel/touch/pointer intent gestures | Normalize swipe/drag steps without breaking native page scroll unless explicitly scoped |
@@ -26,6 +27,8 @@ Use labels for semantic beats such as `intro`, `reveal`, `detail`, `exit`. Keep 
 
 ## ScrollTrigger rules
 
+- **Timeline sequencing:** set shared easing/duration with `gsap.defaults(...)` and place beats using relative position parameters (`"<"`, `">"`, `"-=0.2"`, `"intro+=0.1"`) instead of hardcoded cumulative delays.
+- **Event-handler safety (`contextSafe`):** inside React `useGSAP((_, contextSafe) => { ... })`, wrap click/pointer/async callbacks that spawn tweens in `contextSafe(...)` so dynamically triggered animations revert cleanly on unmount.
 - Use normal document flow and native scroll. Pin only when a persistent artifact needs chapter context.
 - Test fast/reverse scroll, scrollbar drag, resize, short viewport height, and late-loading images/fonts.
 - Avoid pinned nested scrollers and competing smooth-scroll engines (see [smooth-scroll.md](smooth-scroll.md) for Lenis / `ScrollSmoother` coordination).

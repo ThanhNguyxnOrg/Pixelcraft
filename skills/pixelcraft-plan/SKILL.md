@@ -82,6 +82,8 @@ For adaptable surfaces, fill out the device class matrix in the plan before buil
 - Keep brownfield runtime and dependencies unless an upgrade is in scope. For new apps, commit a reproducible lockfile; never resolve floating `@latest` on every CI build.
 - Do not overwrite an existing `.pixelcraft/plan.md` without preserving prior decisions and recording why they changed.
 - Do not write implementation before `.pixelcraft/plan.md` and `.pixelcraft/acceptance.json` exist (with concrete numeric/device thresholds and the **Mandatory Completion Gate** populated) unless the user explicitly waives planning.
+- Before exiting `Grill-Me` or `Fast Confirm` into direction/build, play back a **5-line confirmed scope summary** (goal, primary CTA, non-goals/YAGNI cuts, stack, and first verifiable slice) to catch misunderstandings before spending build turns.
+- **YAGNI & vertical slices:** strip speculative abstractions or unrequested v2 features from the plan, and sequence implementation into thin verifiable slices (real data/shell → primary flow → edge/error states → visual polish).
 
 ## Pre-submit checklist
 
