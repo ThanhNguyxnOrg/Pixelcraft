@@ -2,13 +2,15 @@
 
 Use this protocol inside `pixelcraft-direction` whenever visual direction or workspace structure is undecided (greenfield products, new flagship surfaces, major redesigns, or brainstorming sessions). Its goal is to force genuine structural and craft divergence before a single line of UI code is written.
 
-## 0. Productive Friction Pause (before sketching or coding)
+## 0. Productive Friction Pause & Open World Derivation (before sketching or coding)
 
-Before generating wireframes or writing UI code on greenfield or redesign work, stop for a deliberate **Productive Friction Pause** so the session anchors in real subject matter instead of modal templates:
+Before generating wireframes or writing UI code on greenfield or redesign work, stop for a deliberate **Productive Friction Pause** so the session anchors in real subject matter instead of modal templates or canned `e.g.` swaps:
 
 1. **Read `.pixelcraft/lessons.md`** (when present) and carry forward any relevant `"Failure -> Positive Rule"` lessons from earlier builds.
 2. **Anchor three concrete domain facts:** (a) the physical/operational material users touch daily (real data, forms, specimens, documents, prices, errors), (b) the **local and cultural copy voice** (exact regional phrasing, units, terminology, formality—never exported Silicon Valley marketing speak), and (c) the **core functional tension** the product resolves (e.g., speed vs auditability, exploration vs precision, glanceability vs depth).
 3. **Break single-reference fixation:** never anchor ideation on a single reference screenshot or one "favorite" site. If the user provides one inspiration link, extract only its transferable mechanism (`references/reference-analysis.md`) and pair it with at least two contrasting non-UI domain artifacts before sketching.
+4. **Name the Rut (Default + Opposite) & derive 7 systems:** list the category's predictable default and its opposite (both out of bounds), then derive 7 concrete graphic traditions, places, physical artifacts, or cultural rituals from the audience's own world spanning **at least 3 material families** (on `Operate`/`Read`, do not hand back the tool users operate as costume).
+5. **Fuse & Raise (not borrow clothes):** when comparing a rolled `deal-direction.mjs` or `direction-seed.mjs` challenger against your top grounded idea, weigh both on **audience identification** and **product clarity**. Even when a challenger loses, adopt one *system discipline* it carried (grid courage, palette commitment, or structural honesty) — never paste its decorative motif onto your design.
 
 ## 1. Verbalized Tail Sampling & The 3-Tier Ambition Pitch
 
