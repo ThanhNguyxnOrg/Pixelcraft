@@ -23,6 +23,7 @@ Divergence is a procedure, not a mood. Never ask for “the best design” in on
 - Read [references/motion-identity.md](references/motion-identity.md) when defining a consistent motion language.
 - Read [references/reference-analysis.md](references/reference-analysis.md) when researching visual examples and transferring patterns with provenance and evidence labels.
 - Read [references/wildcards.md](references/wildcards.md) when catalog directions feel repetitive, insufficiently subject-derived, or too safe.
+- Run `node scripts/direction-seed.mjs` (supports `--history <path>`, `--seed <str>`, `--json`, `--help`) before pitching on thin or open briefs to roll fresh, non-repeating axis combinations and surface recent history repeats.
 
 ## 1. Extract brief and material first
 
@@ -40,7 +41,11 @@ Before ideation, record:
 
 Use real material as a constraint. If the subject is absent from the visual concept, the direction is decoration.
 
-## 2. Verbalized-sampling & 3-tier creative brainstorming
+## 2. Name the Default, then verbalized-sampling & 3-tier brainstorming
+
+Before generating options, run an explicit **Name-the-Default** anti-algorithm pass: write down the single most predictable cliché this prompt pulls you toward **and** check whether you are drifting into the **PixelCraft house-style trap** (`warm cream parchment + cobalt blueprint diagram + uppercase mono kickers + black contrast band + 1px hairline boxes`). State the concrete domain reason to depart from that default.
+
+When the brief is thin or prior builds feel alike, run `node scripts/direction-seed.mjs` (optionally passing `--history` to a shared cross-project ledger) to force fresh, non-repeating axis seeds.
 
 Generate 3–5 directions using [references/creative-brainstorming.md](references/creative-brainstorming.md) (3-Tier Ambition Pitch + Ideation Operators: Domain-Object Transfer, Constraint Inversion, Anti-Reference Extraction, Real-Material Anchor). Assign each a rough probability that a conventional model would choose it; do not treat probability as quality. At least one direction must have low conventional probability but high brief fit.
 
@@ -87,7 +92,7 @@ Write the committed direction card (`references/direction-card.md`) including: c
 
 ## 5. Signature element
 
-Define exactly one memorable element unless the brief is explicitly maximalist. It must be derived from subject or material, repeatable without decoration spam, implementable in the target surface, legible/accessible without relying on motion or color alone, and quiet/removable in dense Operate contexts. Valid: measurement-scale nav for a precision instrument; botanical plate index for a seed archive. Invalid: random gradient blob, generic 3D shape, oversized italic word, glass card, animated grid background.
+Define exactly one memorable element unless the brief is explicitly maximalist. It must be derived from subject or material, repeatable without decoration spam, implementable in the target surface, legible/accessible without relying on motion or color alone, and quiet/removable in dense Operate contexts. Valid: live route-timeline scrubber for a transit app; tactile fader rail for an audio mixer; chromatic chapter strip for a color-graded film archive; interactive cutaway slider for an explainer. Invalid: random gradient blob, generic 3D shape, oversized italic word, glass card, animated grid background, or recycled paper-and-blueprint chrome when the subject has nothing to do with print or drafting.
 
 ## 6. Repetition history
 
@@ -112,6 +117,7 @@ Reject or explicitly redesign any direction whose identity depends on a fingerpr
 
 ## Pre-submit checklist
 
+- [ ] **Name-the-Default** anti-algorithm pass completed (explicitly naming and departing from both the prompt's cliché default and the PixelCraft paper+blueprint+mono-kicker house-style trap).
 - [ ] Real brief material, user anti-goals/hate-list, and missing provenance inventoried before ideation.
 - [ ] 3–5 genuinely divergent directions generated across the 3-Tier Ambition Pitch using at least two Ideation Operators (not hue/font swaps).
 - [ ] Every pitched direction includes a compact **ASCII structural skeleton** and **real-copy headline/primary action draft**.

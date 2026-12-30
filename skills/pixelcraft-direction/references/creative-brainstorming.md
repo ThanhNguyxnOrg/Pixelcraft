@@ -2,6 +2,14 @@
 
 Use this protocol inside `pixelcraft-direction` whenever visual direction or workspace structure is undecided (greenfield products, new flagship surfaces, major redesigns, or brainstorming sessions). Its goal is to force genuine structural and craft divergence before a single line of UI code is written.
 
+## 0. Name the Default (Anti-Algorithm Pass)
+
+LLMs collapse to their highest-probability aesthetic first — including **internal house-style loops** (warm cream parchment, cobalt blueprint panels, uppercase mono kickers, black contrast bands, 1px hairline boxes). Before pitching any direction:
+
+1. **Write the Default:** explicitly state the single most predictable layout, palette, and type combo a model would generate for this prompt (and note if it resembles the paper/blueprint/ledger trap).
+2. **State the Departure:** cite one concrete fact from the brief, audience, or real material that disqualifies that default.
+3. **Seed if thin:** if the prompt leaves visual direction wide open, run `node scripts/direction-seed.mjs` (in `pixelcraft-direction`) to force distinct axis combinations away from `.pixelcraft/history.json`.
+
 ## 1. The 3-Tier Ambition Pitch
 
 Pitch **3 contrasting directions** spanning three ambition tiers—never three color/font reskins of the same layout. Every tier must differ across **IA / interaction structure**, **visual posture**, AND **technical craft ambition**:
@@ -9,8 +17,8 @@ Pitch **3 contrasting directions** spanning three ambition tiers—never three c
 | Tier | Intent | Structural & craft posture | Best fit when |
 |---|---|---|---|
 | **1. Pragmatic High-Craft** | Zero-friction operational clarity with sharp subject-specific polish | Familiar platform-idiomatic IA; disciplined typography, spacing rhythm, and one restrained signature detail; lightweight CSS/native primitives | High-frequency Operate tools, tight timelines, brownfield extensions where predictability outranks spectacle |
-| **2. Editorial / Domain-Object Signature** | Memorable identity rooted directly in the real artifact or workflow of the domain | Asymmetric or object-led composition derived from domain material (ledger, instrument panel, folio, specimen index, workbench); distinctive typographic hierarchy + purposeful spatial motion | Flagship consumer apps, developer tools, Persuade/Read surfaces, category-defining redesigns |
-| **3. Bold Experimental** | High-conviction, unmistakable interaction model pushing the surface's craft ceiling | Non-template spatial/canvas/timeline/split-instrument architecture; bespoke interactive signature (e.g., authored state-machine motion, interactive specimen manipulation, shader/WebGPU/3D or live publication layout) while keeping the accessibility floor intact | Launches, creative studios, Experience/Play surfaces, or users explicitly asking to stand far apart from competitors |
+| **2. Domain-Object Signature** | Memorable identity rooted directly in the real artifact or workflow of the domain | Asymmetric, stacked, split, or object-led composition derived from domain material (timeline, mixing console, map pinboard, retail shelf, storyboard, code bench); distinctive typographic hierarchy + purposeful spatial motion | Flagship consumer apps, developer tools, Persuade/Read surfaces, category-defining redesigns |
+| **3. Bold Experimental** | High-conviction, unmistakable interaction model pushing the surface's craft ceiling | Non-template spatial/canvas/timeline/scroll-stage architecture; bespoke interactive signature (e.g., authored state-machine motion, interactive explainer cutaway, shader/WebGPU/3D, or playful 2.5D pixel stage) while keeping the accessibility floor intact | Launches, creative studios, Experience/Play surfaces, or users explicitly asking to stand far apart from competitors |
 
 Every direction must remain **honestly buildable** and **floor-compliant** (accessibility, localization, states, responsiveness). "Experimental" never excuses broken keyboard navigation, illegible contrast, or fake data.
 
@@ -18,7 +26,7 @@ Every direction must remain **honestly buildable** and **floor-compliant** (acce
 
 Do not brainstorm from generic mood words ("minimal", "sleek", "modern"). Apply concrete operators to the real brief and material:
 
-1. **Domain-Object Transfer:** inspect the physical or mental artifact practitioners already trust in this domain (flight strip, oscilloscope, field notebook, mixing console, archival ledger, architectural section cut, botanical plate, dispatch board) and translate its *information structure and controls*—not kitschy skeuomorphism—into the interface.
+1. **Domain-Object Transfer:** inspect the physical or mental artifact practitioners already trust in this domain (flight strip, mixing console, transit timetable, kitchen ticket rail, recipe index, storyboard reel, stadium scoreboard, workshop wall) and translate its *information structure and controls*—not kitschy skeuomorphism—into the interface. Avoid defaulting to "ledger / specimen / blueprint" unless the domain genuinely is accounting, archiving, or drafting.
 2. **Constraint Inversion:** identify the #1 annoying convention in this category (e.g., hiding prices behind modals, forcing a 5-step wizard before showing output, burying primary actions in top-right menus) and invert it into the core interaction model.
 3. **Anti-Reference Extraction:** name **3 specific tropes** that competitors and default AI outputs fall back on for this prompt (e.g., centered eyebrow+H1+2-CTA hero, 3 tinted-icon feature cards, fake `+24.5%` KPI sparkline banner) and write an explicit structural inversion for each.
 4. **Real-Material Anchor:** start from the ugliest or most authentic piece of real data in the brief (a dense table row, a real product photo, a real CLI error output, a real headline/price) and build the first screen around making *that* material unmistakable.
@@ -34,14 +42,16 @@ Example structural proof fragment:
 
 ```text
 +------------------------------------------------------------------+
-| [Mark] Field Ledger   Routes | Calibration | Exports    [Cmd+K]  |
-+----------------------+-------------------------------------------+
-| LIVE INSTRUMENT RAIL |  SPECIMEN 042 — Alpine Soil Core (2,180m) |
-| - Core depth: 1.42m  |  [ Interactive depth-profile cross-cut ]  |
-| - Moisture: 18.4%    |                                           |
-| - Last sync: 09:14   |  [ Log core sample ]   [ Export CSV ]     |
-+----------------------+-------------------------------------------+
-Mobile (<640px): Top live summary strip + full-width cross-cut + sticky bottom [Log core sample].
+| (Logo) KitchenPass   Line | Prep | Pantry | History    [+ Order] |
++------------------------------------------------------------------+
+| [Station Filter: All | Grill | Cold | Pass]     Shift: Dinner    |
++-------------------+-------------------+--------------------------+
+| #412  Table 09    | #413  Takeout     | #414  Table 14           |
+| 2x Ribeye (med)   | 1x Pho Ga         | 3x Sea Bass              |
+| 04:18 elapsed     | 02:05 elapsed     | 00:42 elapsed            |
+| [ Mark Fired ]    | [ Ready to Bag ]  | [ Start Station ]        |
++-------------------+-------------------+--------------------------+
+Mobile (<640px): Horizontal station pills + single stacked ticket queue with sticky [Next ticket].
 ```
 
 ## 4. Design Approval `<HARD-GATE>`

@@ -128,3 +128,13 @@ Critical FFmpeg rules:
 - keep burned-in captions inside platform safe zones and supply sidecar WebVTT/SRT where supported;
 - inspect exported `ffprobe` metadata (dimensions, `pix_fmt`, fps, duration, codecs, bitrate, audio sample rate, byte size) (`static`) and inspect first/middle/last frames plus key transitions on light/dark backgrounds and mobile feed scale (`rendered`);
 - reject endless floating gradients, fake tilted UI fly-throughs, sparkles replacing substance, and unreadable kinetic typography.
+
+## Vertical short-form (9:16) beat sheet and word-synced captions
+
+For programmatic local shorts (YouTube Shorts, Reels, TikTok — 30–70s) rendered with **Remotion** and/or **Three.js** without external AI video APIs:
+
+1. **Plan a beat/shot sheet before coding:** list each shot's time range (`start–end`), visual subject, camera move, narration line, and on-screen hook. Keep the opening visual hook legible on **frame `0` (`0.0s`)**.
+2. **Word-synced caption geometry:** highlight the active word inside short chunks (2–4 words per line) using bold high-contrast typography with a crisp dark outline or subtle scrim/drop shadow for legibility over busy motion.
+3. **Respect 9:16 UI exclusion zones:** position captions inside the clear vertical corridor (`top >= 220 px`, `bottom >= 420 px`, `right >= 160 px`, `left >= 60 px` on `1080×1920`) so platform descriptions, usernames, and action rails never cover words.
+4. **Green-screen or transparent caption pass:** when exporting captions for downstream editors (e.g., After Effects / Premiere / DaVinci), render clean alpha (ProRes 4444 / WebM VP9 alpha) or solid chroma-key backing with zero anti-aliased edge spill.
+5. **Local deterministic render:** tie every animation, particle, and caption frame strictly to `frame` / timestamp and `random(seed)` so audio sync (`-14 LUFS`, `-1.5 dBTP`) stays locked across re-renders.

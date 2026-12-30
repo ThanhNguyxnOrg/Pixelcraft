@@ -316,7 +316,7 @@ function writeAdapterFile(file, content, dryRun, force, boundary = process.cwd()
 
 function writeAgentAdapters(target, dryRun, force, selected) {
   const base = target.type === 'skills' ? path.dirname(target.root) : target.root;
-  const displayRoot = target.global ? target.root.replace(os.homedir(), '~') : path.relative(process.cwd(), target.root);
+  const displayRoot = (target.global ? target.root.replace(os.homedir(), '~') : path.relative(process.cwd(), target.root)).replaceAll('\\', '/');
   const boundary = target.global ? os.homedir() : process.cwd();
   const file = (relative) => path.join(base, ...relative.split('/'));
   const write = (relative, content, managed = false) => writeAdapterFile(file(relative), content, dryRun, force, boundary, managed);
@@ -332,7 +332,7 @@ function writeAgentAdapters(target, dryRun, force, selected) {
     const supportRoot = path.join(base, 'skills');
     assertAdapterPathSafe(path.join(supportRoot, 'probe'), boundary);
     for (const entry of selected) copySkill(entry.name, supportRoot, dryRun, { force: force && !entry.auto, auto: entry.auto, boundary });
-    const displaySupport = target.global ? supportRoot.replace(os.homedir(), '~') : path.relative(process.cwd(), supportRoot);
+    const displaySupport = (target.global ? supportRoot.replace(os.homedir(), '~') : path.relative(process.cwd(), supportRoot)).replaceAll('\\', '/');
     if (target.type === 'windsurf') {
       write(target.global ? 'memories/global_rules.md' : 'rules/pixelcraft.md', `# Pixelcraft router\n\n${adapterIntro(displaySupport)}`, target.global);
       for (const [command, skill, task] of adapterActions.slice(1)) write(`workflows/${command}.md`, workflowText(skill, task));
@@ -488,7 +488,7 @@ function runDoctor({ options }) {
       }
     }
 
-    const display = target.global ? dir.replace(os.homedir(), '~') : path.relative(process.cwd(), dir) || '.';
+    const display = (target.global ? dir.replace(os.homedir(), '~') : path.relative(process.cwd(), dir) || '.').replaceAll('\\', '/');
     if (rootIssues.length === 0) {
       console.log(`  OK   ${display}: ${installed.length} skill(s) installed and healthy`);
     } else {

@@ -8,6 +8,7 @@
 | SVG | Icons, diagrams, vector marks, path drawing, moderate object counts | DOM/SVG complexity grows with many animated nodes |
 | Canvas 2D | Procedural drawing, simple particles, paint tools | App must provide semantics, focus, text/data alternative |
 | **PixiJS v8** | Sprite/texture-heavy 2D scenes, particles, filters, batching | Adds a runtime and GPU memory; supports WebGPU + WebGL2 automatically |
+| **`ply2d`** | Lightweight 2.5D pixel-art / sprite-stacking props & characters (zero WebGL, tiny bundle) | Stylized pixel-art aesthetic only; pair with real DOM for accessible UI and controls |
 | OGL / raw WebGL / `regl` | A compact shader or custom GPU surface | Lower-level lifecycle/compatibility work |
 | Three.js / R3F / Babylon / Threlte / TresJS | 3D scene graphs, camera, lighting, loaders | Read [scene-architecture.md](scene-architecture.md) and [web-3d-engines.md](web-3d-engines.md) |
 | **WebGPU** | Compute shaders, high-draw-call instancing, or modern GPU pipelines | Capability-detect first; ship WebGL2 or static fallback |

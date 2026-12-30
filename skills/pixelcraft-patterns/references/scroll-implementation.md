@@ -35,3 +35,21 @@ Choose the simplest coupling that communicates the story without fighting user c
 | Derive visual state from semantic chapter IDs and deep links | Hardcode magic pixel offsets (`y > 2400`) that drift on text resize |
 | Fall back to stacked inline visuals on narrow or short viewports | Pin a 500 px diagram inside a 560 px tall laptop window |
 | Provide chapter jumps and a skip-section link | Force readers to scrub through 8 screens to reach the summary |
+
+## Scroll-driven scene patterns
+
+Use only when spatial progression clarifies the subject (never as mandatory ornament on Operate screens):
+
+- **Frame-film scrubbing:** map normalized scroll progress (`0 → 1`) to pre-decoded image sequence frames or canvas redraws; keep frame `0` legible before scroll begins and provide a static poster + reduced-motion fallback.
+- **Multi-layer parallax:** shift background, subject, and callout layers at bounded relative rates using compositor-only `transform` (`translate3d`); cap displacement so text never collides with imagery.
+- **Self-drawing SVG paths:** drive `stroke-dashoffset` from chapter progress to trace mechanisms, routes, or timelines; pair with plain-text step captions so meaning does not depend on animation.
+- **Horizontal reel scrubbing:** translate a bounded horizontal gallery inside a sticky container only when chronology or side-by-side comparison benefits; expose explicit Prev/Next buttons and deep-linkable anchors.
+
+## Interactive visual explainer pattern
+
+When the brief asks to *explain how a system, machine, or algorithm works*, prefer a playable explainer over a static wall of text:
+
+1. **Choose the smallest honest engine:** 3D cutaway / physical simulation (e.g., Three.js) for spatial mechanisms; 2D interactive instrument / state flow (SVG or Canvas) for algorithms, protocols, and abstract systems.
+2. **Expose real controls & telemetry:** bind 2–4 domain sliders/toggles directly to the running model and display live computed readouts (`tabular-nums`) rather than hardcoded examples.
+3. **Add step-through + "Now You Try" verification:** pair concise chapters with one concrete challenge prompt where the user adjusts controls to hit a target state verified directly against the live simulation.
+4. **Keep fallback accessible:** provide text explanations for every step, optional narration/captions (never audio-only meaning), and a deterministic static frame under `prefers-reduced-motion`.
