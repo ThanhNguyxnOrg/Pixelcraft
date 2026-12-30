@@ -6,6 +6,8 @@
 - Use asymmetry deliberately: unequal columns, anchored negative space, diagonal/orthogonal tension, or alignment interruption. Do not center everything by default.
 - Establish one dominant element per viewport/screen region. Supporting elements need quieter scale, contrast, and motion.
 - Equal left/right content edges are often more important than identical internal column widths.
+- **No accidental fold peeking:** on `Persuade`/`Experience` surfaces, let the opening screen land as one complete statement—avoid a second section heading awkwardly peeking across the bottom viewport fold (`1440×900` / desktop class).
+- **Band cadence contrast:** vary rhythm deliberately across consecutive sections (full-bleed vs contained, dense vs spacious, high-contrast ground shift vs quiet continuation) so adjacent sections never read as stamped clones.
 - Cards are one containment tool, not a page structure. Consider tables, lists, editorial columns, comparison matrices, timelines, canvases, toolbars, inspectors, and spatial regions.
 
 ## Grids and rhythm
