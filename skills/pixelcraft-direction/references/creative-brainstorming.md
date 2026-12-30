@@ -2,13 +2,14 @@
 
 Use this protocol inside `pixelcraft-direction` whenever visual direction or workspace structure is undecided (greenfield products, new flagship surfaces, major redesigns, or brainstorming sessions). Its goal is to force genuine structural and craft divergence before a single line of UI code is written.
 
-## 0. Name the Default (Anti-Algorithm Pass)
+## 0. Derive from the Subject's Own World (Zero Example Anchoring)
 
-LLMs collapse to their highest-probability aesthetic first — including **internal house-style loops** (warm cream parchment, cobalt blueprint panels, uppercase mono kickers, black contrast bands, 1px hairline boxes). Before pitching any direction:
+LLMs collapse to their highest-probability aesthetic first — including **internal house-style loops** (warm cream parchment, cobalt blueprint panels, uppercase mono kickers, black contrast bands, 1px hairline boxes). Swapping one prose `e.g.` for another does **not** create originality. Run this derivation from the **actual brief**:
 
-1. **Write the Default:** explicitly state the single most predictable layout, palette, and type combo a model would generate for this prompt (and note if it resembles the paper/blueprint/ledger trap).
-2. **State the Departure:** cite one concrete fact from the brief, audience, or real material that disqualifies that default.
-3. **Seed if thin:** if the prompt leaves visual direction wide open, run `node scripts/direction-seed.mjs` (in `pixelcraft-direction`) to force distinct axis combinations away from `.pixelcraft/history.json`.
+1. **Name the Rut (Default + Opposite):** write the predictable layout/palette/type combination this category always ships **and** its predictable opposite. Both go out of bounds.
+2. **List 7 Visual Systems from the Audience's World:** name seven concrete graphic traditions, places, physical artifacts, or cultural rituals the audience already knows by heart — **spanning at least 3 distinct material families** (if more than 3 share one material, you stopped at the first obvious metaphor). On `Operate` or `Read` surfaces, do **not** hand back the tool the user operates (a terminal/scope/panel becomes costume).
+3. **Gate Expression by Subject Kind:** shader effects, dark atmospheric heroes, and generative canvases belong on technical, gaming, or software subjects when they clarify the product; physical goods, places, and human services lead with real photography, crisp flat color planes, and committed typography.
+4. **Fuse & Raise (not borrow clothes):** when comparing a rolled `direction-seed.mjs` challenger against your top grounded idea, weigh both on **audience identification** and **product clarity**. Even when a challenger loses, adopt one *system discipline* it carried (grid courage, palette commitment, or structural honesty) — never paste its decorative motif onto your design.
 
 ## 1. The 3-Tier Ambition Pitch
 

@@ -47,24 +47,23 @@ Build each mockup prompt directly from its **Direction Card + ASCII Structural S
 ### Structured Mockup Prompt Blueprint
 
 ```text
-Flat orthographic full-bleed [desktop web / iOS mobile / desktop app] UI screen capture,
-edge-to-edge interface filling the entire [16:9 / 9:16] frame, no device frame, no browser
-chrome, no perspective tilt.
+Flat orthographic full-bleed [desktop web / mobile app / desktop app] UI screen capture,
+edge-to-edge interface filling the entire [16:9 / 9:16 / 4:3] frame, no device frame,
+no browser chrome, no perspective tilt.
 
-Domain & screen: [concrete product & primary screen, e.g., neighborhood bakery order-prep board].
-Visual posture: [surface hex] background, [raised surface hex] panels with [1px border hex],
-[primary ink hex] typography, single accent [accent hex], [radius] corners, crisp high-contrast legibility.
+Domain & screen: [the product's exact name, real mechanism, and primary user task from the brief].
+Visual world: [surface ground, elevation/material logic, border rule (or borderless planes), ink
+contrast, accent role(s), and corner geometry — derived from the approved Direction Card, never
+a default template].
 
-Layout geometry:
-- Top bar: left brand mark "[Real Brand]", center nav links "[Link 1]", "[Link 2]", "[Link 3]",
-  right primary button "[Real Primary CTA]" in [accent hex].
-- Left rail ([240px]): section "[Real Section]" with stacked rows: "[Row 1]", "[Row 2]", "[Row 3]".
-- Main stage: headline "[Exact Real Headline]", subhead "[Short Real Subhead]",
-  followed by [exact focal component — e.g., structured 4-column data table / interactive specimen panel]
-  showing exact labels "[Col A]", "[Col B]", "[Col C]".
+Layout geometry (translated directly from the approved ASCII skeleton):
+- [Exact primary navigation shape and position]
+- [Exact spatial regions, proportions, asymmetry or grid rhythm]
+- [Exact focal artifact / primary interactive content filling the main viewport]
 
-Typography: crisp, perfectly legible [type style], sharp alignment, clean vector-style UI icons,
-tabular numerals for figures, generous whitespace, zero spelling errors.
+Typography & imagery: [approved type voice, weight/scale contrast, real visual source/photography/
+diagram style, clean vector UI icons, tabular numerals where figures align].
+Exact visible copy: "[Headline]", "[Nav labels]", "[Primary CTA]", "[Key rows/data in quotes]".
 ```
 
 ---

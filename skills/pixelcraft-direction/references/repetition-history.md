@@ -64,16 +64,16 @@ Record rejected candidates only when their signatures are strong enough that see
 
 ## Normalization
 
-Use stable lowercase hyphenated labels rather than prose paragraphs:
+Use stable, open-ended lowercase hyphenated descriptors derived from what you actually built — never pick from a fixed style menu:
 
-- composition family (`centered-hero-cards`, `editorial-grid`, `instrument-panel`, `split-narrative`);
-- type voice (`neo-grotesk-sans`, `editorial-serif-display`, `terminal-mono`, `script-accent`);
-- color posture (`high-chroma-primary-block`, `cool-slate-signal-amber`, `sunlit-neutral-forest`, `muted-earth`, `system-monochrome`, `dark-neon`, `paper-ink-signal`);
-- material (`flat-print`, `glass-depth`, `paper-texture`, `industrial-metal`, `pixel-grid`);
-- motion behavior (`none`, `measurement-snap`, `scroll-narrative`, `spring-playful`, `shader-ambient`);
-- imagery/material source (`diagram`, `product-macro`, `archive-photo`, `generated-abstract`, `icon-only`);
+- composition family: describe the real geometry (`<axis>-<primary-structure>`, e.g., spatial rhythm and navigation shape);
+- type voice: `<classification>-<temperament>` (describe weight, width, contrast, and role pairing);
+- color posture: `<ground-temperature>-<surface-contrast>-<accent-role>` (describe the real ground, ink, and accent relationship);
+- material: physical or graphic surface logic (flat color planes, translucent media, textured print, hardware matte, native platform chrome, pixel grid);
+- motion behavior: `<driver>-<feel>` (instant, spring-tactile, scroll-linked, stepped, ambient-shader, or none);
+- imagery/material source: what genuinely fills the frame (product photography, live UI, real data/diagrams, archive media, generated focal art, or type-only);
 - density (`low`, `medium`, `high`, `mixed`);
-- copy formula (`benefit-superlative`, `specification-led`, `documentary`, `conversation`, `sparse-label`).
+- copy formula: how headlines and actions speak (factual, documentary, conversational, specification-led, or narrative).
 
 The fingerprint may be a stable short hash of normalized axes. Never use screenshots, proprietary copy, or secrets as the fingerprint.
 
