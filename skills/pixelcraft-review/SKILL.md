@@ -70,7 +70,21 @@ Every finding requires: severity, evidence (`file:line`, screenshot region/devic
 
 ## Distinctiveness check
 
-Ask whether removing the subject would leave a generic interface. Compare composition/type/color/material/motion/imagery/copy fingerprints with history. A repetition is not automatically wrong inside one coherent product; repetition across unrelated surfaces or absence of any subject-derived commitment is a finding.
+Ask whether removing the subject would leave a generic interface (the **Swap Test**: if swapping the product name for a competitor leaves the layout, copy, and signature element unchanged, it fails). Compare composition/type/color/material/motion/imagery/copy fingerprints with history. A repetition is not automatically wrong inside one coherent product; repetition across unrelated surfaces or absence of any subject-derived commitment is a finding.
+
+## Nine-pass de-slop sequence (polish / redline mode)
+
+When refactoring an existing screen that reads generic or cluttered, work strictly in order so early fixes stabilize later ones (instead of churning pixels at random):
+
+1. **Spacing** — fix rhythm, grouping, and breathing room first.
+2. **Color** — strip noisy chrome/glows and anchor a restrained domain palette.
+3. **Icons** — unify icon family, stroke weight, and optical size (remove emoji/sparkle filler).
+4. **Copy** — rewrite headings and labels into concrete domain language *before* sizing.
+5. **Type** — set scale, hierarchy, measure, and tabular numerals.
+6. **Layout** — align structure, asymmetry, and responsive flow to the primary task.
+7. **Details** — sharpen borders, hairlines, concentric radii, and one signature detail.
+8. **Visuals** — replace decorative blobs/placeholders with real product artifacts or clean negative space.
+9. **Motion** — add restrained, purposeful transitions *last*.
 
 ## Scan-until-clean & review termination
 
