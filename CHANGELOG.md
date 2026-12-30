@@ -265,3 +265,9 @@ All notable changes to Pixelcraft are documented in this file.
 - refactor(craft): replace hardcoded hex/sector tables with continuous perceptual hue-shift physics & split-complement math ([d1a2e52](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/d1a2e528f6953de84fdb4fee94b1fce3fed0a4f7))
 - chore: mark gallery exhibits as linguist-documentation in .gitattributes ([1b78561](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/1b78561362a76aa8754e7de9d8ca8fcb1b5dad23))
 
+## [0.6.1] - 2026-12-30
+
+### Other changes
+
+- Feat/direction debias and craft upgrades (#72) ([27b6eba](https://github.com/ThanhNguyxnOrg/Pixelcraft/commit/27b6eba2cce6a2f1287b4ebd8f0a7122f9dee365))
+
